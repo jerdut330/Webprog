@@ -14,15 +14,13 @@ class DashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $user = $request->user();
+        $requests = ItemRequest::with(['item.owner', 'requester'])->latest('id')
+            ->where(fn ($requests) => $requests->active()->orWhereHas('item', fn ($items) => $items->visible()));
 
         return view('exchange.dashboard', [
             'items' => Item::visible()->whereBelongsTo($user, 'owner')->latest()->get(),
-            'outgoing' => ItemRequest::with(['item.owner', 'requester'])
-                ->whereBelongsTo($user, 'requester')->whereHas('item', fn ($query) => $query->visible())
-                ->latest('id')->get(),
-            'incoming' => ItemRequest::with(['item.owner', 'requester'])
-                ->whereHas('item', fn ($query) => $query->visible()->whereBelongsTo($user, 'owner'))
-                ->latest('id')->get(),
+            'outgoing' => (clone $requests)->whereBelongsTo($user, 'requester')->get(),
+            'incoming' => $requests->whereHas('item', fn ($items) => $items->whereBelongsTo($user, 'owner'))->get(),
             'points' => $user->pointEntries()->sum('points'),
             'receivedItems' => Item::visible()->receivedBy($user)->latest('given_at')->get(),
             'remadeProjects' => RemadePost::whereBelongsTo($user, 'author')->latest()->get(),

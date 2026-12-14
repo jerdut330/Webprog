@@ -143,7 +143,10 @@ class ItemRequestController extends Controller
         return $request->withLockedExchange(function (ItemRequest $exchange) use ($ability, $apply) {
             Gate::authorize($ability, $exchange);
 
-            return to_route('items.show', $exchange->item)->with('status', $apply($exchange));
+            $status = $apply($exchange);
+
+            return ($exchange->item->hidden_at ? to_route('dashboard') : to_route('items.show', $exchange->item))
+                ->with('status', $status);
         });
     }
 }

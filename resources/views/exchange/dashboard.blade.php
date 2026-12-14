@@ -27,7 +27,12 @@
             <h2 class="h4 mb-3">{{ $heading }}</h2>
             @forelse ($requests as $exchange)
                 <article class="border rounded-3 p-3 mb-3">
-                    <h3 class="h5"><a href="{{ route('items.show', $exchange->item) }}">{{ $exchange->item->title }}</a></h3>
+                    @if ($exchange->item->hidden_at)
+                        <h3 class="h5 text-break">{{ $exchange->item->title }}</h3>
+                        <p class="mb-2">Hidden by moderation</p>
+                    @else
+                        <h3 class="h5"><a href="{{ route('items.show', $exchange->item) }}">{{ $exchange->item->title }}</a></h3>
+                    @endif
                     @include('exchange.request', ['item' => $exchange->item])
                 </article>
             @empty

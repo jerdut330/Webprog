@@ -21,7 +21,7 @@ class ItemRequestPolicy
 
     public function accept(User $user, ItemRequest $request): bool
     {
-        return $this->reject($user, $request)
+        return ! $request->item->hidden_at && $this->reject($user, $request)
             && $request->item->effectiveStatus() === ItemStatus::Available
             && ! $request->requester->is_blocked;
     }
@@ -29,13 +29,13 @@ class ItemRequestPolicy
     public function viewPickup(User $user, ItemRequest $request): bool
     {
         return $user->id === $request->requester_id
-            && $this->isActiveReservation($request);
+            && ! $request->item->hidden_at && $this->isActiveReservation($request);
     }
 
     public function verify(User $user, ItemRequest $request): bool
     {
         return ! $user->is_blocked && $user->id === $request->item->owner_id
-            && $this->isActiveReservation($request);
+            && ! $request->item->hidden_at && $this->isActiveReservation($request);
     }
 
     public function cancel(User $user, ItemRequest $request): bool
@@ -46,7 +46,7 @@ class ItemRequestPolicy
 
     public function remind(User $user, ItemRequest $request): bool
     {
-        return $this->cancel($user, $request);
+        return ! $request->item->hidden_at && $this->cancel($user, $request);
     }
 
     private function isActiveReservation(ItemRequest $request): bool

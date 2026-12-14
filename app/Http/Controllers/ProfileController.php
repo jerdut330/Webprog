@@ -96,7 +96,7 @@ class ProfileController extends Controller
 
     private function hasOutstandingItems(User $student): bool
     {
-        return Item::whereBelongsTo($student, 'owner')->where(fn ($items) => $items
+        return Item::visible()->whereBelongsTo($student, 'owner')->where(fn ($items) => $items
             ->where('status', ItemStatus::Reserved)
             ->orWhere(fn ($available) => $available->available())
             ->orWhereHas('requests', fn ($requests) => $requests->active()))->exists();

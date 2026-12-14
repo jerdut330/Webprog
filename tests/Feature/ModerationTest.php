@@ -134,3 +134,74 @@ it('keeps a submitted Item Report available for review after the owner removes t
         ->assertSee('Mark reviewed')
         ->assertDontSee('Hide item');
 });
+
+it('lets only participants resolve open requests for hidden items from their Dashboard', function () {
+    $owner = User::factory()->create(['whatsapp' => '6281212345678']);
+    $requester = User::factory()->create();
+    $anotherRequester = User::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $item = Item::factory()->for($owner, 'owner')->create([
+        'title' => 'Reserved canvas under review',
+        'pickup_spot' => 'Private Test Pickup Spot',
+    ]);
+    $pendingItem = Item::factory()->for($owner, 'owner')->create(['title' => 'Pending plywood under review']);
+    $itemUrl = route('items.show', $item);
+    $pendingUrl = route('items.show', $pendingItem);
+    $message = 'My private plans are for a studio project.';
+
+    $this->actingAs($requester)->post(route('requests.store', $item), compact('message'))->assertRedirect($itemUrl);
+    $this->post(route('requests.store', $pendingItem), compact('message'))->assertRedirect($pendingUrl);
+    $this->actingAs($anotherRequester)->post(route('requests.store', $pendingItem), compact('message'))
+        ->assertRedirect($pendingUrl);
+
+    $ownerPage = $this->actingAs($owner)->get($itemUrl)->assertOk();
+    expect(preg_match('~action="([^"]+/requests/\d+)/accept"~', $ownerPage->getContent(), $reservation))->toBe(1);
+    $this->post($reservation[1].'/accept')->assertRedirect($itemUrl);
+    $pickupPage = $this->actingAs($requester)->get($itemUrl)->assertOk();
+    expect(preg_match('~Pickup PIN</span>\s*<strong[^>]*>([0-9]{4})</strong>~', $pickupPage->getContent(), $pickup))->toBe(1);
+
+    foreach ([$item, $pendingItem] as $hiddenItem) {
+        $report = ItemReport::create([
+            'item_id' => $hiddenItem->id,
+            'reporter_id' => $anotherRequester->id,
+            'item_title' => $hiddenItem->title,
+            'reason' => 'unsafe',
+        ]);
+
+        $this->actingAs($admin)->patch(route('admin.reports.update', $report), ['action' => 'hide'])
+            ->assertRedirect(route('admin.index'))->assertSessionHasNoErrors();
+    }
+
+    $this->actingAs($anotherRequester)->get('/dashboard')->assertOk()->assertDontSeeText($item->title);
+    $this->post($reservation[1].'/cancel', ['reason' => 'other'])->assertForbidden();
+
+    $dashboard = $this->actingAs($requester)->get('/dashboard')->assertOk()
+        ->assertSeeText($item->title)->assertSeeText('Hidden by moderation')->assertSeeText('Cancel reservation')
+        ->assertDontSeeText('Pickup PIN')->assertDontSee('wa.me/')->assertDontSeeText('6281212345678')
+        ->assertDontSeeText('Private Test Pickup Spot')->assertDontSeeText($message)
+        ->assertDontSee('href="'.$itemUrl.'"', false);
+
+    expect(preg_match('~action="([^"]+/requests/\d+)/withdraw"~', $dashboard->getContent(), $pending))->toBe(1);
+    $this->get($itemUrl)->assertNotFound();
+    $this->post($reservation[1].'/remind')->assertForbidden();
+    $this->post($pending[1].'/withdraw')->assertRedirect('/dashboard')->assertSessionHas('status', 'Request withdrawn.');
+
+    $dashboard = $this->actingAs($owner)->get('/dashboard')->assertOk()
+        ->assertSeeText($item->title)->assertSeeText('Cancel reservation')->assertSeeText('Reject')
+        ->assertDontSeeText('Accept request')->assertDontSeeText('Confirm handover')->assertDontSeeText($message);
+    expect(preg_match('~action="([^"]+/requests/\d+)/reject"~', $dashboard->getContent(), $remaining))->toBe(1);
+    $this->post($remaining[1].'/accept')->assertForbidden();
+    $this->post($reservation[1].'/verify', ['pickup_pin' => $pickup[1]])->assertForbidden();
+    $this->post($remaining[1].'/reject')->assertRedirect('/dashboard')->assertSessionHas('status', 'Request rejected.');
+
+    $this->from('/profile')->patch('/profile', [
+        'name' => $owner->name, 'faculty_id' => $owner->faculty_id, 'major' => $owner->major, 'whatsapp' => '',
+    ])->assertRedirect('/profile/edit')->assertSessionHasNoErrors();
+
+    $this->actingAs($requester)->post($reservation[1].'/cancel', ['reason' => 'other'])
+        ->assertRedirect('/dashboard')->assertSessionHas('status', 'Reservation cancelled.');
+    $this->get('/dashboard')->assertOk()->assertDontSeeText('Cancel reservation');
+    $this->get($itemUrl)->assertNotFound();
+    $this->get('/notifications')->assertOk()->assertSeeText('Reservation cancelled');
+    $this->actingAs($owner)->get('/notifications')->assertOk()->assertSeeText('Reservation cancelled');
+});

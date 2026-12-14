@@ -53,7 +53,7 @@ class ItemRequest extends Model
     {
         return DB::transaction(function () use ($apply) {
             // Take the item lock before the request lock across every exchange action.
-            $item = Item::visible()->lockForUpdate()->findOrFail($this->item_id);
+            $item = Item::lockForUpdate()->findOrFail($this->item_id);
             $exchange = $item->requests()->lockForUpdate()->findOrFail($this->id);
             $exchange->setRelation('item', $item);
 

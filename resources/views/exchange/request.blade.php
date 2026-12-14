@@ -1,12 +1,16 @@
-<div class="d-flex justify-content-between align-items-center gap-3">
-    <a href="{{ route('profiles.show', $exchange->requester) }}">{{ $exchange->requester->name }}</a>
-    <span class="badge text-bg-light">{{ $exchange->status->name }}</span>
-</div>
-<p class="text-break">{{ $exchange->message }}</p>
-@if ($exchange->cancellation_reason)
-    <p class="small text-body-secondary">
-        Cancellation reason · {{ \App\Models\ItemRequest::CANCELLATION_REASONS[$exchange->cancellation_reason] }}
-    </p>
+@if ($item->hidden_at)
+    <span class="badge text-bg-light mb-2">{{ $exchange->status->name }}</span>
+@else
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <a href="{{ route('profiles.show', $exchange->requester) }}">{{ $exchange->requester->name }}</a>
+        <span class="badge text-bg-light">{{ $exchange->status->name }}</span>
+    </div>
+    <p class="text-break">{{ $exchange->message }}</p>
+    @if ($exchange->cancellation_reason)
+        <p class="small text-body-secondary">
+            Cancellation reason · {{ \App\Models\ItemRequest::CANCELLATION_REASONS[$exchange->cancellation_reason] }}
+        </p>
+    @endif
 @endif
 <div class="d-flex flex-wrap gap-2">
     @can('withdraw', $exchange)
@@ -30,8 +34,10 @@
 </div>
 @if ($exchange->status === \App\Enums\RequestStatus::Accepted)
     <section class="bg-body-tertiary rounded-3 p-3">
-        <h4 class="h6 fw-bold">Awaiting Handover</h4>
-        <p>{{ $item->pickup_spot }}</p>
+        @unless ($item->hidden_at)
+            <h4 class="h6 fw-bold">Awaiting Handover</h4>
+            <p>{{ $item->pickup_spot }}</p>
+        @endunless
         @can('viewPickup', $exchange)
             <div><span>Pickup PIN</span> <strong class="fs-4 font-monospace">{{ $exchange->pickup_pin }}</strong></div>
             <p class="small">Share this code with the owner only after taking the item.</p>
