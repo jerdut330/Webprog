@@ -3,6 +3,9 @@
 @section('content')
 <div class="mx-auto" style="max-width: 48rem">
     <h1>{{ $item->exists ? 'Edit item' : 'Offer an item' }}</h1>
+    @if ($item->effectiveStatus() === App\Enums\ItemStatus::Expired)
+        <p class="alert alert-info">Choose a new available until date to republish this item.</p>
+    @endif
     <p>One pickup for the whole bundle. List different sizes or materials separately.</p>
     @unless (auth()->user()->whatsapp)
         <p class="alert alert-warning"><a href="{{ route('profile.edit') }}">Add your WhatsApp number</a> before publishing. Only your selected requester can see it during a reservation.</p>
@@ -39,6 +42,18 @@
             <label class="col-sm-6">Quantity
                 <input name="quantity" required type="number" min="1" max="10000" class="form-control" value="{{ old('quantity', $item->quantity ?? 1) }}">
             </label>
+            <label class="col-12">Photos
+                <input type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="form-control">
+                <span class="form-text">Required for scraps. Choose up to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.</span>
+            </label>
+            @if ($item->exists && $item->photos->isNotEmpty())
+                <div class="col-12">
+                    @foreach ($item->photos as $photo)
+                        <img width="64" height="64" class="rounded object-fit-cover" alt="Current photo {{ $loop->iteration }}" src="{{ Storage::disk('public')->url($photo->path) }}">
+                    @endforeach
+                    <p class="form-text mb-0">Choose new photos to replace this set, or leave the field blank to keep them.</p>
+                </div>
+            @endif
             <label class="col-12">Description
                 <textarea name="description" rows="3" required maxlength="3000" class="form-control">{{ old('description', $item->description) }}</textarea>
             </label>
