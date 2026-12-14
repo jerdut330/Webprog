@@ -19,6 +19,12 @@ class ItemPolicy
         return ! $user->is_blocked;
     }
 
+    public function giveAwayLeftovers(User $user, Item $item): bool
+    {
+        return ! $user->is_blocked && ! $item->hidden_at && $item->receiver_id === $user->id
+            && $item->status === ItemStatus::Given && $item->given_at !== null;
+    }
+
     public function update(User $user, Item $item): bool
     {
         return ! $user->is_blocked && $item->owner_id === $user->id && ! $item->hidden_at

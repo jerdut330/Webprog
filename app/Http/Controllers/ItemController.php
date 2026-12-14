@@ -85,6 +85,13 @@ class ItemController extends Controller
     {
         Gate::authorize('view', $item);
 
+        $item->load([
+            'receiver',
+            'source' => fn ($source) => $source->visible(),
+            'leftovers' => fn ($leftovers) => $leftovers->visible()->latest(),
+            'remadePosts' => fn ($projects) => $projects->latest(),
+        ]);
+
         return view('items.show', compact('item'));
     }
 
@@ -102,20 +109,41 @@ class ItemController extends Controller
         return $this->form($item);
     }
 
-    private function form(Item $item): View
+    public function createLeftover(Item $source): View
+    {
+        Gate::authorize('view', $source);
+        Gate::authorize('giveAwayLeftovers', $source);
+
+        $item = new Item($source->only(['material_id', 'width', 'height', 'thickness']));
+        $item->source()->associate($source);
+
+        return $this->form($item, $source);
+    }
+
+    private function form(Item $item, ?Item $source = null): View
     {
         return view('items.form', [
             'item' => $item,
-            'materials' => Material::with('category')->orderBy('name')->get(),
+            'source' => $source,
+            'materials' => Material::with('category')->orderBy('name')
+                ->when($item->source_item_id, fn ($materials) => $materials->whereKey($item->material_id))
+                ->get(),
         ]);
     }
 
-    public function store(PublishItemRequest $request): RedirectResponse
+    public function store(PublishItemRequest $request, ?Item $source = null): RedirectResponse
     {
-        return DB::transaction(function () use ($request) {
+        return DB::transaction(function () use ($request, $source) {
             $owner = $this->lockPublishingOwner($request);
             $item = new Item;
             $item->owner()->associate($owner);
+
+            if ($source?->exists) {
+                $source = Item::lockForUpdate()->findOrFail($source->id);
+                Gate::authorize('view', $source);
+                Gate::authorize('giveAwayLeftovers', $source);
+                $item->source()->associate($source);
+            }
 
             return $this->save($request, $item);
         });
