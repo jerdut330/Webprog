@@ -6,6 +6,7 @@ use App\Enums\ItemStatus;
 use App\Models\Faculty;
 use App\Models\Item;
 use App\Models\User;
+use App\Queries\CommunityImpact;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +25,11 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function show(User $user): View
+    public function show(User $user, CommunityImpact $impact): View
     {
         return view('profiles.show', [
             'user' => $user,
+            'impact' => $impact->forStudent($user),
             'profileItems' => Item::visible()->whereBelongsTo($user, 'owner')
                 ->with(['material', 'photos'])->latest()->latest('id')->paginate(12, ['*'], 'offers'),
         ]);

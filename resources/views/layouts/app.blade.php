@@ -6,16 +6,63 @@
     <title>@yield('title', 'Offcut')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    @auth
-        <nav class="border-bottom" aria-label="Exchange">
-            <div class="container d-flex align-items-center justify-content-end py-2 gap-2">
-                <a class="btn btn-sm btn-outline-secondary" href="{{ route('dashboard') }}">Dashboard</a>
-                @include('exchange.notification-bell')
+<body class="offcut-body">
+    <a class="visually-hidden-focusable offcut-skip-link" href="#main-content">Skip to content</a>
+    <header class="offcut-header">
+        <nav class="navbar navbar-expand-xl" aria-label="Main navigation">
+            <div class="container offcut-frame">
+                <a class="navbar-brand offcut-wordmark" href="{{ route('home') }}" aria-label="Offcut home">
+                    <span class="offcut-mark" aria-hidden="true"></span>
+                    Offcut
+                </a>
+                <button class="navbar-toggler offcut-menu-toggle" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#offcut-navigation" aria-controls="offcut-navigation" aria-expanded="false" aria-label="Toggle navigation">
+                    <span aria-hidden="true"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="offcut-navigation">
+                    <div class="navbar-nav offcut-main-nav">
+                        <a href="{{ route('items.index') }}" @class(['nav-link', 'active' => request()->routeIs('items.*')])
+                            @if (request()->routeIs('items.index')) aria-current="page" @endif>Browse</a>
+                        @if (Route::has('projects.index'))
+                            <a href="{{ route('projects.index') }}" @class(['nav-link', 'active' => request()->routeIs('projects.*')])
+                                @if (request()->routeIs('projects.index')) aria-current="page" @endif>Remade Gallery</a>
+                        @endif
+                        <a href="{{ route('leaderboard.index') }}" @class(['nav-link', 'active' => request()->routeIs('leaderboard.index')])
+                            @if (request()->routeIs('leaderboard.index')) aria-current="page" @endif>Leaderboard</a>
+                    </div>
+                    <div class="offcut-auth-nav">
+                        @auth
+                            <a class="nav-link" href="{{ route('dashboard') }}"
+                               @if (request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
+                            @includeIf('exchange.notification-bell')
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" type="button" aria-expanded="false">Account</button>
+                                <ul class="dropdown-menu dropdown-menu-xl-end">
+                                    <li><a class="dropdown-item" href="{{ route('profiles.show', auth()->user()) }}">My profile</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Edit profile</a></li>
+                                    @can('moderate')
+                                        <li><a class="dropdown-item" href="{{ route('admin.index') }}">Admin</a></li>
+                                    @endcan
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ route('logout') }}" method="post">
+                                            @csrf
+                                            <button class="dropdown-item" type="submit">Sign out</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        @else
+                            <a class="nav-link" href="{{ route('login') }}">Sign in</a>
+                            <a class="btn btn-primary" href="{{ route('register') }}">Join Offcut <span aria-hidden="true">↗</span></a>
+                        @endauth
+                    </div>
+                </div>
             </div>
         </nav>
-    @endauth
-    <main class="container py-4">
+    </header>
+
+    <main id="main-content" class="container offcut-frame offcut-content" tabindex="-1">
         @if (session('status'))
             <p class="alert alert-success" role="status">{{ session('status') }}</p>
         @endif
@@ -28,5 +75,15 @@
         @endif
         @yield('content')
     </main>
+
+    <footer class="offcut-footer">
+        <div class="container offcut-frame">
+            <a class="offcut-wordmark" href="{{ route('home') }}" aria-label="Offcut home">
+                <span class="offcut-mark" aria-hidden="true"></span>
+                Offcut
+            </a>
+            <span>{{ config('offcut.campus', 'BINUS University Alam Sutera') }}</span>
+        </div>
+    </footer>
 </body>
 </html>
