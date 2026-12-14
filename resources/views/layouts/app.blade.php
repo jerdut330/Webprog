@@ -54,7 +54,7 @@
                             </div>
                         @else
                             <a class="nav-link" href="{{ route('login') }}">Sign in</a>
-                            <a class="btn btn-primary" href="{{ route('register') }}">Join Offcut <span aria-hidden="true">↗</span></a>
+                            <a class="btn btn-primary" href="{{ route('register') }}">Join Offcut</a>
                         @endauth
                     </div>
                 </div>

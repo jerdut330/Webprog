@@ -6,7 +6,7 @@
     <header class="offcut-page-header">
         <p class="offcut-eyebrow">{{ config('offcut.campus', 'BINUS University Alam Sutera') }}</p>
         <h1>Leaderboard</h1>
-        <p>See who’s giving materials a second life on campus. Rankings are ordered by total Eco Points.</p>
+        <p>See who’s giving materials a second life on campus. Ranked by total Eco Points.</p>
     </header>
 
     <div class="leaderboard-grid">

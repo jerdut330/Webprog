@@ -5,21 +5,21 @@
             ->get();
     @endphp
     @foreach ($active as $exchange)
-        <div class="border-top py-3">
+        <div class="oc-panel oc-request mb-3">
             @include('exchange.request')
         </div>
     @endforeach
     @can('request', $item)
-        <form method="post" action="{{ route('requests.store', $item) }}" class="border-top pt-3">
+        <form method="post" action="{{ route('requests.store', $item) }}" class="oc-panel">
             @csrf
             <label for="message" class="form-label fw-semibold">What will you make with this item?</label>
             <textarea id="message" name="message" class="form-control" rows="3" minlength="10" maxlength="500" required>{{ old('message') }}</textarea>
             <div class="form-text mb-3">Request the entire bundle. Write 10–500 characters for the owner.</div>
-            <button class="btn btn-primary">Request this item</button>
+            <button class="btn btn-primary btn-lg">Request this item</button>
         </form>
     @endcan
 @else
     @if ($item->effectiveStatus() === \App\Enums\ItemStatus::Available)
-        <a class="btn btn-primary" href="{{ route('login') }}">Sign in to request</a>
+        <a class="btn btn-primary btn-lg" href="{{ route('login') }}">Sign in to request</a>
     @endif
 @endauth

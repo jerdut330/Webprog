@@ -9,11 +9,11 @@
     @if ($item->effectiveStatus() === App\Enums\ItemStatus::Expired)
         <p class="alert alert-info">Choose a new available until date to republish this item.</p>
     @endif
-    <p>One pickup for the whole bundle. List different sizes or materials separately.</p>
+    <p class="text-body-secondary">One pickup for the whole bundle. List different sizes or materials separately.</p>
     @unless (auth()->user()->whatsapp)
         <p class="alert alert-warning"><a href="{{ route('profile.edit') }}">Add your WhatsApp number</a> before publishing. Only your selected requester can see it during a reservation.</p>
     @endunless
-    <form method="post" action="{{ $source ? route('items.leftovers.store', $source) : ($item->exists ? route('items.update', $item) : route('items.store')) }}" enctype="multipart/form-data" class="card card-body p-lg-4">
+    <form method="post" action="{{ $source ? route('items.leftovers.store', $source) : ($item->exists ? route('items.update', $item) : route('items.store')) }}" enctype="multipart/form-data" class="card card-body p-3 p-lg-4">
         @csrf
         @if ($item->exists)
             @method('PUT')
@@ -65,16 +65,29 @@
             <label class="col-12">Project of origin (optional)
                 <input name="project_of_origin" class="form-control" value="{{ old('project_of_origin', $item->project_of_origin) }}">
             </label>
-            <div class="col-12 border-top pt-3">
-                <h2 class="h5">Usable rectangle</h2>
-                For scraps, measure the largest intact rectangle you can cut from one piece.
+            <div class="col-12 oc-form-section">
+                <h2>Usable rectangle</h2>
+                <p class="form-text mb-0">For scraps, measure the largest intact rectangle you can cut from one piece.</p>
             </div>
-            @foreach (['width' => 'Width (cm)', 'height' => 'Height (cm)', 'thickness' => 'Thickness (mm)'] as $key => $label)
-                <label class="col-sm-4">{{ $label }}
-                    <input name="{{ $key }}" type="number" class="form-control" required min="0.01" step="0.01"
-                           max="{{ $key === 'thickness' ? 1000 : 10000 }}" value="{{ old($key, $item->$key) }}">
-                </label>
-            @endforeach
+            <div class="col-md-7">
+                <div class="row g-3">
+                    @foreach (['width' => 'Width (cm)', 'height' => 'Height (cm)', 'thickness' => 'Thickness (mm)'] as $key => $label)
+                        <label class="{{ $key === 'thickness' ? 'col-12' : 'col-6' }}">{{ $label }}
+                            <input name="{{ $key }}" type="number" class="form-control" required min="0.01" step="0.01"
+                                   max="{{ $key === 'thickness' ? 1000 : 10000 }}" value="{{ old($key, $item->$key) }}">
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="oc-mat oc-form-preview h-100" aria-hidden="true">
+                    <div>
+                        <span class="oc-glyph mx-auto d-grid" data-preview><span style="--w: 4; --h: 3"></span></span>
+                        <p data-preview-label>Enter width and height</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 oc-form-section"><h2>Weight and pickup</h2></div>
             <label class="col-sm-6">Estimated Weight
                 <output class="form-control bg-body-tertiary" name="estimate"></output>
             </label>
@@ -87,17 +100,27 @@
             <label class="col-sm-6">Available until (optional)
                 <input name="available_until" type="date" min="{{ today()->toDateString() }}" class="form-control" value="{{ old('available_until', $item->available_until?->toDateString()) }}">
             </label>
-            <div class="col-12"><button class="btn btn-primary">{{ $item->exists ? 'Save changes' : 'Publish item' }}</button></div>
+            <div class="col-12 oc-form-section"><button class="btn btn-primary btn-lg">{{ $item->exists ? 'Save changes' : 'Publish item' }}</button></div>
         </div>
     </form>
 </div>
 <script>
     const form = document.currentScript.previousElementSibling.querySelector('form');
+    const preview = form.querySelector('[data-preview] > span');
+    const previewLabel = form.querySelector('[data-preview-label]');
     function updateEstimate() {
         const fields = form.elements;
         const material = fields.material_id.selectedOptions[0].dataset;
         fields.category.value = material.category || 'Select a material';
         const kg = fields.width.value * fields.height.value * fields.thickness.value * fields.quantity.value * material.density / 1e7;
+        const w = parseFloat(fields.width.value), h = parseFloat(fields.height.value);
+        if (w > 0 && h > 0) {
+            preview.style.setProperty('--w', w);
+            preview.style.setProperty('--h', h);
+            previewLabel.textContent = w + ' × ' + h + ' cm';
+        } else {
+            previewLabel.textContent = 'Enter width and height';
+        }
         fields.estimate.value = kg > 0 ? kg.toLocaleString('en', { maximumFractionDigits: 6 }) + ' kg' : 'Enter dimensions';
     }
     form.addEventListener('input', updateEstimate);
