@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RequestStatus;
 use App\Models\Item;
+use App\Models\ItemRequest;
+use Closure;
 use App\Notifications\ExchangeNotice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +32,45 @@ class ItemRequestController extends Controller
             $item->owner->notify(new ExchangeNotice($item, 'New request'));
 
             return to_route('items.show', $item)->with('status', 'Request sent.');
+        });
+    }
+
+    public function reject(ItemRequest $itemRequest): RedirectResponse
+    {
+        return $this->change($itemRequest, 'reject', function (ItemRequest $exchange) {
+            $this->decline($exchange);
+
+            return 'Request rejected.';
+        });
+    }
+
+    private function decline(ItemRequest $exchange): void
+    {
+        $exchange->status = RequestStatus::Rejected;
+        $exchange->save();
+        $exchange->requester->notify(new ExchangeNotice($exchange->item, 'Request rejected'));
+    }
+
+    public function withdraw(ItemRequest $itemRequest): RedirectResponse
+    {
+        return $this->change($itemRequest, 'withdraw', function (ItemRequest $exchange) {
+            $exchange->status = RequestStatus::Withdrawn;
+            $exchange->save();
+
+            return 'Request withdrawn.';
+        });
+    }
+
+    private function change(ItemRequest $request, string $ability, Closure $apply): RedirectResponse
+    {
+        return DB::transaction(function () use ($request, $ability, $apply) {
+            // Every write takes the same item lock before checking request state.
+            $item = Item::visible()->lockForUpdate()->findOrFail($request->item_id);
+            $exchange = $item->requests()->lockForUpdate()->findOrFail($request->id);
+            $exchange->setRelation('item', $item);
+            Gate::authorize($ability, $exchange);
+
+            return to_route('items.show', $item)->with('status', $apply($exchange));
         });
     }
 }
