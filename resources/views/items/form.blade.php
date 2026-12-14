@@ -1,0 +1,86 @@
+@extends('layouts.app')
+@section('title', $item->exists ? 'Edit item · Offcut' : 'Offer an item · Offcut')
+@section('content')
+<div class="mx-auto" style="max-width: 48rem">
+    <h1>{{ $item->exists ? 'Edit item' : 'Offer an item' }}</h1>
+    <p>One pickup for the whole bundle. List different sizes or materials separately.</p>
+    @unless (auth()->user()->whatsapp)
+        <p class="alert alert-warning"><a href="{{ route('profile.edit') }}">Add your WhatsApp number</a> before publishing. Only your selected requester can see it during a reservation.</p>
+    @endunless
+    <form method="post" action="{{ $item->exists ? route('items.update', $item) : route('items.store') }}" enctype="multipart/form-data" class="card card-body p-lg-4">
+        @csrf
+        @if ($item->exists)
+            @method('PUT')
+        @endif
+        <div class="row g-3">
+            <label class="col-12">Title
+                <input name="title" required maxlength="150" class="form-control" value="{{ old('title', $item->title) }}">
+            </label>
+            <label class="col-sm-6">Material
+                <select name="material_id" class="form-select" required>
+                    <option value="">Choose material</option>
+                    @foreach ($materials as $material)
+                        <option value="{{ $material->id }}" data-density="{{ $material->density }}" data-category="{{ $material->category->name }}"
+                            @selected(old('material_id', $item->material_id) == $material->id)>{{ $material->name }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label class="col-sm-6">Category
+                <output class="form-control bg-body-tertiary" name="category"></output>
+            </label>
+            <label class="col-sm-6">Condition
+                <select name="condition" class="form-select" required>
+                    <option value="">Choose condition</option>
+                    @foreach (App\Enums\ItemCondition::cases() as $condition)
+                        <option value="{{ $condition->value }}" @selected(old('condition', $item->condition?->value) === $condition->value)>{{ $condition->label() }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label class="col-sm-6">Quantity
+                <input name="quantity" required type="number" min="1" max="10000" class="form-control" value="{{ old('quantity', $item->quantity ?? 1) }}">
+            </label>
+            <label class="col-12">Description
+                <textarea name="description" rows="3" required maxlength="3000" class="form-control">{{ old('description', $item->description) }}</textarea>
+            </label>
+            <label class="col-12">Project of origin (optional)
+                <input name="project_of_origin" class="form-control" value="{{ old('project_of_origin', $item->project_of_origin) }}">
+            </label>
+            <div class="col-12 border-top pt-3">
+                <h2 class="h5">Usable rectangle</h2>
+                For scraps, measure the largest intact rectangle you can cut from one piece.
+            </div>
+            @foreach (['width' => 'Width (cm)', 'height' => 'Height (cm)', 'thickness' => 'Thickness (mm)'] as $key => $label)
+                <label class="col-sm-4">{{ $label }}
+                    <input name="{{ $key }}" type="number" class="form-control" required min="0.01" step="0.01"
+                           max="{{ $key === 'thickness' ? 1000 : 10000 }}" value="{{ old($key, $item->$key) }}">
+                </label>
+            @endforeach
+            <label class="col-sm-6">Estimated Weight
+                <output class="form-control bg-body-tertiary" name="estimate"></output>
+            </label>
+            <label class="col-sm-6">Measured total in kg (optional)
+                <input name="reported_weight" type="number" step="0.001" min="0.001" class="form-control" value="{{ old('reported_weight', $item->reported_weight) }}">
+            </label>
+            <label class="col-sm-6">Pickup spot on campus
+                <input name="pickup_spot" class="form-control" required value="{{ old('pickup_spot', $item->pickup_spot) }}">
+            </label>
+            <label class="col-sm-6">Available until (optional)
+                <input name="available_until" type="date" min="{{ today()->toDateString() }}" class="form-control" value="{{ old('available_until', $item->available_until?->toDateString()) }}">
+            </label>
+            <div class="col-12"><button class="btn btn-primary">{{ $item->exists ? 'Save changes' : 'Publish item' }}</button></div>
+        </div>
+    </form>
+</div>
+<script>
+    const form = document.currentScript.previousElementSibling.querySelector('form');
+    function updateEstimate() {
+        const fields = form.elements;
+        const material = fields.material_id.selectedOptions[0].dataset;
+        fields.category.value = material.category || 'Select a material';
+        const kg = fields.width.value * fields.height.value * fields.thickness.value * fields.quantity.value * material.density / 1e7;
+        fields.estimate.value = kg > 0 ? kg.toLocaleString('en', { maximumFractionDigits: 6 }) + ' kg' : 'Enter dimensions';
+    }
+    form.addEventListener('input', updateEstimate);
+    updateEstimate();
+</script>
+@endsection
