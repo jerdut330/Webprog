@@ -43,7 +43,7 @@
             </dl>
             @can('update', $item)
                 <div class="d-flex flex-wrap gap-2 mb-3">
-                    <a class="btn btn-primary" href="{{ route('items.edit', $item) }}">Edit item</a>
+                    <a class="btn btn-primary" href="{{ route('items.edit', $item) }}">{{ $item->effectiveStatus() === App\Enums\ItemStatus::Expired ? 'Republish item' : 'Edit item' }}</a>
                     <form method="post" action="{{ route('items.destroy', $item) }}" onsubmit="return confirm('Delete this item and its photos?')">
                         @csrf
                         @method('DELETE')

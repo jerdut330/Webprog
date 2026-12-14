@@ -3,6 +3,9 @@
 @section('content')
 <div class="mx-auto" style="max-width: 48rem">
     <h1>{{ $item->exists ? 'Edit item' : 'Offer an item' }}</h1>
+    @if ($item->effectiveStatus() === App\Enums\ItemStatus::Expired)
+        <p class="alert alert-info">Choose a new available until date to republish this item.</p>
+    @endif
     <p>One pickup for the whole bundle. List different sizes or materials separately.</p>
     @unless (auth()->user()->whatsapp)
         <p class="alert alert-warning"><a href="{{ route('profile.edit') }}">Add your WhatsApp number</a> before publishing. Only your selected requester can see it during a reservation.</p>

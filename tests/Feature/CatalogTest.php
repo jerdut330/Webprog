@@ -102,3 +102,55 @@ it('excludes expired offers the day after the deadline and lets the owner republ
     $this->put($url, acrylicBundle() + ['available_until' => today()->addDay()->toDateString()])->assertRedirect($url);
     $this->get('/items')->assertSee('Five clear sheets');
 });
+
+it('checks both orientations at exact thickness and labels only rotated matches', function () {
+    foreach ([
+        ['Rotate this', 20, 35, 3], ['Straight cut', 35, 25, 3],
+        ['Too narrow', 40, 15, 3], ['Too thick', 35, 25, 4],
+    ] as [$title, $width, $height, $thickness]) {
+        Item::factory()->create(compact('title', 'width', 'height', 'thickness'));
+    }
+    $results = $this->get('/items?width=30&height=20&thickness=3')->assertOk();
+    $results->assertSeeInOrder(['Straight cut', 'Rotate this', 'Fits when rotated'])
+        ->assertDontSee('Too narrow')->assertDontSee('Too thick');
+    expect(substr_count($results->getContent(), 'Fits when rotated'))->toBe(1);
+    $this->get('/items?width=40')->assertSee('Too narrow')->assertDontSee('Straight cut');
+    $this->get('/items?height=40')->assertSee('Too narrow')->assertSee('Fits when rotated');
+});
+
+it('combines search, category, material, condition, status and size across deadline-sorted pages', function () {
+    $this->seed(CatalogSeeder::class);
+    $acrylic = Material::where('name', 'Acrylic')->firstOrFail();
+    $criteria = [
+        'q' => 'studio', 'category_id' => $acrylic->category_id, 'material_id' => $acrylic->id,
+        'condition' => 'used', 'status' => 'reserved', 'width' => 30, 'sort' => 'ending_soon',
+    ];
+    $matching = ['status' => ItemStatus::Reserved, 'description' => 'For studio work'];
+    Item::factory()->create(['title' => 'No deadline'] + $matching);
+    Item::factory()->count(10)->create(['title' => 'Next week', 'available_until' => today()->addWeek()] + $matching);
+    Item::factory()->create(['title' => 'Studio kit', 'description' => 'Small model', 'available_until' => today()] + $matching);
+    Item::factory()->create(['title' => 'Tomorrow', 'available_until' => today()->addDay()] + $matching);
+    Item::factory()->create(['title' => 'Wrong condition', 'condition' => 'new'] + $matching);
+    Item::factory()->create(['title' => 'Wrong material', 'material_id' => Material::where('name', 'PVC sheet')->value('id')] + $matching);
+    Item::factory()->create(['title' => 'Unrelated', 'description' => 'Small model'] + $matching);
+    Item::factory()->create(['title' => 'Wrong status', 'status' => 'given'] + $matching);
+
+    $url = '/items?'.http_build_query($criteria);
+    $this->get($url)->assertOk()->assertSeeInOrder(['Studio kit', 'Tomorrow', 'Next week'])
+        ->assertDontSee('No deadline')->assertDontSee('Wrong')->assertDontSee('Unrelated')
+        ->assertSee('q=studio')->assertSee('page=2');
+    $this->get($url.'&page=2')->assertSee('No deadline')->assertDontSee('Next week');
+    $this->get('/items?'.http_build_query(['category_id' => Material::where('name', 'MDF')->value('category_id')] + $criteria))
+        ->assertDontSee('Studio kit');
+});
+
+it('links given items from owner profiles and keeps hidden items private even by direct link', function () {
+    $owner = User::factory()->create();
+    $given = Item::factory()->for($owner, 'owner')->create(['title' => 'Model floor', 'status' => ItemStatus::Given]);
+    $hidden = Item::factory()->for($owner, 'owner')->create(['title' => 'Hidden offer', 'hidden_at' => now()]);
+    $this->get(route('profiles.show', $owner))->assertOk()->assertSee('Model floor')
+        ->assertSee(route('items.show', $given))->assertDontSee('Hidden offer');
+    $this->get(route('items.show', $hidden))->assertNotFound();
+    $this->get(route('items.show', $given))->assertOk()->assertSee('Given');
+    $this->actingAs($owner)->delete(route('items.destroy', $given))->assertForbidden();
+});

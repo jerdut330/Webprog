@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ItemCondition;
+use App\Enums\ItemStatus;
 use App\Models\Item;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,10 @@ class PublishItemRequest extends FormRequest
             'quantity' => ['required', 'integer', 'between:1,10000'],
             'reported_weight' => ['nullable', 'decimal:0,3', 'between:0.001,9999999'],
             'pickup_spot' => ['required', 'string', 'max:255'],
-            'available_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'available_until' => [
+                Rule::requiredIf($this->route('item')?->effectiveStatus() === ItemStatus::Expired),
+                'nullable', 'date_format:Y-m-d', 'after_or_equal:today',
+            ],
         ];
     }
 }

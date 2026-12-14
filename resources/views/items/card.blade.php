@@ -13,5 +13,11 @@
         </div>
         <h3 class="h5"><a class="stretched-link text-reset text-decoration-none" href="{{ route('items.show', $item) }}">{{ $item->title }}</a></h3>
         <p class="mb-0">{{ $item->width }} × {{ $item->height }} cm · {{ $item->thickness }} mm · {{ $item->quantity }} {{ Str::plural('piece', $item->quantity) }}</p>
+        @if ($item->available_until)
+            <p class="small text-body-secondary mb-0 mt-1">Available until {{ $item->available_until->format('j M Y') }}</p>
+        @endif
+        @if ($rotated ?? false)
+            <span class="badge text-bg-warning mt-2">Fits when rotated</span>
+        @endif
     </div>
 </article>
