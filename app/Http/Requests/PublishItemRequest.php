@@ -28,6 +28,12 @@ class PublishItemRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'photos' => [
+                Rule::requiredIf(fn () => $this->input('condition') === ItemCondition::Scraps->value
+                    && ! $this->route('item')?->photos()->exists()),
+                'array', 'list', 'max:5',
+            ],
+            'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=1,min_height=1'],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:3000'],
             'project_of_origin' => ['nullable', 'string', 'max:255'],

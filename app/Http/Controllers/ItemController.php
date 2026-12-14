@@ -8,6 +8,8 @@ use App\Models\Material;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ItemController extends Controller
@@ -53,7 +55,7 @@ class ItemController extends Controller
         $item = new Item;
         $item->owner()->associate($request->user());
 
-        return $this->save($request, $item);
+        return DB::transaction(fn () => $this->save($request, $item));
     }
 
     public function update(PublishItemRequest $request, Item $item): RedirectResponse
@@ -68,12 +70,32 @@ class ItemController extends Controller
 
     private function save(PublishItemRequest $request, Item $item): RedirectResponse
     {
-        $item->fill($request->validated());
+        $item->fill($request->safe()->except('photos'));
         $item->estimated_weight = ($item->width / 100) * ($item->height / 100) * ($item->thickness / 1000)
             * $item->material->density * $item->quantity;
         $item->save();
 
+        if ($request->hasFile('photos')) {
+            $this->removePhotos($item);
+            foreach ($request->file('photos') as $position => $file) {
+                $path = $file->store('items', 'public');
+                if (! $path) {
+                    throw ValidationException::withMessages(['photos' => 'Unable to save the photos. Please try again.']);
+                }
+                $item->photos()->create(compact('path', 'position'));
+            }
+        }
+
         return redirect()->route('items.show', $item)->with('status', 'Your item is now available.');
+    }
+
+    private function removePhotos(Item $item): void
+    {
+        $paths = $item->photos()->pluck('path')->all();
+        if ($paths) {
+            $item->photos()->delete();
+            DB::afterCommit(fn () => Storage::disk('public')->delete($paths));
+        }
     }
 
     public function destroy(Item $item): RedirectResponse
@@ -81,6 +103,7 @@ class ItemController extends Controller
         DB::transaction(function () use ($item) {
             $locked = Item::lockForUpdate()->findOrFail($item->id);
             Gate::authorize('delete', $locked);
+            $this->removePhotos($locked);
             $locked->delete();
         });
 
