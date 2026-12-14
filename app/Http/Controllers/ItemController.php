@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\OrderedPhotos;
 use App\Enums\ItemCondition;
 use App\Enums\ItemStatus;
 use App\Http\Requests\PublishItemRequest;
@@ -13,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -39,10 +39,7 @@ class ItemController extends Controller
         $items = Item::with(['photos', 'material']);
         match ($status) {
             ItemStatus::Available => $items->available(),
-            ItemStatus::Expired => $items->visible()->where(fn ($q) => $q
-                ->where('status', ItemStatus::Expired)
-                ->orWhere(fn ($q) => $q->where('status', ItemStatus::Available)
-                    ->where('available_until', '<', today()->toDateString()))),
+            ItemStatus::Expired => $items->expired(),
             default => $items->visible()->where('status', $status),
         };
 
@@ -133,7 +130,7 @@ class ItemController extends Controller
 
     public function store(PublishItemRequest $request, ?Item $source = null): RedirectResponse
     {
-        return DB::transaction(function () use ($request, $source) {
+        return OrderedPhotos::transaction('items', function (OrderedPhotos $photos) use ($request, $source) {
             $owner = $this->lockPublishingOwner($request);
             $item = new Item;
             $item->owner()->associate($owner);
@@ -145,18 +142,18 @@ class ItemController extends Controller
                 $item->source()->associate($source);
             }
 
-            return $this->save($request, $item);
+            return $this->save($request, $item, $photos);
         });
     }
 
     public function update(PublishItemRequest $request, Item $item): RedirectResponse
     {
-        return DB::transaction(function () use ($request, $item) {
+        return OrderedPhotos::transaction('items', function (OrderedPhotos $photos) use ($request, $item) {
             $this->lockPublishingOwner($request);
             $locked = Item::lockForUpdate()->findOrFail($item->id);
             Gate::authorize('update', $locked);
 
-            return $this->save($request, $locked);
+            return $this->save($request, $locked, $photos);
         });
     }
 
@@ -173,7 +170,7 @@ class ItemController extends Controller
         return $owner;
     }
 
-    private function save(PublishItemRequest $request, Item $item): RedirectResponse
+    private function save(PublishItemRequest $request, Item $item, OrderedPhotos $photos): RedirectResponse
     {
         $item->fill($request->safe()->except('photos'));
         $item->estimated_weight = $item->calculateEstimatedWeight();
@@ -181,26 +178,10 @@ class ItemController extends Controller
         $item->save();
 
         if ($request->hasFile('photos')) {
-            $this->removePhotos($item);
-            foreach ($request->file('photos') as $position => $file) {
-                $path = $file->store('items', 'public');
-                if (! $path) {
-                    throw ValidationException::withMessages(['photos' => 'Unable to save the photos. Please try again.']);
-                }
-                $item->photos()->create(compact('path', 'position'));
-            }
+            $photos->replace($item->photos(), $request->file('photos'));
         }
 
         return redirect()->route('items.show', $item)->with('status', 'Your item is now available.');
-    }
-
-    private function removePhotos(Item $item): void
-    {
-        $paths = $item->photos()->pluck('path')->all();
-        if ($paths) {
-            $item->photos()->delete();
-            DB::afterCommit(fn () => Storage::disk('public')->delete($paths));
-        }
     }
 
     public function destroy(Item $item): RedirectResponse
@@ -208,7 +189,7 @@ class ItemController extends Controller
         DB::transaction(function () use ($item) {
             $locked = Item::lockForUpdate()->findOrFail($item->id);
             Gate::authorize('delete', $locked);
-            $this->removePhotos($locked);
+            OrderedPhotos::remove($locked->photos());
             $locked->delete();
         });
 

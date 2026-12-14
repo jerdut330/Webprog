@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\OrderedPhotos;
 use App\Models\Faculty;
 use App\Models\Item;
 use App\Models\Material;
@@ -11,11 +12,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Throwable;
 
 class RemadePostController extends Controller
 {
@@ -72,44 +71,36 @@ class RemadePostController extends Controller
         ]);
 
         $author = $request->user();
-        $paths = [];
-        try {
-            $project = DB::transaction(function () use ($author, $data, &$paths) {
-                User::lockForUpdate()->findOrFail($author->id);
+        $project = OrderedPhotos::transaction('projects', function (OrderedPhotos $photos) use ($author, $data) {
+            User::lockForUpdate()->findOrFail($author->id);
 
-                $previous = RemadePost::withTrashed()->whereBelongsTo($author, 'author')
-                    ->where('submission_key', $data['submission_key'])->first();
-                if ($previous) {
-                    return $previous;
-                }
+            $previous = RemadePost::withTrashed()->whereBelongsTo($author, 'author')
+                ->where('submission_key', $data['submission_key'])->first();
+            if ($previous) {
+                return $previous;
+            }
 
-                $items = Item::visible()->receivedBy($author)->whereKey($data['item_ids'])->lockForUpdate()->get();
-                if ($items->count() !== count($data['item_ids'])) {
-                    throw ValidationException::withMessages([
-                        'item_ids' => 'Choose only items you received through a verified handover.',
-                    ]);
-                }
-
-                $project = new RemadePost($data);
-                $project->author()->associate($author);
-                $project->save();
-                $project->items()->attach($items->modelKeys());
-                $this->savePhotos($project, $data['photos'], $paths);
-
-                $author->pointEntries()->create([
-                    'reason' => 'remade_published',
-                    'points' => self::PUBLISH_POINTS,
-                    'remade_post_id' => $project->id,
+            $items = Item::visible()->receivedBy($author)->whereKey($data['item_ids'])->lockForUpdate()->get();
+            if ($items->count() !== count($data['item_ids'])) {
+                throw ValidationException::withMessages([
+                    'item_ids' => 'Choose only items you received through a verified handover.',
                 ]);
+            }
 
-                return $project;
-            });
-        } catch (Throwable $error) {
-            Storage::disk('public')->delete($paths);
+            $project = new RemadePost($data);
+            $project->author()->associate($author);
+            $project->save();
+            $project->items()->attach($items->modelKeys());
+            $photos->replace($project->photos(), $data['photos']);
 
-            throw $error;
-        }
+            $author->pointEntries()->create([
+                'reason' => 'remade_published',
+                'points' => self::PUBLISH_POINTS,
+                'remade_post_id' => $project->id,
+            ]);
 
+            return $project;
+        });
 
         if ($project->trashed()) {
             return redirect()->route('dashboard')->with('status', 'This project has already been deleted.');
@@ -149,22 +140,14 @@ class RemadePostController extends Controller
         Gate::authorize('update', $project);
         $data = $request->validate($this->projectRules('sometimes'));
 
-        $paths = [];
-        try {
-            DB::transaction(function () use ($project, $data, &$paths) {
-                $locked = RemadePost::lockForUpdate()->findOrFail($project->id);
-                $locked->update($data);
+        OrderedPhotos::transaction('projects', function (OrderedPhotos $photos) use ($project, $data) {
+            $locked = RemadePost::lockForUpdate()->findOrFail($project->id);
+            $locked->update($data);
 
-                if (isset($data['photos'])) {
-                    $this->removePhotos($locked);
-                    $this->savePhotos($locked, $data['photos'], $paths);
-                }
-            });
-        } catch (Throwable $error) {
-            Storage::disk('public')->delete($paths);
-
-            throw $error;
-        }
+            if (isset($data['photos'])) {
+                $photos->replace($locked->photos(), $data['photos']);
+            }
+        });
 
         return redirect()->route('projects.show', $project)->with('status', 'Your project is updated.');
     }
@@ -180,19 +163,12 @@ class RemadePostController extends Controller
                 'points' => -self::PUBLISH_POINTS,
                 'remade_post_id' => $locked->id,
             ]);
-            $this->removePhotos($locked);
+            OrderedPhotos::remove($locked->photos());
             $locked->items()->detach();
             $locked->delete();
         });
 
         return redirect()->route('dashboard')->with('status', 'Your project was deleted.');
-    }
-
-    private function removePhotos(RemadePost $project): void
-    {
-        $paths = $project->photos()->pluck('path')->all();
-        $project->photos()->delete();
-        DB::afterCommit(fn () => Storage::disk('public')->delete($paths));
     }
 
     private function projectRules(string $photos): array
@@ -203,17 +179,5 @@ class RemadePostController extends Controller
             'photos' => [$photos, 'array', 'list', 'min:1', 'max:5'],
             'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=1,min_height=1'],
         ];
-    }
-
-    private function savePhotos(RemadePost $project, array $photos, array &$paths): void
-    {
-        foreach ($photos as $position => $photo) {
-            $path = $photo->store('projects', 'public');
-            if (! $path) {
-                throw ValidationException::withMessages(['photos' => 'Unable to save the photos. Please try again.']);
-            }
-            $paths[] = $path;
-            $project->photos()->create(compact('path', 'position'));
-        }
     }
 }

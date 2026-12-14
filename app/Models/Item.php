@@ -101,6 +101,14 @@ class Item extends Model
             ->where(fn ($q) => $q->whereNull('available_until')->orWhere('available_until', '>=', today()->toDateString()));
     }
 
+    public function scopeExpired(Builder $query): void
+    {
+        $query->visible()->where(fn ($items) => $items
+            ->where('status', ItemStatus::Expired)
+            ->orWhere(fn ($items) => $items->where('status', ItemStatus::Available)
+                ->where('available_until', '<', today()->toDateString())));
+    }
+
     public function requests(): HasMany
     {
         return $this->hasMany(ItemRequest::class);

@@ -49,6 +49,8 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Open [Offcut](http://127.0.0.1:8000). Artisan serves the app directly, so you only need to start MySQL in XAMPP. If you change frontend files during development, run `npm.cmd run dev` in a second terminal for live updates.
 
+For five 2 MB photo uploads in one form, set `upload_max_filesize` to at least `2M` and `post_max_size` to at least `16M` in the `php.ini` used by your server. Restart Artisan or Apache after editing that file.
+
 If the browser shows missing photos, confirm that `public/storage` links to `storage/app/public` and that `storage/app/public/demo` contains the seed photos. If you try **Forgot Your Password?**, open the reset link from `storage/logs/laravel.log`. The demo mailer writes messages to that local file.
 
 Run the Pest HTTP tests with `php artisan test`. The tests use SQLite in memory, so enable `pdo_sqlite` in the PHP configuration reported by `php --ini` if the driver is missing. The local app uses `pdo_mysql`. Restart the server after editing the PHP configuration used by the command line.
