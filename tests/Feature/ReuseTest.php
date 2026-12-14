@@ -147,3 +147,43 @@ it('lets guests filter the Remade Gallery by visible material, faculty and publi
     $this->get('/projects?material_id='.$acrylic->id)->assertDontSeeText('Courtyard model');
     $this->get($firstProject)->assertOk()->assertDontSeeText($source->title);
 });
+
+it('gives a receiver Dashboard links to publish, manage projects and give away leftovers', function () {
+    $source = $this->received[0];
+    $this->actingAs($this->receiver)->get('/dashboard')->assertOk()
+        ->assertSee('/projects/create')->assertSeeText($source->title)
+        ->assertSee('/items/'.$source->id.'/leftovers/create');
+
+    $project = $this->post('/projects', remadeProject([$source->id]))->assertRedirect()->headers->get('Location');
+    $this->get('/dashboard')->assertSeeText('Courtyard model')->assertSee($project);
+});
+
+it('only accepts visible items received through verified handovers as project sources', function () {
+    $oscar = User::factory()->create();
+    $differentReceiver = Item::factory()->create([
+        'receiver_id' => $oscar->id,
+        'given_at' => now(),
+        'status' => ItemStatus::Given,
+    ]);
+    $unverified = Item::factory()->create([
+        'receiver_id' => $this->receiver->id,
+        'status' => ItemStatus::Given,
+    ]);
+    $hidden = Item::factory()->create([
+        'receiver_id' => $this->receiver->id,
+        'given_at' => now(),
+        'status' => ItemStatus::Given,
+        'hidden_at' => now(),
+    ]);
+
+    $this->get('/projects/create')->assertRedirect('/login');
+    $this->actingAs($this->receiver)->get('/projects/create')->assertOk()
+        ->assertDontSeeText($differentReceiver->title)->assertDontSeeText($unverified->title)
+        ->assertDontSeeText($hidden->title);
+    $this->post('/projects', remadeProject([$this->received[0]->id, $differentReceiver->id]))
+        ->assertSessionHasErrors('item_ids');
+    $this->post('/projects', remadeProject([$unverified->id]))->assertSessionHasErrors('item_ids');
+    $this->post('/projects', remadeProject([$hidden->id]))->assertSessionHasErrors('item_ids');
+    $this->get('/items/'.$hidden->id.'/leftovers/create')->assertNotFound();
+    $this->get('/dashboard')->assertSeeText('0 Eco Points')->assertDontSeeText($hidden->title);
+});
