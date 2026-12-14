@@ -10,5 +10,4 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::resource('projects', RemadePostController::class)
-    ->except(['index'])
     ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'auth');

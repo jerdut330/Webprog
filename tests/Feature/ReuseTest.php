@@ -113,3 +113,37 @@ it('lets only a verified receiver offer leftovers independently of a project', f
     $this->get('/items/'.$source->id)->assertOk()->assertSeeText($data['title']);
     $this->get($url)->assertOk()->assertSeeText($source->title);
 });
+
+it('lets guests filter the Remade Gallery by visible material, faculty and publication date', function () {
+    $acrylic = $this->received[0]->material;
+    $balsa = Material::create(['name' => 'Balsa Wood', 'category_id' => $acrylic->category_id, 'density' => 170]);
+    $secondAuthor = User::factory()->create();
+    $secondSource = Item::factory()->create([
+        'receiver_id' => $secondAuthor->id,
+        'given_at' => now(),
+        'status' => ItemStatus::Given,
+        'material_id' => $balsa->id,
+    ]);
+
+    $this->actingAs($this->receiver);
+    $firstProject = $this->post('/projects', remadeProject([$this->received[0]->id], 'Courtyard model'))
+        ->assertSessionHasNoErrors()->assertRedirect()->headers->get('Location');
+    $this->travel(1)->minute();
+    $this->actingAs($secondAuthor)->post('/projects', remadeProject([$secondSource->id], 'Wooden pavilion'))
+        ->assertSessionHasNoErrors()->assertRedirect();
+    auth()->logout();
+
+    $this->get('/projects')->assertOk()->assertSeeTextInOrder(['Wooden pavilion', 'Courtyard model'])
+        ->assertSeeText($secondAuthor->name)->assertSeeText($secondAuthor->faculty->name)
+        ->assertSeeText(now()->format('j M Y'))->assertSee('/storage/projects/');
+    $this->get('/projects?sort=oldest')->assertSeeTextInOrder(['Courtyard model', 'Wooden pavilion']);
+    $this->get('/projects?material_id='.$acrylic->id.'&faculty_id='.$this->receiver->faculty_id)
+        ->assertSeeText('Courtyard model')->assertDontSeeText('Wooden pavilion');
+    $this->get('/projects?faculty_id='.$secondAuthor->faculty_id)
+        ->assertSeeText('Wooden pavilion')->assertDontSeeText('Courtyard model');
+
+    $source = $this->received[0];
+    $source->forceFill(['hidden_at' => now()])->save();
+    $this->get('/projects?material_id='.$acrylic->id)->assertDontSeeText('Courtyard model');
+    $this->get($firstProject)->assertOk()->assertDontSeeText($source->title);
+});

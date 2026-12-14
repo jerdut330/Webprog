@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', $project->title.' · Offcut')
 @section('content')
+    <a class="d-inline-block mb-4" href="{{ route('projects.index') }}">← Remade Gallery</a>
     <div class="row g-4 g-lg-5">
         <div class="col-lg-7">
             <div class="d-grid gap-3">

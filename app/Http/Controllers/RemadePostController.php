@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Faculty;
 use App\Models\Item;
+use App\Models\Material;
 use App\Models\RemadePost;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +20,38 @@ use Throwable;
 class RemadePostController extends Controller
 {
     private const PUBLISH_POINTS = 15;
+
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'material_id' => ['nullable', 'integer', 'exists:materials,id'],
+            'faculty_id' => ['nullable', 'integer', 'exists:faculties,id'],
+            'sort' => ['nullable', 'in:newest,oldest'],
+        ]);
+
+        $projects = RemadePost::with([
+            'author.faculty',
+            'photos',
+            'items' => fn ($items) => $items->visible()->with('material'),
+        ]);
+
+        if (isset($filters['material_id'])) {
+            $projects->whereHas('items', fn ($items) => $items->visible()->where('material_id', $filters['material_id']));
+        }
+        if (isset($filters['faculty_id'])) {
+            $projects->whereRelation('author', 'faculty_id', $filters['faculty_id']);
+        }
+
+        $direction = ($filters['sort'] ?? 'newest') === 'oldest' ? 'asc' : 'desc';
+
+        return view('projects.index', [
+            'projects' => $projects->orderBy('created_at', $direction)->orderBy('id', $direction)
+                ->paginate(12)->withQueryString(),
+            'materials' => Material::orderBy('name')->get(),
+            'faculties' => Faculty::orderBy('name')->get(),
+            'filters' => $filters,
+        ]);
+    }
 
     public function create(Request $request): View
     {
