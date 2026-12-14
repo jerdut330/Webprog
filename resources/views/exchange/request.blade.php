@@ -35,5 +35,23 @@
                 WhatsApp +{{ $item->owner->whatsapp }}
             </a>
         @endcan
+        @can('cancel', $exchange)
+            <details class="mt-3 border-top pt-2">
+                <summary>Cancel reservation</summary>
+                <form method="post" action="{{ route('requests.cancel', $exchange) }}" class="mt-3">
+                    @csrf
+                    <label class="d-block">
+                        Private reason
+                        <select class="form-select mt-1" name="reason" required>
+                            <option value="">Select a reason</option>
+                            @foreach (\App\Models\ItemRequest::CANCELLATION_REASONS as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <button class="btn btn-sm btn-danger mt-2">Confirm cancellation</button>
+                </form>
+            </details>
+        @endcan
     </section>
 @endif

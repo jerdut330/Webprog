@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class ItemRequestController extends Controller
 {
@@ -79,6 +80,29 @@ class ItemRequestController extends Controller
             $exchange->save();
 
             return 'Request withdrawn.';
+        });
+    }
+
+    public function cancel(Request $request, ItemRequest $itemRequest): RedirectResponse
+    {
+        return $this->change($itemRequest, 'cancel', function (ItemRequest $exchange) use ($request) {
+            $data = $request->validate([
+                'reason' => ['required', 'string', Rule::in(array_keys(ItemRequest::CANCELLATION_REASONS))],
+            ]);
+            $exchange->status = RequestStatus::Cancelled;
+            $exchange->cancellation_reason = $data['reason'];
+            $exchange->pickup_pin = null;
+            $exchange->save();
+
+            $item = $exchange->item;
+            $item->status = ItemStatus::Available;
+            $item->status = $item->effectiveStatus();
+            $item->save();
+
+            $item->owner->notify(new ExchangeNotice($item, 'Reservation cancelled'));
+            $exchange->requester->notify(new ExchangeNotice($item, 'Reservation cancelled'));
+
+            return 'Reservation cancelled.';
         });
     }
 

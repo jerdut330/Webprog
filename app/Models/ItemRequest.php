@@ -9,9 +9,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ItemRequest extends Model
 {
+    public const CANCELLATION_REASONS = [
+        'requester_no_show' => 'Requester no-show',
+        'owner_unavailable' => 'Owner unavailable',
+        'no_longer_needed' => 'Item no longer needed',
+        'scheduling_conflict' => 'Scheduling conflict',
+        'damaged_or_unavailable' => 'Item damaged or unavailable',
+        'other' => 'Other',
+    ];
+
     protected $fillable = ['requester_id', 'message'];
 
-    protected $hidden = ['message', 'pickup_pin', 'pin_fingerprint'];
+    protected $hidden = ['message', 'pickup_pin', 'pin_fingerprint', 'cancellation_reason'];
 
     protected function casts(): array
     {

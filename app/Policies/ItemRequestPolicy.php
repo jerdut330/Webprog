@@ -32,4 +32,10 @@ class ItemRequestPolicy
             && $request->status === RequestStatus::Accepted
             && $request->item->status === ItemStatus::Reserved;
     }
+
+    public function cancel(User $user, ItemRequest $request): bool
+    {
+        return $request->status === RequestStatus::Accepted && $request->item->status === ItemStatus::Reserved
+            && in_array($user->id, [$request->requester_id, $request->item->owner_id], true);
+    }
 }
