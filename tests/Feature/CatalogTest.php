@@ -5,6 +5,8 @@ use App\Models\Item;
 use App\Models\Material;
 use App\Models\User;
 use Database\Seeders\CatalogSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 it('shows guests the available catalog and keeps hidden and claimed items out', function () {
     $offered = Item::factory()->create(['title' => 'Foam for mockups']);
@@ -60,4 +62,43 @@ it('lets only the owner correct or remove an unclaimed item and labels owner-rep
         ->assertSee('1.20 kg')->assertDontSee('1.062 kg');
     $this->delete($url)->assertRedirect(route('items.index'));
     $this->get($url)->assertNotFound();
+});
+
+function scrapPhoto(string $name = 'scrap.png'): UploadedFile
+{
+    return UploadedFile::fake()->createWithContent($name, base64_decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+    ));
+}
+
+it('requires photos for scraps, accepts up to five valid images, and retains them on a text edit', function () {
+    Storage::fake('public');
+    $this->seed(CatalogSeeder::class);
+    $this->actingAs(User::factory()->create(['whatsapp' => '6281312345678']));
+    $scraps = ['condition' => 'scraps'] + acrylicBundle();
+    $this->post('/items', $scraps)->assertSessionHasErrors('photos');
+    $this->post('/items', $scraps + ['photos' => [UploadedFile::fake()->createWithContent('invalid.png', 'text')]])
+        ->assertSessionHasErrors('photos.0');
+    $this->post('/items', $scraps + ['photos' => [scrapPhoto()->size(2049)]])->assertSessionHasErrors('photos.0');
+    $photos = array_map(fn ($i) => scrapPhoto($i.'.png'), range(1, 6));
+    $this->post('/items', $scraps + ['photos' => $photos])->assertSessionHasErrors('photos');
+    array_pop($photos);
+    $url = $this->post('/items', $scraps + ['photos' => $photos])->assertRedirect()->headers->get('Location');
+    $this->put($url, $scraps)->assertRedirect($url);
+    $this->get($url)->assertOk()->assertSeeInOrder(array_map(fn ($photo) => $photo->hashName(), $photos));
+});
+
+
+it('excludes expired offers the day after the deadline and lets the owner republish with a new date', function () {
+    $owner = User::factory()->create(['whatsapp' => '6281234567800']);
+    $item = Item::factory()->for($owner, 'owner')->create(['title' => 'Thin sheet', 'available_until' => today()]);
+    $url = route('items.show', $item);
+    $this->get('/items')->assertSee('Thin sheet');
+    $this->travelTo(today()->addDay()->startOfDay());
+    $this->get('/items')->assertDontSee('Thin sheet');
+    $this->get('/items?status=expired')->assertSee('Thin sheet')->assertSee('Expired');
+    $this->actingAs($owner)->get($url)->assertSee('Republish');
+    $this->put($url, acrylicBundle())->assertSessionHasErrors('available_until');
+    $this->put($url, acrylicBundle() + ['available_until' => today()->addDay()->toDateString()])->assertRedirect($url);
+    $this->get('/items')->assertSee('Five clear sheets');
 });
