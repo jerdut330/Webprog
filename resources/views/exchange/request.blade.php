@@ -10,6 +10,12 @@
             <button class="btn btn-sm btn-outline-secondary">Withdraw request</button>
         </form>
     @endcan
+    @can('accept', $exchange)
+        <form method="post" action="{{ route('requests.accept', $exchange) }}">
+            @csrf
+            <button class="btn btn-sm btn-primary">Accept request</button>
+        </form>
+    @endcan
     @can('reject', $exchange)
         <form method="post" action="{{ route('requests.reject', $exchange) }}">
             @csrf
@@ -17,3 +23,17 @@
         </form>
     @endcan
 </div>
+@if ($exchange->status === \App\Enums\RequestStatus::Accepted)
+    <section class="bg-body-tertiary rounded-3 p-3">
+        <h4 class="h6 fw-bold">Awaiting Handover</h4>
+        <p>{{ $item->pickup_spot }}</p>
+        @can('viewPickup', $exchange)
+            <div><span>Pickup PIN</span> <strong class="fs-4 font-monospace">{{ $exchange->pickup_pin }}</strong></div>
+            <p class="small">Share this code with the owner only after taking the item.</p>
+            <a class="btn btn-success btn-sm" rel="noreferrer" target="_blank"
+               href="https://wa.me/{{ $item->owner->whatsapp }}?text={{ rawurlencode('Hi! When can I pick up '.$item->title.' at '.$item->pickup_spot.'?') }}">
+                WhatsApp +{{ $item->owner->whatsapp }}
+            </a>
+        @endcan
+    </section>
+@endif

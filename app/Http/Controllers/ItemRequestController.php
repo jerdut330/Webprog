@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ItemStatus;
 use App\Enums\RequestStatus;
 use App\Models\Item;
 use App\Models\ItemRequest;
@@ -32,6 +33,26 @@ class ItemRequestController extends Controller
             $item->owner->notify(new ExchangeNotice($item, 'New request'));
 
             return to_route('items.show', $item)->with('status', 'Request sent.');
+        });
+    }
+
+    public function accept(ItemRequest $itemRequest): RedirectResponse
+    {
+        return $this->change($itemRequest, 'accept', function (ItemRequest $exchange) {
+            $exchange->status = RequestStatus::Accepted;
+            $exchange->issuePin();
+            $exchange->save();
+
+            $item = $exchange->item;
+            $item->status = ItemStatus::Reserved;
+            $item->save();
+            $exchange->requester->notify(new ExchangeNotice($item, 'Request accepted'));
+
+            foreach ($item->requests()->where('status', RequestStatus::Pending)->with('requester')->get() as $other) {
+                $this->decline($other->setRelation('item', $item));
+            }
+
+            return 'Item reserved. Confirm the handover at pickup.';
         });
     }
 

@@ -11,11 +11,14 @@ class ItemRequest extends Model
 {
     protected $fillable = ['requester_id', 'message'];
 
-    protected $hidden = ['message'];
+    protected $hidden = ['message', 'pickup_pin', 'pin_fingerprint'];
 
     protected function casts(): array
     {
-        return ['status' => RequestStatus::class];
+        return [
+            'status' => RequestStatus::class,
+            'pickup_pin' => 'encrypted',
+        ];
     }
 
     public function item(): BelongsTo
@@ -31,5 +34,17 @@ class ItemRequest extends Model
     public function scopeActive(Builder $query): void
     {
         $query->whereIn('status', [RequestStatus::Pending, RequestStatus::Accepted]);
+    }
+
+    public function issuePin(): void
+    {
+        // Retain only keyed fingerprints after cancellation to prevent reuse on this item.
+        do {
+            $pin = sprintf('%04d', random_int(0, 9999));
+            $fingerprint = hash_hmac('sha256', $this->item_id.':'.$pin, config('app.key'));
+        } while ($this->item->requests()->where('pin_fingerprint', $fingerprint)->exists());
+
+        $this->pickup_pin = $pin;
+        $this->pin_fingerprint = $fingerprint;
     }
 }

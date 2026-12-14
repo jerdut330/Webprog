@@ -64,3 +64,30 @@ it('lets the requester withdraw or the owner reject one pending request at a tim
     $this->get('/dashboard')->assertSeeText('Withdrawn');
     $this->actingAs($this->owner)->get($this->url.'/edit')->assertOk();
 });
+
+function reserveItem(): array
+{
+    $url = requestItemAs(test()->student);
+    test()->actingAs(test()->owner)->post($url.'/accept')->assertRedirect();
+    $page = test()->actingAs(test()->student)->get(test()->url)->assertOk();
+    preg_match('~Pickup PIN</span>\s*<strong[^>]*>([0-9]{4})</strong>~', $page->getContent(), $matches);
+
+    return [$url, $matches[1]];
+}
+
+it('accepts one requester, rejects competitors and keeps pickup details private', function () {
+    $other = requestItemAs($this->other);
+    $this->post($other.'/accept')->assertForbidden();
+    [$winner, $pin] = reserveItem();
+    $this->get('/notifications')->assertSeeText('Request accepted');
+    $this->get('/dashboard')->assertSeeText('Awaiting Handover')->assertSeeText($pin)
+        ->assertSee('https://wa.me/6283123456789?text=')->assertSeeText('6283123456789');
+
+    $this->actingAs($this->owner)->post($other.'/accept')->assertForbidden();
+    $this->post($winner.'/accept')->assertForbidden();
+    $this->get('/dashboard')->assertSeeText('Awaiting Handover')->assertSeeText('Rejected')->assertDontSee('>'.$pin.'<', false);
+    $this->get($this->url.'/edit')->assertForbidden();
+    $this->actingAs($this->other)->get('/notifications')->assertSeeText('Request rejected');
+    $this->get($this->url)->assertSeeText('Reserved')->assertDontSee('6283123456789')->assertDontSee('>'.$pin.'<', false);
+    $this->post($this->url.'/requests', $this->message)->assertForbidden();
+});

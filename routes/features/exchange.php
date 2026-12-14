@@ -10,4 +10,5 @@ Route::middleware('auth')->group(function () {
     Route::post('/items/{item}/requests', [ItemRequestController::class, 'store'])->name('requests.store');
     Route::post('/requests/{itemRequest}/reject', [ItemRequestController::class, 'reject'])->name('requests.reject');
     Route::post('/requests/{itemRequest}/withdraw', [ItemRequestController::class, 'withdraw'])->name('requests.withdraw');
+    Route::post('/requests/{itemRequest}/accept', [ItemRequestController::class, 'accept'])->name('requests.accept');
 });
