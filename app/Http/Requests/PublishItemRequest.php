@@ -6,12 +6,19 @@ use App\Enums\ItemCondition;
 use App\Enums\ItemStatus;
 use App\Models\Item;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class PublishItemRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        if ($source = $this->route('source')) {
+            Gate::authorize('view', $source);
+
+            return $this->user()->can('giveAwayLeftovers', $source);
+        }
+
         return $this->route('item')
             ? $this->user()->can('update', $this->route('item'))
             : $this->user()->can('create', Item::class);
@@ -28,17 +35,21 @@ class PublishItemRequest extends FormRequest
 
     public function rules(): array
     {
+        $source = $this->route('source');
+        $item = $this->route('item');
+        $linkedMaterial = $source?->material_id ?? ($item?->source_item_id ? $item->material_id : null);
+
         return [
             'photos' => [
-                Rule::requiredIf(fn () => $this->input('condition') === ItemCondition::Scraps->value
-                    && ! $this->route('item')?->photos()->exists()),
+                Rule::requiredIf(fn () => $source || ($this->input('condition') === ItemCondition::Scraps->value
+                    && ! $item?->photos()->exists())),
                 'array', 'list', 'max:5',
             ],
             'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=1,min_height=1'],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:3000'],
             'project_of_origin' => ['nullable', 'string', 'max:255'],
-            'material_id' => ['required', 'integer', 'exists:materials,id'],
+            'material_id' => ['required', 'integer', $linkedMaterial ? Rule::in([$linkedMaterial]) : 'exists:materials,id'],
             'condition' => ['required', Rule::enum(ItemCondition::class)],
             'width' => ['required', 'decimal:0,2', 'between:0.01,10000'],
             'height' => ['required', 'decimal:0,2', 'between:0.01,10000'],

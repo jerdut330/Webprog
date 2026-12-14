@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Item extends Model
@@ -50,6 +51,16 @@ class Item extends Model
         return $this->belongsTo(self::class, 'source_item_id');
     }
 
+    public function leftovers(): HasMany
+    {
+        return $this->hasMany(self::class, 'source_item_id');
+    }
+
+    public function remadePosts(): BelongsToMany
+    {
+        return $this->belongsToMany(RemadePost::class);
+    }
+
     public function material(): BelongsTo
     {
         return $this->belongsTo(Material::class);
@@ -71,9 +82,21 @@ class Item extends Model
         $query->whereNull('items.hidden_at');
     }
 
+    public function scopeReceivedBy(Builder $query, User $receiver): void
+    {
+        $query->whereBelongsTo($receiver, 'receiver')
+            ->where('items.status', ItemStatus::Given)
+            ->whereNotNull('items.given_at');
+    }
+
     public function scopeAvailable(Builder $query): void
     {
         $query->visible()->where('status', ItemStatus::Available)
             ->where(fn ($q) => $q->whereNull('available_until')->orWhere('available_until', '>=', today()->toDateString()));
+    }
+
+    public function requests(): HasMany
+    {
+        return $this->hasMany(ItemRequest::class);
     }
 }
