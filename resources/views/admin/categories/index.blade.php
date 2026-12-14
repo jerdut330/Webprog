@@ -20,13 +20,13 @@
                             <td>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.categories.edit', $category) }}"
-                                       aria-label="Edit {{ $category->name }}">Edit</a>
+                                       aria-label="Rename {{ $category->name }}">Rename category</a>
                                     @if ($category->materials_count === 0)
                                         <form method="post" action="{{ route('admin.categories.destroy', $category) }}"
                                               onsubmit="return confirm('Remove this Category?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="btn btn-sm btn-outline-danger" aria-label="Remove {{ $category->name }}">Remove</button>
+                                            <button class="btn btn-sm btn-outline-danger" aria-label="Remove {{ $category->name }}">Remove category</button>
                                         </form>
                                     @endif
                                 </div>

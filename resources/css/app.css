@@ -14,7 +14,7 @@
     --oc-paper: #f4f5f0;
     --oc-card: #fff;
     --oc-line: #d6dcd2;
-    --oc-muted: #4e5e55;
+    --oc-muted: #424f48;
     --oc-ruler: #e9c649;
     --oc-ruler-soft: #fbf1c8;
     --oc-sage: #e6eee5;
@@ -55,6 +55,11 @@
 
 /* ---------- Base ---------- */
 
+/* Keep anything scrolled into view (by Tab or an anchor) clear of the sticky header. */
+html {
+    scroll-padding-top: 5.5rem;
+}
+
 .offcut-body {
     display: flex;
     min-height: 100vh;
@@ -64,8 +69,18 @@
 }
 
 :focus-visible {
-    outline: 3px solid var(--oc-ruler);
+    outline: 3px solid var(--oc-mat);
     outline-offset: 2px;
+}
+
+/* One focus ring everywhere: Bootstrap swaps outlines for faint shadows, so restore a strong one. */
+.offcut-body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--oc-mat) !important;
+    outline-offset: 2px;
+}
+
+.offcut-body :is(.oc-mat, .impact-panel-campus) :is(a, button, input, select, textarea, summary):focus-visible {
+    outline-color: var(--oc-ruler) !important;
 }
 
 .offcut-frame {
@@ -131,6 +146,7 @@
     letter-spacing: -.02em;
     line-height: 1;
     text-decoration: none;
+    min-height: 2.75rem;
 }
 
 .offcut-wordmark:hover {
@@ -156,6 +172,9 @@
 }
 
 .offcut-header .nav-link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
     color: var(--oc-muted);
     border-radius: .45rem;
 }
@@ -281,10 +300,18 @@
     --bs-btn-padding-x: 1rem;
 }
 
+.btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+}
+
+/* Small buttons keep a smaller label but the same 44px height, so a row never mixes heights. */
 .btn-sm {
-    --bs-btn-padding-y: .32rem;
-    --bs-btn-padding-x: .7rem;
-    --bs-btn-font-size: .875rem;
+    --bs-btn-padding-x: .8rem;
+    --bs-btn-font-size: .9rem;
 }
 
 .btn-lg {
@@ -306,7 +333,7 @@
 
 .btn-outline-primary {
     --bs-btn-color: var(--oc-mat);
-    --bs-btn-border-color: #9db3a5;
+    --bs-btn-border-color: var(--oc-line);
     --bs-btn-bg: #fff;
     --bs-btn-hover-color: var(--oc-ink);
     --bs-btn-hover-bg: var(--oc-sage);
@@ -329,6 +356,19 @@
     --bs-btn-active-color: var(--oc-ink);
     --bs-btn-active-bg: var(--oc-sage);
     --bs-btn-active-border-color: #b9c4b8;
+}
+
+.btn-outline-danger,
+.btn-danger {
+    --bs-btn-color: #a12a2a;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--oc-line);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #b42318;
+    --bs-btn-hover-border-color: #b42318;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #8f1c13;
+    --bs-btn-active-border-color: #8f1c13;
 }
 
 .btn-success {
@@ -377,12 +417,29 @@ form label > :is(.form-control, .form-select) {
 }
 
 .pagination {
+    --bs-pagination-border-radius: var(--oc-radius);
+    --bs-pagination-bg: #fff;
+    --bs-pagination-disabled-bg: transparent;
+    gap: .25rem;
+
     --bs-pagination-color: var(--oc-ink);
     --bs-pagination-hover-color: var(--oc-ink);
     --bs-pagination-hover-bg: var(--oc-sage);
     --bs-pagination-active-bg: var(--oc-mat);
     --bs-pagination-active-border-color: var(--oc-mat);
     --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgb(30 77 59 / 20%);
+}
+
+.page-link {
+    display: grid;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+    border-radius: var(--oc-radius) !important;
+}
+
+.page-item:not(:first-child) .page-link {
+    margin-left: 0;
 }
 
 .card {
@@ -404,11 +461,17 @@ form label > :is(.form-control, .form-select) {
 }
 
 .nav-tabs {
-    --bs-nav-tabs-link-active-bg: var(--oc-paper);
+    --bs-nav-tabs-link-active-bg: #fff;
     --bs-nav-tabs-border-color: var(--oc-line);
     --bs-nav-link-color: var(--oc-muted);
     --bs-nav-link-hover-color: var(--oc-ink);
     font-weight: 600;
+}
+
+.nav-tabs .nav-link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
 }
 
 details > summary {
@@ -639,6 +702,10 @@ details > summary {
     font-weight: 600;
 }
 
+.home-hero > * {
+    min-width: 0;
+}
+
 .home-hero {
     display: grid;
     align-items: center;
@@ -649,7 +716,7 @@ details > summary {
 .offcut-content .home-hero h1 {
     max-width: 11ch;
     margin-bottom: 1.25rem;
-    font-size: clamp(2.9rem, 6.6vw, 5.6rem);
+    font-size: clamp(2.4rem, 6.6vw, 5.6rem);
     font-stretch: 72%;
     font-weight: 780;
     letter-spacing: -.03em;
@@ -713,7 +780,6 @@ details > summary {
 }
 
 .home-hero-photo {
-    min-height: 15rem;
     aspect-ratio: 5 / 4;
     border-radius: var(--oc-radius-lg);
     background: #ad5a22 url('../../database/seeders/photos/acrylic.jpg') center / cover no-repeat;
@@ -1263,7 +1329,7 @@ details > summary {
     background: #f7faf6;
 }
 
-.oc-handover h4 {
+.oc-handover-title {
     margin-bottom: .25rem;
     font-size: 1rem;
     font-weight: 750;
@@ -1983,4 +2049,28 @@ a.oc-chain-card:hover {
     font-weight: 650;
     text-decoration: underline;
     text-underline-offset: .2em;
+}
+
+/* Request titles and names are tap targets on phones. */
+.oc-request h3 a,
+.oc-request-head a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+}
+
+details > summary {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+}
+
+/* Lists of links read as separate rows, matching the secondary button look. */
+.list-group {
+    gap: .4rem;
+}
+
+.list-group > .list-group-item {
+    border-width: 1px !important;
+    border-radius: var(--oc-radius) !important;
 }

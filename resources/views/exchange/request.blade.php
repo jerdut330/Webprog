@@ -2,7 +2,7 @@
     <span class="oc-status oc-status-{{ strtolower($exchange->status->name) }} mb-2">{{ $exchange->status->name }}</span>
 @else
     <div class="oc-request-head">
-        <a class="fw-semibold" href="{{ route('profiles.show', $exchange->requester) }}">{{ $exchange->requester->name }}</a>
+        <a href="{{ route('profiles.show', $exchange->requester) }}">{{ $exchange->requester->name }}</a>
         <span class="oc-status oc-status-{{ strtolower($exchange->status->name) }}">{{ $exchange->status->name }}</span>
     </div>
     <p class="oc-message text-break">{{ $exchange->message }}</p>
@@ -35,7 +35,7 @@
 @if ($exchange->status === \App\Enums\RequestStatus::Accepted)
     <section class="oc-handover">
         @unless ($item->hidden_at)
-            <h4>Awaiting Handover</h4>
+            <p class="oc-handover-title mb-0">Awaiting Handover</p>
             <p class="mb-0 text-body-secondary">Pickup at {{ $item->pickup_spot }}</p>
         @endunless
         @can('viewPickup', $exchange)
@@ -47,7 +47,7 @@
             </a>
         @endcan
         @can('verify', $exchange)
-            <form method="post" action="{{ route('requests.verify', $exchange) }}" class="d-flex align-items-end gap-2 mt-3">
+            <form method="post" action="{{ route('requests.verify', $exchange) }}" class="d-flex flex-wrap align-items-end gap-2 mt-3">
                 @csrf
                 <label class="form-label mb-0">
                     Pickup PIN from requester

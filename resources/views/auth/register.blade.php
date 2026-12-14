@@ -12,7 +12,7 @@
                 <input type="email" class="form-control" id="email" name="email" autocomplete="email" value="{{ old('email') }}" required>
             </div>
             @include('auth.passwords.fields')
-            <button class="btn btn-primary">Register</button>
+            <button class="btn btn-primary">Create account</button>
         </form>
         <p class="mt-4">Already registered? <a href="{{ route('login') }}">Sign in</a></p>
     </div>

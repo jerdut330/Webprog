@@ -35,7 +35,7 @@
                         <span class="oc-measure-unit" aria-hidden="true">mm</span>
                     </span>
                 </label>
-                <button class="btn btn-light w-100 fw-bold">Search</button>
+                <button class="btn btn-outline-secondary w-100">Search sizes</button>
             </fieldset>
 
             <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#more-filters"
