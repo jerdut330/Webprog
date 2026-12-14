@@ -1,5 +1,5 @@
 @php($itemStatus = $item->effectiveStatus())
-<article class="oc-card">
+<article class="oc-card" data-material="{{ Str::slug($item->material->category->name) }}">
     <div class="oc-card-photo">
         @if ($photo = $item->photos->first())
             <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $item->title }}" loading="lazy">
@@ -21,7 +21,7 @@
             <span class="oc-fit">Fits when rotated</span>
         @endif
         <div class="oc-card-meta">
-            <span class="oc-material">{{ $item->material->name }}</span>
+            <span class="oc-material"><span class="oc-swatch" aria-hidden="true"></span>{{ $item->material->name }}</span>
             <span>{{ $item->condition->label() }}</span>
             @if ($item->available_until)
                 <span class="ms-auto">Until {{ $item->available_until->format('j M') }}</span>

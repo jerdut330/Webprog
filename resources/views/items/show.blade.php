@@ -15,7 +15,7 @@
                 @endforelse
             </div>
 
-            <figure class="oc-mat oc-drawing" aria-label="Usable rectangle drawn to scale: {{ $item->width }} by {{ $item->height }} cm">
+            <figure class="oc-mat oc-drawing" data-material="{{ Str::slug($item->material->category->name) }}" aria-label="Usable rectangle drawn to scale: {{ $item->width }} by {{ $item->height }} cm">
                 <div class="oc-drawing-frame">
                     <div class="oc-piece" style="--w: {{ (float) $item->width }}; --h: {{ (float) $item->height }}">
                         <span class="oc-dim oc-dim-w" aria-hidden="true"><span>{{ $item->width }} cm</span></span>

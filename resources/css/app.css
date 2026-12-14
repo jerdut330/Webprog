@@ -2074,3 +2074,215 @@ details > summary {
     border-width: 1px !important;
     border-radius: var(--oc-radius) !important;
 }
+
+/* ---------- Material colours ----------
+ * Each material family has its own colour, taken from the real stuff:
+ * brown for wood, clear blue for plastic, kraft for paper and card.
+ * --oc-mc is the strong colour for edges, --oc-mx the same colour dark
+ * enough for text on the soft tint --oc-mt (7:1).
+ * Families an admin adds later fall back to mat green.
+ */
+[data-material] { --oc-mc: var(--oc-mat); --oc-mx: var(--oc-mat); --oc-mt: var(--oc-sage); }
+[data-material='wood'] { --oc-mc: #8a4f1f; --oc-mx: #6d3e18; --oc-mt: #f3e2d0; }
+[data-material='plastic'] { --oc-mc: #1c6a89; --oc-mx: #15526a; --oc-mt: #d8ecf3; }
+[data-material='paper'] { --oc-mc: #6e5b3e; --oc-mx: #564730; --oc-mt: #ece3d3; }
+[data-material='foam'] { --oc-mc: #a23d65; --oc-mx: #7b2e4c; --oc-mt: #f6dde7; }
+[data-material='textile'] { --oc-mc: #4f4a9e; --oc-mx: #444089; --oc-mt: #e3e2f4; }
+[data-material='metal'] { --oc-mc: #4d5962; --oc-mx: #424c54; --oc-mt: #e2e7ea; }
+
+.oc-swatch {
+    display: inline-block;
+    width: .6rem;
+    height: .6rem;
+    flex: none;
+    border-radius: 2px;
+    background: var(--oc-mc, var(--oc-mat));
+}
+
+.oc-card[data-material] .oc-card-body { box-shadow: inset 0 4px 0 var(--oc-mc); }
+.oc-card[data-material] .oc-glyph > span { border-color: var(--oc-mc); background: var(--oc-mt); }
+
+.oc-card[data-material] .oc-material {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .1rem .5rem .1rem .45rem;
+    border-radius: 999px;
+    background: var(--oc-mt);
+    color: var(--oc-mx);
+}
+
+.oc-drawing[data-material] .oc-piece {
+    border-color: #fff;
+    background: var(--oc-mt);
+    box-shadow: inset 0 0 0 .4rem color-mix(in srgb, var(--oc-mc) 55%, transparent);
+}
+
+.oc-material-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: 1rem;
+}
+
+.oc-material-key a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: .4rem;
+    padding: 0 .75rem;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--oc-mt);
+    color: var(--oc-mx);
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.oc-material-key a:hover { border-color: var(--oc-mc); }
+.oc-material-key a[aria-current] { border-color: var(--oc-ruler); box-shadow: 0 0 0 1px var(--oc-ruler); }
+
+/* ---------- Night mat (dark mode) ----------
+ * The whole page becomes the dark cutting mat. Cards are a lighter green,
+ * ruler yellow takes over as the main action colour, photos stay as shot.
+ * Set by data-bs-theme on <html>: the saved choice, else the device setting.
+ */
+:root[data-bs-theme='dark'] {
+    color-scheme: dark;
+    --oc-ink: #e9f0ea;
+    --oc-paper: #0f231b;
+    --oc-card: #173327;
+    --oc-line: #2e4f40;
+    --oc-muted: #b4c6ba;
+    --oc-sage: #21433a;
+    --oc-ruler-soft: #e9c649;
+    --oc-solid: #0a1913;
+
+    --bs-body-bg: #0f231b;
+    --bs-body-bg-rgb: 15, 35, 27;
+    --bs-body-color: #e9f0ea;
+    --bs-body-color-rgb: 233, 240, 234;
+    --bs-emphasis-color: #fff;
+    --bs-secondary-color: #b4c6ba;
+    --bs-secondary-bg: #173327;
+    --bs-tertiary-bg: #1b3a2d;
+    --bs-tertiary-bg-rgb: 27, 58, 45;
+    --bs-border-color: #2e4f40;
+    --bs-link-color: #e9c649;
+    --bs-link-color-rgb: 233, 198, 73;
+    --bs-link-hover-color: #f4dc85;
+    --bs-link-hover-color-rgb: 244, 220, 133;
+    --bs-primary-rgb: 233, 198, 73;
+    --bs-focus-ring-color: rgb(233 198 73 / 35%);
+    --bs-heading-color: #fff;
+}
+
+[data-bs-theme='dark'] .offcut-body {
+    background-color: var(--oc-paper);
+    background-image:
+        linear-gradient(rgb(141 184 160 / 6%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(141 184 160 / 6%) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+}
+
+[data-bs-theme='dark'] .offcut-body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--oc-ruler) !important;
+}
+
+[data-bs-theme='dark'] .offcut-header { background: rgb(15 35 27 / 92%); }
+[data-bs-theme='dark'] .offcut-skip-link { background: var(--oc-card); }
+[data-bs-theme='dark'] .offcut-header [aria-current='page'] { color: var(--oc-ruler); }
+
+/* Main actions turn ruler yellow on the night mat. */
+[data-bs-theme='dark'] .btn-primary {
+    --bs-btn-color: var(--oc-solid);
+    --bs-btn-bg: var(--oc-ruler);
+    --bs-btn-border-color: var(--oc-ruler);
+    --bs-btn-hover-color: var(--oc-solid);
+    --bs-btn-hover-bg: #f4dc85;
+    --bs-btn-hover-border-color: #f4dc85;
+    --bs-btn-active-color: var(--oc-solid);
+    --bs-btn-active-bg: #d9b53a;
+    --bs-btn-active-border-color: #d9b53a;
+    --bs-btn-disabled-color: var(--oc-solid);
+    --bs-btn-disabled-bg: var(--oc-ruler);
+    --bs-btn-disabled-border-color: var(--oc-ruler);
+}
+
+[data-bs-theme='dark'] :is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger, .btn-danger) {
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: #3d6352;
+    --bs-btn-hover-border-color: #5a8571;
+}
+
+[data-bs-theme='dark'] .btn-outline-primary { --bs-btn-color: var(--oc-ink); }
+[data-bs-theme='dark'] :is(.btn-outline-danger, .btn-danger) { --bs-btn-color: #ff9b8f; }
+
+[data-bs-theme='dark'] :is(.form-control, .form-select) {
+    border-color: #3d6352;
+    background-color: var(--oc-solid);
+    color: var(--oc-ink);
+}
+
+[data-bs-theme='dark'] :is(.form-control, .form-select):focus {
+    border-color: var(--oc-ruler);
+    background-color: var(--oc-solid);
+    box-shadow: 0 0 0 .2rem rgb(233 198 73 / 25%);
+}
+
+[data-bs-theme='dark'] .oc-finder .btn { --bs-btn-color: var(--oc-solid); --bs-btn-bg: var(--oc-ruler); --bs-btn-border-color: var(--oc-ruler); --bs-btn-hover-color: var(--oc-solid); --bs-btn-hover-bg: #f4dc85; }
+[data-bs-theme='dark'] .oc-measure .form-control { background-color: #f4f5f0; color: #15241d; }
+
+[data-bs-theme='dark'] .dropdown-menu { --bs-dropdown-bg: var(--oc-card); --bs-dropdown-link-active-color: var(--oc-solid); --bs-dropdown-link-active-bg: var(--oc-ruler); }
+[data-bs-theme='dark'] .pagination { --bs-pagination-bg: var(--oc-card); --bs-pagination-active-color: var(--oc-solid); --bs-pagination-active-bg: var(--oc-ruler); --bs-pagination-active-border-color: var(--oc-ruler); }
+[data-bs-theme='dark'] .nav-tabs { --bs-nav-tabs-link-active-bg: var(--oc-card); --bs-nav-tabs-link-active-color: var(--oc-ink); }
+[data-bs-theme='dark'] .table { --bs-table-bg: transparent; --bs-table-color: var(--oc-ink); }
+[data-bs-theme='dark'] .text-bg-primary { background-color: var(--oc-ruler) !important; color: var(--oc-solid) !important; }
+
+[data-bs-theme='dark'] .oc-mat { box-shadow: 0 0 0 1px #3d7a60; }
+[data-bs-theme='dark'] .oc-card-meta { border-top-color: var(--oc-line); }
+[data-bs-theme='dark'] :is(.offcut-empty, .oc-remade-invite) { border-color: #3d6352; }
+[data-bs-theme='dark'] :is(.oc-handover, .ranking-panel, .oc-chain-card) { background: var(--oc-card); }
+[data-bs-theme='dark'] .oc-inbox-row.is-unread { background: #1d3d30; }
+[data-bs-theme='dark'] .ranking-position { background: var(--oc-sage); }
+[data-bs-theme='dark'] :is(.ranking-number, .oc-author-more) { color: var(--oc-ruler); }
+[data-bs-theme='dark'] .form-check-input { border-color: #7fa592; background-color: var(--oc-solid); }
+[data-bs-theme='dark'] .form-check-input:checked { border-color: var(--oc-ruler); background-color: #2f6d52; }
+
+/* Dark-on-light pills keep their light fill so they stay readable over photos. */
+[data-bs-theme='dark'] :is(.oc-status-available, .oc-status-accepted) { background: #cfe9d8; color: #14472d; }
+[data-bs-theme='dark'] :is(.oc-status-reserved, .oc-status-pending) { background: var(--oc-ruler); color: #3d2f04; }
+[data-bs-theme='dark'] :is(.oc-status-given, .oc-status-completed, .oc-status-points) { background: var(--oc-solid); color: var(--oc-ruler); }
+[data-bs-theme='dark'] :is(.oc-status-expired, .oc-status-rejected, .oc-status-withdrawn, .oc-status-cancelled) { background: #2a3d34; color: #d3ddd6; }
+[data-bs-theme='dark'] .oc-active-size { color: #3d2f04; }
+[data-bs-theme='dark'] .oc-pin strong { background: var(--oc-solid); }
+[data-bs-theme='dark'] .offcut-menu-toggle span,
+[data-bs-theme='dark'] .offcut-menu-toggle span::before,
+[data-bs-theme='dark'] .offcut-menu-toggle span::after { background: var(--oc-ink); }
+
+/* Material colours: keep the light tints, they read as material samples on the dark cards. */
+[data-bs-theme='dark'] .oc-card[data-material] .oc-glyph > span { border-color: var(--oc-mt); background: color-mix(in srgb, var(--oc-mt) 35%, transparent); }
+
+/* ---------- Theme switch ---------- */
+.oc-theme-toggle {
+    display: inline-grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--oc-line);
+    border-radius: var(--oc-radius);
+    background: transparent;
+    color: var(--oc-ink);
+}
+
+.oc-theme-toggle:hover { background: var(--oc-sage); }
+.oc-theme-toggle svg { width: 1.25rem; height: 1.25rem; }
+.oc-theme-toggle .oc-icon-sun { display: none; }
+[data-bs-theme='dark'] .oc-theme-toggle .oc-icon-sun { display: block; }
+[data-bs-theme='dark'] .oc-theme-toggle .oc-icon-moon { display: none; }
+
+@media (min-width: 1200px) {
+    .oc-theme-toggle { order: 3; margin-left: .75rem; }
+}

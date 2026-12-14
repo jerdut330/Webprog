@@ -36,6 +36,13 @@
                     </span>
                 </label>
                 <button class="btn btn-outline-secondary w-100">Search sizes</button>
+                <nav class="oc-material-key" aria-label="Browse by material family">
+                    @foreach ($categories as $category)
+                        <a href="{{ request()->fullUrlWithQuery(['category_id' => $category->id, 'page' => null]) }}"
+                           data-material="{{ Str::slug($category->name) }}"
+                           @if (request('category_id') == $category->id) aria-current="true" @endif><span class="oc-swatch" aria-hidden="true"></span>{{ $category->name }}</a>
+                    @endforeach
+                </nav>
             </fieldset>
 
             <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#more-filters"

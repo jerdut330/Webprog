@@ -36,7 +36,7 @@ class ItemController extends Controller
         $width = $request->float('width');
         $height = $request->float('height');
         $status = $request->enum('status', ItemStatus::class) ?? ItemStatus::Available;
-        $items = Item::with(['photos', 'material']);
+        $items = Item::with(['photos', 'material.category']);
         match ($status) {
             ItemStatus::Available => $items->available(),
             ItemStatus::Expired => $items->expired(),

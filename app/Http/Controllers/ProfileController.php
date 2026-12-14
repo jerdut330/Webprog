@@ -31,7 +31,7 @@ class ProfileController extends Controller
             'user' => $user,
             'impact' => $impact->forStudent($user),
             'profileItems' => Item::visible()->whereBelongsTo($user, 'owner')
-                ->with(['material', 'photos'])->latest()->latest('id')->paginate(12, ['*'], 'offers'),
+                ->with(['material.category', 'photos'])->latest()->latest('id')->paginate(12, ['*'], 'offers'),
         ]);
     }
 
