@@ -22,5 +22,18 @@
             @endforelse
         </div>
     </section>
+    @foreach (['Incoming Requests' => $incoming, 'My Requests' => $outgoing] as $heading => $requests)
+        <section class="mb-5">
+            <h2 class="h4 mb-3">{{ $heading }}</h2>
+            @forelse ($requests as $exchange)
+                <article class="border rounded-3 p-3 mb-3">
+                    <h3 class="h5"><a href="{{ route('items.show', $exchange->item) }}">{{ $exchange->item->title }}</a></h3>
+                    @include('exchange.request', ['item' => $exchange->item])
+                </article>
+            @empty
+                <p class="text-body-secondary">No requests yet.</p>
+            @endforelse
+        </section>
+    @endforeach
     @includeIf('reuse.dashboard')
 @endsection
