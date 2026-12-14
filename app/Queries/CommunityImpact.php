@@ -60,7 +60,7 @@ class CommunityImpact
 
     private function verifiedItems(): Builder
     {
-        return Item::visible()->where('items.status', ItemStatus::Given)
+        return Item::query()->where('items.status', ItemStatus::Given)
             ->whereNotNull('items.given_at')->whereNotNull('items.receiver_id');
     }
 

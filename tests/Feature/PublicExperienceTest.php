@@ -121,6 +121,24 @@ it('counts original material once across three verified Handovers and ranks the 
             'Student rankings', 'Vina', '31', '0 kg', 'Ari', '15', '1 kg', 'Dimas', '13', '0 kg',
         ]);
 
+    $this->actingAs($secondReceiver)->post(route('items.reports.store', $original), ['reason' => 'unsafe'])
+        ->assertRedirect(route('items.show', $original))->assertSessionHasNoErrors();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $reports = $this->actingAs($admin)->get(route('admin.index'))->assertOk();
+    expect(preg_match('~action="([^"]+/admin/reports/\d+)"~', $reports->getContent(), $report))->toBe(1);
+    $this->patch($report[1], ['action' => 'hide'])->assertRedirect(route('admin.index'));
+    $this->post(route('logout'))->assertRedirect();
+
+    $this->get(route('items.show', $original))->assertNotFound();
+    $this->get($project->headers->get('Location'))->assertOk()->assertDontSeeText($original->title);
+    $assertImpact(route('home'), ['Materials Saved' => '1 kg', 'Verified Handovers' => '3', 'Remade projects' => '1']);
+    $assertImpact(route('profiles.show', $originalOwner), [
+        'Materials Saved' => '1 kg', 'Eco Points' => '15', 'Verified Handovers' => '1', 'Remade projects' => '0',
+    ]);
+    $this->get(route('profiles.show', $originalOwner))->assertOk()->assertDontSeeText($original->title);
+    $this->get(route('leaderboard.index'))->assertOk()
+        ->assertSeeTextInOrder(['School of Design', '46', '1 kg']);
+
     $this->actingAs($firstReceiver)->delete($project->headers->get('Location'))->assertRedirect();
     $this->post(route('logout'))->assertRedirect();
     $assertImpact(route('home'), ['Materials Saved' => '1 kg', 'Verified Handovers' => '3', 'Remade projects' => '0']);

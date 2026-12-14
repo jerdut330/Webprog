@@ -4,6 +4,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemReport;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 it('lets students submit Item Reports with or without a description and keeps reports private', function () {
     $item = Item::factory()->create(['title' => 'Acrylic offcuts for reporting']);
@@ -36,7 +37,14 @@ it('lets students submit Item Reports with or without a description and keeps re
 });
 
 it('lets only admins review reports and removes hidden items from direct links, search and profiles', function () {
+    $public = Storage::fake('public');
+    $private = Storage::fake('local');
     $item = Item::factory()->create(['title' => 'Misleading plywood bundle']);
+    $path = 'items/plywood.jpg';
+    $photo = file_get_contents(database_path('seeders/photos/plywood.jpg'));
+    $public->put($path, $photo);
+    $item->photos()->create(['path' => $path, 'position' => 0]);
+    $photoUrl = $public->url($path);
     $reporter = User::factory()->create();
     $admin = User::factory()->create(['is_admin' => true]);
     $report = ItemReport::create([
@@ -57,10 +65,13 @@ it('lets only admins review reports and removes hidden items from direct links, 
     $this->actingAs($admin)->patch($reportUrl, ['action' => 'review'])
         ->assertSessionHasNoErrors()->assertRedirect('/admin');
     $this->get('/admin')->assertOk()->assertSee('Reviewed');
-    $this->get('/items/'.$item->id)->assertOk();
+    $this->get('/items/'.$item->id)->assertOk()->assertSee($photoUrl);
+    $public->assertExists($path);
     $this->patch($reportUrl, ['action' => 'hide'])
         ->assertSessionHasNoErrors()->assertRedirect('/admin');
-    $this->get('/admin')->assertOk()->assertSee('Hidden');
+    $this->get('/admin')->assertOk()->assertSee('Hidden')->assertDontSee($photoUrl);
+    $public->assertMissing($path);
+    expect($private->get('hidden-items/'.$path))->toBe($photo);
 
     $this->post('/logout');
     $this->get('/items/'.$item->id)->assertNotFound();
