@@ -36,6 +36,12 @@ class Item extends Model
         ];
     }
 
+    public function calculateEstimatedWeight(): float
+    {
+        return ($this->width / 100) * ($this->height / 100) * ($this->thickness / 1000)
+            * $this->material->density * $this->quantity;
+    }
+
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');

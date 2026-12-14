@@ -176,8 +176,7 @@ class ItemController extends Controller
     private function save(PublishItemRequest $request, Item $item): RedirectResponse
     {
         $item->fill($request->safe()->except('photos'));
-        $item->estimated_weight = ($item->width / 100) * ($item->height / 100) * ($item->thickness / 1000)
-            * $item->material->density * $item->quantity;
+        $item->estimated_weight = $item->calculateEstimatedWeight();
         $item->status = ItemStatus::Available;
         $item->save();
 
