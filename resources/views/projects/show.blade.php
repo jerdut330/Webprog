@@ -2,24 +2,42 @@
 @section('title', $project->title.' · Offcut')
 @section('content')
     <a class="d-inline-block mb-4" href="{{ route('projects.index') }}">← Remade Gallery</a>
-    <div class="row g-4 g-lg-5">
-        <div class="col-lg-7">
-            <div class="d-grid gap-3">
-                @foreach ($project->photos as $photo)
-                    <a href="{{ Storage::disk('public')->url($photo->path) }}">
-                        <img class="w-100 rounded-3" src="{{ Storage::disk('public')->url($photo->path) }}"
-                             alt="{{ $project->title }} · photo {{ $loop->iteration }}">
-                    </a>
-                @endforeach
-            </div>
+    <div class="oc-item">
+        <div class="oc-gallery">
+            @foreach ($project->photos as $photo)
+                <a href="{{ Storage::disk('public')->url($photo->path) }}">
+                    <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $project->title }} · photo {{ $loop->iteration }}">
+                </a>
+            @endforeach
         </div>
-        <div class="col-lg-5">
+        <div>
+            @php
+                $usedMaterials = $project->items->pluck('material.name')->unique();
+                $reusedKg = $project->items->sum(fn ($used) => $used->reported_weight ?? $used->estimated_weight);
+            @endphp
             <h1>{{ $project->title }}</h1>
-            <p>
-                <a href="{{ route('profiles.show', $project->author) }}">{{ $project->author->name }}</a>
-                · {{ $project->author->faculty->name }} · {{ $project->created_at->format('j M Y') }}
-            </p>
-            <p style="white-space: pre-line">{{ $project->caption }}</p>
+            <p style="white-space: pre-line" class="oc-remade-caption">{{ $project->caption }}</p>
+
+            <dl class="oc-facts">
+                <div><dt>Made from</dt><dd>{{ $project->items->count() }} {{ Str::plural('Offcut item', $project->items->count()) }}</dd></div>
+                <div><dt>Material reused</dt><dd><x-kilograms :weight="$reusedKg" /></dd></div>
+                <div><dt>Materials</dt><dd>{{ $usedMaterials->isNotEmpty() ? $usedMaterials->join(', ') : 'Not listed' }}</dd></div>
+                <div><dt>Published</dt><dd>{{ $project->created_at->format('j M Y') }}</dd></div>
+            </dl>
+
+            <a class="oc-author-card" href="{{ route('profiles.show', $project->author) }}">
+                @if ($project->author->avatar)
+                    <img src="{{ asset('storage/'.$project->author->avatar) }}" class="profile-avatar object-fit-cover" alt="">
+                @else
+                    <span class="profile-avatar" aria-hidden="true">{{ Str::upper(Str::substr($project->author->name, 0, 1)) }}</span>
+                @endif
+                <span>
+                    <strong>{{ $project->author->name }}</strong>
+                    <small>{{ $project->author->major ? $project->author->major.', ' : '' }}{{ $project->author->faculty->name }}</small>
+                    <span class="oc-author-more">See their profile and listings</span>
+                </span>
+            </a>
+
             @can('update', $project)
                 <div class="d-flex flex-wrap gap-2 mt-3">
                     <a class="btn btn-primary" href="{{ route('projects.edit', $project) }}">Edit project</a>
@@ -30,27 +48,62 @@
                     </form>
                 </div>
             @endcan
-            @if ($project->items->isNotEmpty())
-                <section class="mt-4">
-                    <h2 class="h4">Reuse Chain</h2>
-                    <h3 class="h6">Received items</h3>
-                    <ul>
-                        @foreach ($project->items as $item)
-                            <li class="mb-2">
-                                <a href="{{ route('items.show', $item) }}">{{ $item->title }}</a> · {{ $item->material->name }}
-                                @if ($item->leftovers->isNotEmpty())
-                                    <h4 class="h6 mt-2">Leftover items</h4>
-                                    <ul>
-                                        @foreach ($item->leftovers as $leftover)
-                                            <li><a href="{{ route('items.show', $leftover) }}">{{ $leftover->title }}</a> · {{ $leftover->effectiveStatus()->name }}</li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ul>
-                </section>
-            @endif
         </div>
     </div>
+
+    @if ($project->items->isNotEmpty())
+        <section class="oc-chain-section" aria-labelledby="reuse-chain">
+            <h2 id="reuse-chain">Reuse Chain</h2>
+            <p class="text-body-secondary">Where the materials came from, what was made, and what was passed on afterwards.</p>
+            <div class="oc-mat oc-chain">
+                <div class="oc-chain-step">
+                    <h3>Received items</h3>
+                    @foreach ($project->items as $item)
+                        @php($thumb = $item->photos->first())
+                        <a class="oc-chain-card" href="{{ route('items.show', $item) }}">
+                            @if ($thumb)
+                                <img src="{{ Storage::disk('public')->url($thumb->path) }}" alt="">
+                            @endif
+                            <span>
+                                <strong>{{ $item->title }}</strong>
+                                <small>{{ $item->material->name }}, from {{ $item->owner->name }}</small>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+                <span class="oc-chain-arrow" aria-hidden="true"></span>
+                <div class="oc-chain-step">
+                    <h3>Made into</h3>
+                    <div class="oc-chain-card oc-chain-card-current" aria-current="page">
+                        @if ($cover = $project->photos->first())
+                            <img src="{{ Storage::disk('public')->url($cover->path) }}" alt="">
+                        @endif
+                        <span>
+                            <strong>{{ $project->title }}</strong>
+                            <small>This project</small>
+                        </span>
+                    </div>
+                </div>
+                @php($leftovers = $project->items->flatMap->leftovers)
+                <span class="oc-chain-arrow" aria-hidden="true"></span>
+                <div class="oc-chain-step">
+                    <h3>Leftover items</h3>
+                    @forelse ($leftovers as $leftover)
+                        @php($thumb = $leftover->photos->first())
+                        <a class="oc-chain-card" href="{{ route('items.show', $leftover) }}">
+                            @if ($thumb)
+                                <img src="{{ Storage::disk('public')->url($thumb->path) }}" alt="">
+                            @endif
+                            <span>
+                                <strong>{{ $leftover->title }}</strong>
+                                <small><span class="oc-status oc-status-{{ strtolower($leftover->effectiveStatus()->name) }}">{{ $leftover->effectiveStatus()->name }}</span></small>
+                            </span>
+                        </a>
+                    @empty
+                        <p class="oc-chain-empty">No leftovers passed on yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection
