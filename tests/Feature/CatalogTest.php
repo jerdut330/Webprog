@@ -40,7 +40,6 @@ it('publishes a whole bundle with derived category and weight while protecting o
         ->assertDontSee($owner->email)->assertDontSee($owner->whatsapp);
 });
 
-
 it('requires sign in and a WhatsApp number on the owner profile before publishing', function () {
     $this->seed(CatalogSeeder::class);
     $this->post('/items', acrylicBundle())->assertRedirect(route('login'));
@@ -87,7 +86,6 @@ it('requires photos for scraps, accepts up to five valid images, and retains the
     $this->put($url, $scraps)->assertRedirect($url);
     $this->get($url)->assertOk()->assertSeeInOrder(array_map(fn ($photo) => $photo->hashName(), $photos));
 });
-
 
 it('excludes expired offers the day after the deadline and lets the owner republish with a new date', function () {
     $owner = User::factory()->create(['whatsapp' => '6281234567800']);
