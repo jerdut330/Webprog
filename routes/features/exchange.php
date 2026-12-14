@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ItemRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/notifications', [DashboardController::class, 'notifications'])->name('notifications.index');
+    Route::post('/items/{item}/requests', [ItemRequestController::class, 'store'])->name('requests.store');
 });

@@ -76,4 +76,9 @@ class Item extends Model
         $query->visible()->where('status', ItemStatus::Available)
             ->where(fn ($q) => $q->whereNull('available_until')->orWhere('available_until', '>=', today()->toDateString()));
     }
+
+    public function requests(): HasMany
+    {
+        return $this->hasMany(ItemRequest::class);
+    }
 }
