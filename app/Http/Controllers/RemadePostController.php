@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -16,6 +17,8 @@ use Throwable;
 
 class RemadePostController extends Controller
 {
+    private const PUBLISH_POINTS = 15;
+
     public function create(Request $request): View
     {
         return view('projects.form', [
@@ -40,7 +43,7 @@ class RemadePostController extends Controller
             $project = DB::transaction(function () use ($author, $data, &$paths) {
                 User::lockForUpdate()->findOrFail($author->id);
 
-                $previous = RemadePost::whereBelongsTo($author, 'author')
+                $previous = RemadePost::withTrashed()->whereBelongsTo($author, 'author')
                     ->where('submission_key', $data['submission_key'])->first();
                 if ($previous) {
                     return $previous;
@@ -61,7 +64,7 @@ class RemadePostController extends Controller
 
                 $author->pointEntries()->create([
                     'reason' => 'remade_published',
-                    'points' => 15,
+                    'points' => self::PUBLISH_POINTS,
                     'remade_post_id' => $project->id,
                 ]);
 
@@ -71,6 +74,11 @@ class RemadePostController extends Controller
             Storage::disk('public')->delete($paths);
 
             throw $error;
+        }
+
+
+        if ($project->trashed()) {
+            return redirect()->route('dashboard')->with('status', 'This project has already been deleted.');
         }
 
         return redirect()->route('projects.show', $project)->with('status', 'Your Remade Post is published.');
@@ -85,6 +93,69 @@ class RemadePostController extends Controller
         ]);
 
         return view('projects.show', compact('project'));
+    }
+
+    public function edit(RemadePost $project): View
+    {
+        Gate::authorize('update', $project);
+
+        $project->load([
+            'items' => fn ($items) => $items->visible(),
+            'photos',
+        ]);
+
+        return view('projects.form', compact('project'));
+    }
+
+    public function update(Request $request, RemadePost $project): RedirectResponse
+    {
+        Gate::authorize('update', $project);
+        $data = $request->validate($this->projectRules('sometimes'));
+
+        $paths = [];
+        try {
+            DB::transaction(function () use ($project, $data, &$paths) {
+                $locked = RemadePost::lockForUpdate()->findOrFail($project->id);
+                $locked->update($data);
+
+                if (isset($data['photos'])) {
+                    $this->removePhotos($locked);
+                    $this->savePhotos($locked, $data['photos'], $paths);
+                }
+            });
+        } catch (Throwable $error) {
+            Storage::disk('public')->delete($paths);
+
+            throw $error;
+        }
+
+        return redirect()->route('projects.show', $project)->with('status', 'Your project is updated.');
+    }
+
+    public function destroy(RemadePost $project): RedirectResponse
+    {
+        Gate::authorize('delete', $project);
+
+        DB::transaction(function () use ($project) {
+            $locked = RemadePost::lockForUpdate()->findOrFail($project->id);
+            $locked->author->pointEntries()->create([
+                'reason' => 'remade_deleted',
+                'points' => -self::PUBLISH_POINTS,
+                'remade_post_id' => $locked->id,
+            ]);
+            $this->removePhotos($locked);
+            $locked->items()->detach();
+            $locked->delete();
+        });
+
+        return redirect()->route('dashboard')->with('status', 'Your project was deleted.');
+    }
+
+    private function removePhotos(RemadePost $project): void
+    {
+        $paths = $project->photos()->pluck('path')->all();
+        $project->photos()->delete();
+        DB::afterCommit(fn () => Storage::disk('public')->delete($paths));
     }
 
     private function projectRules(string $photos): array

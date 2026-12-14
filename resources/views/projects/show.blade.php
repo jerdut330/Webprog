@@ -19,6 +19,16 @@
                 · {{ $project->author->faculty->name }} · {{ $project->created_at->format('j M Y') }}
             </p>
             <p style="white-space: pre-line">{{ $project->caption }}</p>
+            @can('update', $project)
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-primary" href="{{ route('projects.edit', $project) }}">Edit project</a>
+                    <form method="post" action="{{ route('projects.destroy', $project) }}" onsubmit="return confirm('Delete this project and its photos?')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-outline-danger">Delete project</button>
+                    </form>
+                </div>
+            @endcan
             @if ($project->items->isNotEmpty())
                 <section class="mt-4">
                     <h2 class="h4">Reuse Chain</h2>

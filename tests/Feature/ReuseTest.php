@@ -42,3 +42,32 @@ it('credits each published Remade Post once, even with multiple sources or a rep
         ->assertSeeText($this->receiver->name)->assertSeeText($this->received->pluck('title')->all())
         ->assertSee('/storage/projects/')->assertDontSee($this->receiver->whatsapp);
 });
+
+it('lets only the author edit a project and reverses the reward exactly once after deletion', function () {
+    $this->actingAs($this->receiver);
+    $original = remadeProject([$this->received[0]->id]);
+    $url = $this->post('/projects', $original)->assertSessionHasNoErrors()
+        ->assertRedirect()->headers->get('Location');
+    $this->post('/projects', remadeProject([$this->received[0]->id], 'Night lights'))->assertSessionHasNoErrors();
+
+    $this->actingAs($this->received[0]->owner)->get($url.'/edit')->assertForbidden();
+    $this->put($url, ['title' => 'Changed by owner'])->assertForbidden();
+    $this->delete($url)->assertForbidden();
+
+    $this->actingAs($this->receiver)->get($url.'/edit')->assertOk();
+    $this->put($url, [
+        'title' => 'Courtyard at dusk',
+        'caption' => 'The project now uses low-energy lighting.',
+        'item_ids' => [$this->received[1]->id],
+    ])->assertSessionHasNoErrors()->assertRedirect($url);
+    $this->get($url)->assertSeeText('Courtyard at dusk')->assertSee('/storage/projects/')
+        ->assertSeeText($this->received[0]->title)->assertDontSeeText($this->received[1]->title);
+    $this->get('/dashboard')->assertSeeText('30 Eco Points');
+
+    $this->delete($url)->assertRedirect();
+    $this->delete($url)->assertNotFound();
+    $this->get($url)->assertNotFound();
+    $this->post('/projects', $original)->assertRedirect();
+    $this->get('/dashboard')->assertSeeText('15 Eco Points');
+    $this->get('/items/'.$this->received[0]->id)->assertOk()->assertSeeText($this->received[0]->title);
+});
