@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faculty;
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,11 @@ class ProfileController extends Controller
 
     public function show(User $user): View
     {
-        return view('profiles.show', ['user' => $user]);
+        return view('profiles.show', [
+            'user' => $user,
+            'profileItems' => Item::visible()->whereBelongsTo($user, 'owner')
+                ->with(['material', 'photos'])->latest()->latest('id')->paginate(12, ['*'], 'offers'),
+        ]);
     }
 
     public function update(Request $request): RedirectResponse
