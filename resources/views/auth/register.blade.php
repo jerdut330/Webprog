@@ -14,5 +14,6 @@
             @include('auth.passwords.fields')
             <button class="btn btn-primary">Register</button>
         </form>
+        <p class="mt-4">Already registered? <a href="{{ route('login') }}">Sign in</a></p>
     </div>
 @endsection
