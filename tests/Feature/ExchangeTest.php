@@ -91,3 +91,112 @@ it('accepts one requester, rejects competitors and keeps pickup details private'
     $this->get($this->url)->assertSeeText('Reserved')->assertDontSee('6283123456789')->assertDontSee('>'.$pin.'<', false);
     $this->post($this->url.'/requests', $this->message)->assertForbidden();
 });
+
+it('requires a private cancellation reason and reserves afresh only before the deadline passes', function () {
+    $this->item->update(['available_until' => today()]);
+    [$first, $pin] = reserveItem();
+    $reason = ['reason' => 'scheduling_conflict'];
+
+    $this->actingAs($this->other)->post($first.'/cancel', $reason)->assertForbidden();
+    $this->actingAs($this->student)->post($first.'/cancel', ['reason' => 'arbitrary'])->assertSessionHasErrors('reason');
+    $this->post($first.'/cancel', $reason)->assertRedirect();
+    $this->get('/dashboard')->assertSeeText('Cancelled')->assertDontSee('6283123456789')->assertDontSee('>'.$pin.'<', false)
+        ->assertSeeText('0 Eco Points')->assertSeeText('Scheduling conflict');
+    $this->get('/notifications')->assertSeeText('Reservation cancelled');
+    $this->actingAs($this->other)->get($this->url)->assertSeeText('Available')->assertDontSeeText('Scheduling conflict');
+    $this->actingAs($this->owner)->get('/notifications')->assertSeeText('Reservation cancelled');
+    $this->get('/dashboard')->assertSeeText('Scheduling conflict');
+    [$second, $newPin] = reserveItem();
+    expect($newPin)->not->toBe($pin);
+    $this->travel(1)->day();
+    $this->get($this->url)->assertSeeText('Awaiting Handover')->assertSeeText($newPin);
+    $this->actingAs($this->owner)->post($second.'/cancel', $reason)->assertRedirect();
+    $this->get($this->url)->assertSeeText('Expired');
+    $this->actingAs($this->student)->post($this->url.'/requests', $this->message)->assertForbidden();
+});
+
+it('shares a 24 hour reminder limit across the two participants', function () {
+    [$reservation] = reserveItem();
+    $this->actingAs($this->other)->post($reservation.'/remind')->assertForbidden();
+    $this->actingAs($this->owner)->post($reservation.'/remind')->assertRedirect();
+    $this->post($reservation.'/remind')->assertSessionHasErrors('reminder');
+    $this->travel(1439)->minutes();
+    $this->actingAs($this->student)->get('/notifications')->assertSeeText('Handover reminder');
+    $this->post($reservation.'/remind')->assertSessionHasErrors('reminder');
+    $this->travel(1)->minute();
+    $this->post($reservation.'/remind')->assertRedirect()->assertSessionDoesntHaveErrors();
+    $this->actingAs($this->owner)->get('/notifications')->assertSeeText('Handover reminder');
+    $this->get('/dashboard')->assertSeeText('Awaiting Handover')->assertSeeText('0 Eco Points');
+});
+
+it('completes pickup only with the active PIN and credits the two participants once', function () {
+    $this->item->update(['available_until' => today()]);
+    [$first, $cancelledPin] = reserveItem();
+    $this->post($first.'/cancel', ['reason' => 'scheduling_conflict'])->assertRedirect();
+    [$reservation, $pin] = reserveItem();
+    $this->travel(1)->day();
+
+    $this->post($reservation.'/verify', ['pickup_pin' => $pin])->assertForbidden();
+    $this->actingAs($this->other)->post($reservation.'/verify', ['pickup_pin' => $pin])->assertForbidden();
+    $this->actingAs($this->owner)->get($this->url)->assertSeeText('Confirm handover')
+        ->assertDontSee('Pickup PIN</span>', false);
+    $this->post($first.'/verify', ['pickup_pin' => $cancelledPin])->assertForbidden();
+    $this->post($reservation.'/verify', ['pickup_pin' => $cancelledPin])->assertSessionHasErrors('pickup_pin');
+    $this->get('/dashboard')->assertSeeText('Awaiting Handover')->assertSeeText('0 Eco Points');
+
+    $this->post($reservation.'/verify', ['pickup_pin' => $pin])->assertRedirect($this->url);
+    $this->post($reservation.'/verify', ['pickup_pin' => $pin])->assertForbidden();
+    $this->post($reservation.'/remind')->assertForbidden();
+    $this->get('/dashboard')->assertSeeText('15 Eco Points')->assertSeeText('Completed')
+        ->assertDontSeeText('Awaiting Handover');
+    expect(substr_count($this->get('/notifications')->getContent(), 'Handover completed'))->toBe(1);
+
+    $this->actingAs($this->student)->get('/dashboard')->assertSeeText('3 Eco Points')
+        ->assertSeeText('Completed')->assertDontSee('6283123456789')->assertDontSee('Pickup PIN</span>', false);
+    expect(substr_count($this->get('/notifications')->getContent(), 'Handover completed'))->toBe(1);
+    $this->actingAs($this->other)->get($this->url)->assertSeeText('Given');
+});
+
+it('temporarily limits repeated guesses without consuming a valid pickup PIN', function () {
+    [$reservation, $pin] = reserveItem();
+    $wrongPin = $pin === '0000' ? '0001' : '0000';
+
+    $this->actingAs($this->owner);
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->post($reservation.'/verify', ['pickup_pin' => $wrongPin])->assertSessionHasErrors('pickup_pin');
+    }
+    $this->post($reservation.'/verify', ['pickup_pin' => $pin])->assertStatus(429);
+    $this->get('/dashboard')->assertSeeText('Awaiting Handover')->assertSeeText('0 Eco Points');
+
+    $this->travel(10)->minutes();
+    $this->post($reservation.'/verify', ['pickup_pin' => $pin])->assertRedirect($this->url);
+    $this->get('/dashboard')->assertSeeText('15 Eco Points');
+});
+
+it('retains the owner’s contact while an item or request is active', function () {
+    $profile = $this->owner->only('name', 'faculty_id', 'major') + ['whatsapp' => null];
+
+    $this->actingAs($this->owner)->patch('/profile', $profile)->assertSessionHasErrors('whatsapp');
+    [$reservation, $pin] = reserveItem();
+    $this->actingAs($this->owner)->patch('/profile', $profile)->assertSessionHasErrors('whatsapp');
+    $this->actingAs($this->student)->get($this->url)->assertSee('https://wa.me/6283123456789');
+
+    $this->actingAs($this->owner)->post($reservation.'/verify', ['pickup_pin' => $pin])->assertRedirect($this->url);
+    $this->get($this->url);
+    $this->patch('/profile', $profile)->assertRedirect('/profile/edit')->assertSessionHasNoErrors();
+    $this->post('/logout')->assertRedirect();
+    $this->post('/login', ['email' => $this->owner->email, 'password' => 'password'])->assertRedirect();
+    $this->get('/profile/edit')->assertDontSee('6283123456789');
+});
+
+it('shows each student their unread notifications and lets them mark their inbox as read', function () {
+    requestItemAs($this->student);
+    $this->get('/dashboard')->assertDontSee('Notifications, 1 unread');
+    $this->post('/notifications/read')->assertRedirect('/notifications');
+
+    $this->actingAs($this->owner)->get('/dashboard')->assertSee('Notifications, 1 unread');
+    $this->get('/notifications')->assertSeeText('New request')->assertSeeText('Mark all as read');
+    $this->post('/notifications/read')->assertRedirect('/notifications');
+    $this->get('/notifications')->assertSeeText('New request')
+        ->assertDontSeeText('Mark all as read')->assertDontSee('Notifications, 1 unread');
+});

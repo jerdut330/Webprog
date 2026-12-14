@@ -8,6 +8,7 @@ use App\Http\Requests\PublishItemRequest;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Material;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -133,8 +134,9 @@ class ItemController extends Controller
     public function store(PublishItemRequest $request, ?Item $source = null): RedirectResponse
     {
         return DB::transaction(function () use ($request, $source) {
+            $owner = $this->lockPublishingOwner($request);
             $item = new Item;
-            $item->owner()->associate($request->user());
+            $item->owner()->associate($owner);
 
             if ($source?->exists) {
                 $source = Item::lockForUpdate()->findOrFail($source->id);
@@ -150,11 +152,25 @@ class ItemController extends Controller
     public function update(PublishItemRequest $request, Item $item): RedirectResponse
     {
         return DB::transaction(function () use ($request, $item) {
+            $this->lockPublishingOwner($request);
             $locked = Item::lockForUpdate()->findOrFail($item->id);
             Gate::authorize('update', $locked);
 
             return $this->save($request, $locked);
         });
+    }
+
+    private function lockPublishingOwner(PublishItemRequest $request): User
+    {
+        // Serialize publishing and republishing with removal of the owner's pickup contact.
+        $owner = User::lockForUpdate()->findOrFail($request->user()->id);
+        if (! $owner->whatsapp) {
+            throw ValidationException::withMessages([
+                'whatsapp' => 'Add a WhatsApp number to your profile before publishing.',
+            ]);
+        }
+
+        return $owner;
     }
 
     private function save(PublishItemRequest $request, Item $item): RedirectResponse

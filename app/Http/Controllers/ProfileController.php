@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ItemStatus;
 use App\Models\Faculty;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -48,8 +50,7 @@ class ProfileController extends Controller
             $data['whatsapp'] = ltrim($data['whatsapp'], '+');
         }
 
-        $student = $request->user();
-        $previous = $student->avatar;
+        $studentId = $request->user()->id;
         unset($data['remove_avatar'], $data['avatar']);
 
         if ($request->hasFile('avatar')) {
@@ -62,7 +63,20 @@ class ProfileController extends Controller
         }
 
         try {
-            $student->update($data);
+            [$student, $previous] = DB::transaction(function () use ($studentId, $data) {
+                $student = User::lockForUpdate()->findOrFail($studentId);
+                if (array_key_exists('whatsapp', $data) && $data['whatsapp'] === null
+                    && $this->hasOutstandingItems($student)) {
+                    throw ValidationException::withMessages([
+                        'whatsapp' => 'Keep a WhatsApp number while you have available items or active requests on your items.',
+                    ]);
+                }
+
+                $previous = $student->avatar;
+                $student->update($data);
+
+                return [$student, $previous];
+            });
         } catch (Throwable $exception) {
             if (isset($data['avatar'])) {
                 Storage::disk('public')->delete($data['avatar']);
@@ -76,5 +90,13 @@ class ProfileController extends Controller
         }
 
         return to_route('profile.edit')->with('status', 'Profile updated.');
+    }
+
+    private function hasOutstandingItems(User $student): bool
+    {
+        return Item::whereBelongsTo($student, 'owner')->where(fn ($items) => $items
+            ->where('status', ItemStatus::Reserved)
+            ->orWhere(fn ($available) => $available->available())
+            ->orWhereHas('requests', fn ($requests) => $requests->active()))->exists();
     }
 }

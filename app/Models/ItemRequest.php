@@ -6,6 +6,7 @@ use App\Enums\RequestStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class ItemRequest extends Model
 {
@@ -27,6 +28,9 @@ class ItemRequest extends Model
         return [
             'status' => RequestStatus::class,
             'pickup_pin' => 'encrypted',
+            'reminded_at' => 'datetime',
+            'pin_failed_attempts' => 'integer',
+            'pin_locked_until' => 'datetime',
         ];
     }
 
@@ -45,6 +49,18 @@ class ItemRequest extends Model
         $query->whereIn('status', [RequestStatus::Pending, RequestStatus::Accepted]);
     }
 
+    public function withLockedExchange(callable $apply): mixed
+    {
+        return DB::transaction(function () use ($apply) {
+            // Take the item lock before the request lock across every exchange action.
+            $item = Item::visible()->lockForUpdate()->findOrFail($this->item_id);
+            $exchange = $item->requests()->lockForUpdate()->findOrFail($this->id);
+            $exchange->setRelation('item', $item);
+
+            return $apply($exchange);
+        });
+    }
+
     public function issuePin(): void
     {
         // Retain only keyed fingerprints after cancellation to prevent reuse on this item.
@@ -55,5 +71,10 @@ class ItemRequest extends Model
 
         $this->pickup_pin = $pin;
         $this->pin_fingerprint = $fingerprint;
+    }
+
+    public function reminderOnCooldown(): bool
+    {
+        return $this->reminded_at?->isAfter(now()->subHours(24)) ?? false;
     }
 }
