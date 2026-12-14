@@ -71,6 +71,13 @@ class Item extends Model
         $query->whereNull('items.hidden_at');
     }
 
+    public function scopeReceivedBy(Builder $query, User $receiver): void
+    {
+        $query->whereBelongsTo($receiver, 'receiver')
+            ->where('items.status', ItemStatus::Given)
+            ->whereNotNull('items.given_at');
+    }
+
     public function scopeAvailable(Builder $query): void
     {
         $query->visible()->where('status', ItemStatus::Available)
