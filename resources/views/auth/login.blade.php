@@ -18,6 +18,7 @@
                 <label class="form-check-label" for="remember">Remember me</label>
             </div>
             <button class="btn btn-primary">Sign in</button>
+            <a href="{{ route('password.request') }}" class="btn btn-link">Forgot your password?</a>
         </form>
         <p class="mt-4">New to Offcut? <a href="{{ route('register') }}">Create an account</a></p>
     </div>
