@@ -11,9 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::create('faculties', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->timestamps();
+        });
+
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->foreignId('faculty_id')->constrained();
+            $table->string('major', 100);
+            $table->string('whatsapp', 16)->nullable();
+            $table->string('avatar')->nullable();
+            $table->boolean('is_admin')->default(false);
+            $table->boolean('is_blocked')->default(false);
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
@@ -43,7 +55,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('users');
+        Schema::dropIfExists('faculties');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }
 };
+
