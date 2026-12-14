@@ -35,7 +35,17 @@
                     <h3 class="h6">Received items</h3>
                     <ul>
                         @foreach ($project->items as $item)
-                            <li><a href="{{ route('items.show', $item) }}">{{ $item->title }}</a> · {{ $item->material->name }}</li>
+                            <li class="mb-2">
+                                <a href="{{ route('items.show', $item) }}">{{ $item->title }}</a> · {{ $item->material->name }}
+                                @if ($item->leftovers->isNotEmpty())
+                                    <h4 class="h6 mt-2">Leftover items</h4>
+                                    <ul>
+                                        @foreach ($item->leftovers as $leftover)
+                                            <li><a href="{{ route('items.show', $leftover) }}">{{ $leftover->title }}</a> · {{ $leftover->effectiveStatus()->name }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </li>
                         @endforeach
                     </ul>
                 </section>

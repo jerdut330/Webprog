@@ -89,7 +89,10 @@ class RemadePostController extends Controller
         $project->load([
             'author.faculty',
             'photos',
-            'items' => fn ($items) => $items->visible()->with('material'),
+            'items' => fn ($items) => $items->visible()->with([
+                'material',
+                'leftovers' => fn ($leftovers) => $leftovers->visible()->latest(),
+            ]),
         ]);
 
         return view('projects.show', compact('project'));

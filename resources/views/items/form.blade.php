@@ -1,8 +1,11 @@
 @extends('layouts.app')
-@section('title', $item->exists ? 'Edit item · Offcut' : 'Offer an item · Offcut')
+@section('title', $source ? 'Give Away Leftovers · Offcut' : ($item->exists ? 'Edit item · Offcut' : 'Offer an item · Offcut'))
 @section('content')
 <div class="mx-auto" style="max-width: 48rem">
-    <h1>{{ $item->exists ? 'Edit item' : 'Offer an item' }}</h1>
+    <h1>{{ $source ? 'Give Away Leftovers' : ($item->exists ? 'Edit item' : 'Offer an item') }}</h1>
+    @if ($source)
+        <p>From <a href="{{ route('items.show', $source) }}">{{ $source->title }}</a>. Enter the measurements and condition of the pieces you have left.</p>
+    @endif
     @if ($item->effectiveStatus() === App\Enums\ItemStatus::Expired)
         <p class="alert alert-info">Choose a new available until date to republish this item.</p>
     @endif
@@ -10,7 +13,7 @@
     @unless (auth()->user()->whatsapp)
         <p class="alert alert-warning"><a href="{{ route('profile.edit') }}">Add your WhatsApp number</a> before publishing. Only your selected requester can see it during a reservation.</p>
     @endunless
-    <form method="post" action="{{ $item->exists ? route('items.update', $item) : route('items.store') }}" enctype="multipart/form-data" class="card card-body p-lg-4">
+    <form method="post" action="{{ $source ? route('items.leftovers.store', $source) : ($item->exists ? route('items.update', $item) : route('items.store')) }}" enctype="multipart/form-data" class="card card-body p-lg-4">
         @csrf
         @if ($item->exists)
             @method('PUT')
@@ -21,15 +24,17 @@
             </label>
             <label class="col-sm-6">Material
                 <select name="material_id" class="form-select" required>
-                    <option value="">Choose material</option>
+                    @unless ($item->source_item_id)
+                        <option value="">Choose material</option>
+                    @endunless
                     @foreach ($materials as $material)
                         <option value="{{ $material->id }}" data-density="{{ $material->density }}" data-category="{{ $material->category->name }}"
-                            @selected(old('material_id', $item->material_id) == $material->id)>{{ $material->name }}</option>
+                            @selected(($item->source_item_id ? $item->material_id : old('material_id', $item->material_id)) == $material->id)>{{ $material->name }}</option>
                     @endforeach
                 </select>
             </label>
             <label class="col-sm-6">Category
-                <output class="form-control bg-body-tertiary" name="category"></output>
+                <output class="form-control bg-body-tertiary" name="category">{{ $item->source_item_id ? $materials->first()?->category->name : '' }}</output>
             </label>
             <label class="col-sm-6">Condition
                 <select name="condition" class="form-select" required>
@@ -43,8 +48,8 @@
                 <input name="quantity" required type="number" min="1" max="10000" class="form-control" value="{{ old('quantity', $item->quantity ?? 1) }}">
             </label>
             <label class="col-12">Photos
-                <input type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="form-control">
-                <span class="form-text">Required for scraps. Choose up to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.</span>
+                <input type="file" name="photos[]" @required($source) multiple accept="image/jpeg,image/png,image/webp" class="form-control">
+                <span class="form-text">{{ $source ? 'Add at least one photo of the leftovers.' : 'Required for scraps.' }} Choose up to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.</span>
             </label>
             @if ($item->exists && $item->photos->isNotEmpty())
                 <div class="col-12">

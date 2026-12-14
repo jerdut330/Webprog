@@ -2,6 +2,7 @@
 
 use App\Enums\ItemStatus;
 use App\Models\Item;
+use App\Models\Material;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -70,4 +71,45 @@ it('lets only the author edit a project and reverses the reward exactly once aft
     $this->post('/projects', $original)->assertRedirect();
     $this->get('/dashboard')->assertSeeText('15 Eco Points');
     $this->get('/items/'.$this->received[0]->id)->assertOk()->assertSeeText($this->received[0]->title);
+});
+
+it('lets only a verified receiver offer leftovers independently of a project', function () {
+    $source = $this->received[0];
+    $start = '/items/'.$source->id.'/leftovers/create';
+    $submit = '/items/'.$source->id.'/leftovers';
+    $differentMaterial = Material::create(['name' => 'PVC sheet', 'category_id' => $source->material->category_id, 'density' => 1400]);
+    $data = [
+        'title' => 'Smaller pieces from the courtyard',
+        'description' => 'Two clean pieces remain after cutting out the model walls.',
+        'material_id' => $source->material_id,
+        'condition' => 'used',
+        'width' => 4,
+        'height' => 5,
+        'thickness' => $source->thickness,
+        'quantity' => 2,
+        'pickup_spot' => 'Studio entrance',
+        'photos' => [new UploadedFile(database_path('seeders/photos/acrylic.jpg'), 'scraps.jpg', 'image/jpeg', null, true)],
+    ];
+
+    $this->actingAs($source->owner)->get($start)->assertForbidden();
+    $this->post($submit, $data)->assertForbidden();
+    $this->actingAs($this->receiver)->get($start)->assertOk()
+        ->assertSeeText('Give Away Leftovers')
+        ->assertSeeText($source->material->name)
+        ->assertSeeText($source->material->category->name)
+        ->assertSee('value="'.$source->width.'"', false);
+    $this->from($start)->post($submit, [...$data, 'material_id' => $differentMaterial->id])
+        ->assertSessionHasErrors('material_id');
+
+    $url = $this->post($submit, $data)->assertSessionHasNoErrors()->assertRedirect()
+        ->headers->get('Location');
+    $this->get($url)->assertOk()->assertSeeText($data['title'])->assertSeeText($this->receiver->name)
+        ->assertSeeText($source->title)->assertSeeText('4 × 5 cm');
+    $this->get('/items/'.$source->id)->assertOk()->assertSeeText($data['title']);
+
+    $project = $this->post('/projects', remadeProject([$source->id]))->assertRedirect()->headers->get('Location');
+    $this->get($project)->assertSeeText($data['title'])->assertSeeText($source->title);
+    $this->delete($project)->assertRedirect();
+    $this->get('/items/'.$source->id)->assertOk()->assertSeeText($data['title']);
+    $this->get($url)->assertOk()->assertSeeText($source->title);
 });
