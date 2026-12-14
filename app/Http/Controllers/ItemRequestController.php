@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CompleteHandover;
 use App\Enums\ItemStatus;
 use App\Enums\RequestStatus;
 use App\Models\Item;
 use App\Models\ItemRequest;
-use Closure;
 use App\Notifications\ExchangeNotice;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ItemRequestController extends Controller
 {
@@ -106,16 +108,42 @@ class ItemRequestController extends Controller
         });
     }
 
+    public function remind(Request $request, ItemRequest $itemRequest): RedirectResponse
+    {
+        return $this->change($itemRequest, 'remind', function (ItemRequest $exchange) use ($request) {
+            if ($exchange->reminderOnCooldown()) {
+                throw ValidationException::withMessages([
+                    'reminder' => 'A reminder was already sent. You can send another 24 hours after the last one.',
+                ]);
+            }
+
+            $exchange->reminded_at = now();
+            $exchange->save();
+
+            $item = $exchange->item;
+            $recipient = $request->user()->id === $item->owner_id ? $exchange->requester : $item->owner;
+            $recipient->notify(new ExchangeNotice($item, 'Handover reminder'));
+
+            return 'Handover reminder sent.';
+        });
+    }
+
+    public function verify(Request $request, ItemRequest $itemRequest, CompleteHandover $handover): RedirectResponse
+    {
+        Gate::authorize('verify', $itemRequest);
+        $data = $request->validate(['pickup_pin' => ['required', 'string', 'regex:/\A[0-9]{4}\z/']]);
+
+        $handover->handle($request->user(), $itemRequest, $data['pickup_pin']);
+
+        return to_route('items.show', $itemRequest->item_id)->with('status', 'Handover completed.');
+    }
+
     private function change(ItemRequest $request, string $ability, Closure $apply): RedirectResponse
     {
-        return DB::transaction(function () use ($request, $ability, $apply) {
-            // Every write takes the same item lock before checking request state.
-            $item = Item::visible()->lockForUpdate()->findOrFail($request->item_id);
-            $exchange = $item->requests()->lockForUpdate()->findOrFail($request->id);
-            $exchange->setRelation('item', $item);
+        return $request->withLockedExchange(function (ItemRequest $exchange) use ($ability, $apply) {
             Gate::authorize($ability, $exchange);
 
-            return to_route('items.show', $item)->with('status', $apply($exchange));
+            return to_route('items.show', $exchange->item)->with('status', $apply($exchange));
         });
     }
 }

@@ -29,13 +29,28 @@ class ItemRequestPolicy
     public function viewPickup(User $user, ItemRequest $request): bool
     {
         return $user->id === $request->requester_id
-            && $request->status === RequestStatus::Accepted
-            && $request->item->status === ItemStatus::Reserved;
+            && $this->isActiveReservation($request);
+    }
+
+    public function verify(User $user, ItemRequest $request): bool
+    {
+        return ! $user->is_blocked && $user->id === $request->item->owner_id
+            && $this->isActiveReservation($request);
     }
 
     public function cancel(User $user, ItemRequest $request): bool
     {
-        return $request->status === RequestStatus::Accepted && $request->item->status === ItemStatus::Reserved
+        return $this->isActiveReservation($request)
             && in_array($user->id, [$request->requester_id, $request->item->owner_id], true);
+    }
+
+    public function remind(User $user, ItemRequest $request): bool
+    {
+        return $this->cancel($user, $request);
+    }
+
+    private function isActiveReservation(ItemRequest $request): bool
+    {
+        return $request->status === RequestStatus::Accepted && $request->item->status === ItemStatus::Reserved;
     }
 }

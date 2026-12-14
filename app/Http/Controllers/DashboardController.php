@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use App\Models\ItemRequest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -29,7 +30,15 @@ class DashboardController extends Controller
     {
         $notifications = $request->user()->notifications()->paginate(20);
         $items = Item::visible()->whereKey($notifications->pluck('data.item_id'))->get()->keyBy('id');
+        $hasUnread = $request->user()->unreadNotifications()->exists();
 
-        return view('exchange.notifications', compact('notifications', 'items'));
+        return view('exchange.notifications', compact('notifications', 'items', 'hasUnread'));
+    }
+
+    public function readNotifications(Request $request): RedirectResponse
+    {
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+
+        return to_route('notifications.index');
     }
 }

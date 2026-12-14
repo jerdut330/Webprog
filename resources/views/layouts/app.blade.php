@@ -7,6 +7,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
+    @auth
+        <nav class="border-bottom" aria-label="Exchange">
+            <div class="container d-flex align-items-center justify-content-end py-2 gap-2">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ route('dashboard') }}">Dashboard</a>
+                @include('exchange.notification-bell')
+            </div>
+        </nav>
+    @endauth
     <main class="container py-4">
         @if (session('status'))
             <p class="alert alert-success" role="status">{{ session('status') }}</p>
