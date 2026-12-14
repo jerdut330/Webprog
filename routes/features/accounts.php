@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Auth::routes(['logout' => false, 'reset' => false]);
+    Auth::routes(['logout' => false]);
 });
 
 Route::get('/students/{user}', [ProfileController::class, 'show'])->name('profiles.show');
