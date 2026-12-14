@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ItemCondition;
+use App\Enums\ItemStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Item extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['title', 'description', 'project_of_origin', 'material_id', 'condition',
+        'width', 'height', 'thickness', 'quantity', 'pickup_spot', 'reported_weight', 'available_until'];
+
+    protected $attributes = ['status' => 'available'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ItemStatus::class,
+            'condition' => ItemCondition::class,
+            'available_until' => 'date',
+            'given_at' => 'datetime',
+            'hidden_at' => 'datetime',
+            'width' => 'float',
+            'height' => 'float',
+            'thickness' => 'float',
+            'estimated_weight' => 'float',
+            'reported_weight' => 'float',
+        ];
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function receiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'receiver_id');
+    }
+
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'source_item_id');
+    }
+
+    public function material(): BelongsTo
+    {
+        return $this->belongsTo(Material::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ItemPhoto::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function effectiveStatus(): ItemStatus
+    {
+        return $this->status === ItemStatus::Available && $this->available_until?->isBefore(today())
+            ? ItemStatus::Expired : $this->status;
+    }
+
+    public function scopeVisible(Builder $query): void
+    {
+        $query->whereNull('items.hidden_at');
+    }
+
+    public function scopeAvailable(Builder $query): void
+    {
+        $query->visible()->where('status', ItemStatus::Available)
+            ->where(fn ($q) => $q->whereNull('available_until')->orWhere('available_until', '>=', today()->toDateString()));
+    }
+}
