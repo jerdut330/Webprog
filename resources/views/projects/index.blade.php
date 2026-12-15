@@ -95,7 +95,7 @@
                     $materialsUsed = $project->items->pluck('material.name')->unique();
                 @endphp
                 <div class="col">
-                    <article class="oc-card">
+                    <article class="card h-100 oc-card">
                         <div class="oc-card-photo">
                             @if ($cover)
                                 <img src="{{ Storage::disk('public')->url($cover->path) }}" loading="lazy" alt="{{ $project->title }}">
@@ -103,8 +103,8 @@
                                 <div class="oc-card-placeholder">{{ $project->title }}</div>
                             @endif
                         </div>
-                        <div class="oc-card-body">
-                            <h3 class="oc-card-title"><a class="stretched-link" href="{{ route('projects.show', $project) }}">{{ $project->title }}</a></h3>
+                        <div class="card-body oc-card-body">
+                            <h3 class="card-title oc-card-title"><a class="stretched-link" href="{{ route('projects.show', $project) }}">{{ $project->title }}</a></h3>
                             <p class="mb-0 text-body-secondary small">
                                 {{ $project->author->name }}, {{ $project->author->faculty->name }}
                             </p>

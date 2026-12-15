@@ -5,12 +5,12 @@
             ->get();
     @endphp
     @foreach ($active as $exchange)
-        <div class="oc-panel oc-request mb-3">
+        <div class="card card-body oc-panel oc-request mb-3">
             @include('exchange.request')
         </div>
     @endforeach
     @can('request', $item)
-        <form method="post" action="{{ route('requests.store', $item) }}" class="oc-panel">
+        <form method="post" action="{{ route('requests.store', $item) }}" class="card card-body oc-panel">
             @csrf
             <label for="message" class="form-label fw-semibold">What will you make with this item?</label>
             <textarea id="message" name="message" class="form-control" rows="3" minlength="10" maxlength="500" required>{{ old('message') }}</textarea>

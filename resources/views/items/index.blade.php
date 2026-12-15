@@ -9,8 +9,8 @@
         <a href="{{ route('items.create') }}" class="btn btn-primary">Offer an item</a>
     </header>
 
-    <div class="oc-browse">
-        <form method="get" action="{{ route('items.index') }}" class="oc-filters" aria-label="Filter materials">
+    <div class="row g-4 align-items-start">
+        <form method="get" action="{{ route('items.index') }}" class="col-lg-4 col-xl-3 sticky-lg-top vstack gap-3 oc-filters" aria-label="Filter materials">
             <fieldset class="oc-mat oc-finder">
                 <legend>Size Finder</legend>
                 <p>Enter any measurements you need. We check both orientations.</p>
@@ -97,7 +97,7 @@
             </div>
         </form>
 
-        <section aria-labelledby="results-count">
+        <section class="col-lg-8 col-xl-9" aria-labelledby="results-count">
             <div class="oc-results-head">
                 <h2 id="results-count">{{ $items->total() }} {{ Str::plural('item', $items->total()) }}</h2>
                 @if ($width || $height)

@@ -2,15 +2,15 @@
 @section('title', $project->title.' · Offcut')
 @section('content')
     <a class="d-inline-block mb-4" href="{{ route('projects.index') }}">← Remade Gallery</a>
-    <div class="oc-item">
-        <div class="oc-gallery">
+    <div class="row g-4 g-lg-5 oc-item">
+        <div class="col-lg-6 oc-gallery">
             @foreach ($project->photos as $photo)
                 <a href="{{ Storage::disk('public')->url($photo->path) }}">
                     <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $project->title }} · photo {{ $loop->iteration }}">
                 </a>
             @endforeach
         </div>
-        <div>
+        <div class="col-lg-6">
             @php
                 $usedMaterials = $project->items->pluck('material.name')->unique();
                 $reusedKg = $project->items->sum(fn ($used) => $used->reported_weight ?? $used->estimated_weight);
@@ -96,7 +96,7 @@
                             @endif
                             <span>
                                 <strong>{{ $leftover->title }}</strong>
-                                <small><span class="oc-status oc-status-{{ strtolower($leftover->effectiveStatus()->name) }}">{{ $leftover->effectiveStatus()->name }}</span></small>
+                                <small><span class="badge rounded-pill oc-status oc-status-{{ strtolower($leftover->effectiveStatus()->name) }}">{{ $leftover->effectiveStatus()->name }}</span></small>
                             </span>
                         </a>
                     @empty

@@ -1,15 +1,15 @@
 @php($itemStatus = $item->effectiveStatus())
-<article class="oc-card" data-material="{{ Str::slug($item->material->category->name) }}">
+<article class="card h-100 oc-card" data-material="{{ Str::slug($item->material->category->name) }}">
     <div class="oc-card-photo">
         @if ($photo = $item->photos->first())
-            <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $item->title }}" loading="lazy">
+            <img class="card-img-top" src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $item->title }}" loading="lazy">
         @else
             <div class="oc-card-placeholder">{{ $item->material->name }}</div>
         @endif
-        <span class="oc-status oc-status-{{ strtolower($itemStatus->name) }}">{{ $itemStatus->name }}</span>
+        <span class="badge rounded-pill oc-status oc-status-{{ strtolower($itemStatus->name) }}">{{ $itemStatus->name }}</span>
     </div>
-    <div class="oc-card-body">
-        <h3 class="oc-card-title"><a class="stretched-link" href="{{ route('items.show', $item) }}">{{ $item->title }}</a></h3>
+    <div class="card-body oc-card-body">
+        <h3 class="card-title oc-card-title"><a class="stretched-link" href="{{ route('items.show', $item) }}">{{ $item->title }}</a></h3>
         <p class="oc-spec">
             <span class="oc-glyph" aria-hidden="true"><span style="--w: {{ (float) $item->width }}; --h: {{ (float) $item->height }}"></span></span>
             <span>

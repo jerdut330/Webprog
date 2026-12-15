@@ -2,13 +2,13 @@
 @section('title', 'Dashboard · Offcut')
 @section('content')
     <h1 class="mb-4">Dashboard</h1>
-    <div class="oc-dashboard">
-        <div>
+    <div class="row g-4 align-items-start oc-dashboard">
+        <div class="col-lg-8">
             @foreach (['Incoming Requests' => $incoming, 'My Requests' => $outgoing] as $heading => $requests)
                 <section class="mb-5">
                     <h2 class="mb-3">{{ $heading }}</h2>
                     @forelse ($requests as $exchange)
-                        <article class="oc-panel oc-request">
+                        <article class="card card-body oc-panel oc-request">
                             @if ($exchange->item->hidden_at)
                                 <h3 class="h5 text-break">{{ $exchange->item->title }}</h3>
                                 <p class="mb-2">Hidden by moderation</p>
@@ -25,12 +25,12 @@
             @includeIf('reuse.dashboard')
         </div>
 
-        <aside class="oc-dashboard-aside">
+        <aside class="col-lg-4 sticky-lg-top oc-dashboard-aside">
             <div class="oc-mat oc-points">
                 <strong>{{ $points }} <span>Eco Points</span></strong>
             </div>
             <section>
-                <div class="oc-dashboard-section-head">
+                <div class="d-flex align-items-center justify-content-between gap-3 mb-3 oc-dashboard-section-head">
                     <h2 class="mb-0">My Items</h2>
                     <a class="btn btn-primary btn-sm" href="{{ route('items.create') }}">Offer an item</a>
                 </div>
@@ -39,7 +39,7 @@
                         <a class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-3"
                            href="{{ route('items.show', $item) }}">
                             <span class="text-break">{{ $item->title }}</span>
-                            <span class="oc-status oc-status-{{ strtolower($item->effectiveStatus()->name) }}">{{ $item->effectiveStatus()->name }}</span>
+                            <span class="badge rounded-pill oc-status oc-status-{{ strtolower($item->effectiveStatus()->name) }}">{{ $item->effectiveStatus()->name }}</span>
                         </a>
                     @empty
                         <p class="offcut-empty">You haven’t offered any materials yet.</p>

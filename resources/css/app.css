@@ -481,18 +481,18 @@ details > summary {
 
 /* ---------- Status pills (one meaning, one colour, everywhere) ---------- */
 
+/* Bootstrap .badge.rounded-pill, tuned through its own variables. */
 .oc-status {
+    --bs-badge-padding-x: .55rem;
+    --bs-badge-padding-y: .2rem;
+    --bs-badge-font-size: .78rem;
+    --bs-badge-font-weight: 650;
+    --bs-badge-color: var(--oc-muted);
     display: inline-flex;
     align-items: center;
     gap: .35rem;
-    padding: .2rem .55rem;
-    border-radius: 999px;
     background: #eceee9;
-    color: var(--oc-muted);
-    font-size: .78rem;
-    font-weight: 650;
     line-height: 1.3;
-    white-space: nowrap;
 }
 
 .oc-status::before {
@@ -564,15 +564,9 @@ details > summary {
 
 /* ---------- Item card ---------- */
 
+/* Bootstrap .card; border, radius and background come from the .card variables above. */
 .oc-card {
-    position: relative;
-    display: flex;
-    height: 100%;
-    flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--oc-line);
-    border-radius: var(--oc-radius-lg);
-    background: var(--oc-card);
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 
@@ -613,7 +607,6 @@ details > summary {
 
 .oc-card-body {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: .55rem;
     padding: 1rem 1.1rem 1.1rem;
@@ -702,14 +695,7 @@ details > summary {
     font-weight: 600;
 }
 
-.home-hero > * {
-    min-width: 0;
-}
-
 .home-hero {
-    display: grid;
-    align-items: center;
-    gap: clamp(1.75rem, 4vw, 4rem);
     margin-bottom: clamp(2rem, 4vw, 3.5rem);
 }
 
@@ -798,10 +784,6 @@ details > summary {
 }
 
 @media (min-width: 768px) {
-    .home-hero {
-        grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-    }
-
     .home-hero-photo {
         min-height: 24rem;
         aspect-ratio: auto;
@@ -826,15 +808,6 @@ details > summary {
 .home-listings,
 .home-project {
     margin-top: clamp(2.75rem, 6vw, 5rem);
-}
-
-.offcut-section-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .75rem 1rem;
-    margin-bottom: clamp(1rem, 2.3vw, 1.6rem);
 }
 
 .offcut-section-heading h2,
@@ -863,24 +836,13 @@ details > summary {
 /* ---------- Impact numbers ---------- */
 
 .impact-panel {
-    padding: clamp(1.25rem, 3.3vw, 2rem);
-    border: 1px solid var(--oc-line);
-    border-radius: var(--oc-radius-lg);
-    background-color: var(--oc-card);
+    --bs-card-spacer-x: clamp(1.25rem, 3.3vw, 2rem);
+    --bs-card-spacer-y: clamp(1.25rem, 3.3vw, 2rem);
 }
 
 .impact-panel-campus {
     border: 0;
     background-color: var(--oc-mat);
-}
-
-.impact-panel-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .55rem 1rem;
-    margin-bottom: 1.25rem;
 }
 
 .offcut-section-title {
@@ -894,27 +856,13 @@ details > summary {
     margin-bottom: 1rem;
 }
 
-.impact-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .75rem;
-    margin: 0;
-}
-
-.impact-panel-profile .impact-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .impact-stat {
     display: flex;
-    min-width: 0;
     flex-direction: column;
     gap: .3rem;
-    padding-top: .8rem;
-    border-top: 2px solid var(--oc-ink);
 }
 
-.impact-panel-campus .impact-stat {
+.impact-panel-campus .impact-stat dd {
     border-color: var(--oc-ruler);
 }
 
@@ -932,31 +880,14 @@ details > summary {
 .impact-stat dd {
     order: -1;
     margin: 0;
+    padding-top: .8rem;
+    border-top: 2px solid var(--oc-ink);
     font-size: clamp(1.5rem, 4vw, 2.75rem);
     font-stretch: 75%;
     font-weight: 760;
     letter-spacing: -.02em;
     line-height: 1.05;
     overflow-wrap: anywhere;
-}
-
-@media (min-width: 576px) {
-    .impact-stats {
-        gap: 1.5rem;
-    }
-
-    .impact-panel-profile .impact-stats {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-.home-project {
-    display: grid;
-    overflow: hidden;
-    align-items: center;
-    border: 1px solid var(--oc-line);
-    border-radius: var(--oc-radius-lg);
-    background: var(--oc-card);
 }
 
 .home-project-photo {
@@ -982,34 +913,11 @@ details > summary {
     color: var(--oc-muted);
 }
 
-@media (min-width: 768px) {
-    .home-project:has(.home-project-photo) {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
 /* ---------- Browse + size finder ---------- */
 
-.oc-browse {
-    display: grid;
-    align-items: start;
-    gap: 1.75rem;
-}
-
-@media (min-width: 992px) {
-    .oc-browse {
-        grid-template-columns: 19rem minmax(0, 1fr);
-    }
-
-    .oc-filters {
-        position: sticky;
-        top: 5rem;
-    }
-}
-
+/* Sidebar is Bootstrap .sticky-lg-top; this only clears the sticky header. */
 .oc-filters {
-    display: grid;
-    gap: 1rem;
+    top: 5rem;
 }
 
 .oc-finder {
@@ -1116,17 +1024,6 @@ details > summary {
 }
 
 /* ---------- Item detail ---------- */
-
-.oc-item {
-    display: grid;
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-}
-
-@media (min-width: 992px) {
-    .oc-item {
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    }
-}
 
 .oc-gallery {
     display: grid;
@@ -1294,11 +1191,10 @@ details > summary {
     font-weight: 650;
 }
 
+/* Bootstrap .card.card-body with a little more room. */
 .oc-panel {
-    padding: 1.25rem;
-    border: 1px solid var(--oc-line);
-    border-radius: var(--oc-radius-lg);
-    background: var(--oc-card);
+    --bs-card-spacer-x: 1.25rem;
+    --bs-card-spacer-y: 1.25rem;
 }
 
 /* ---------- Requests and handover ---------- */
@@ -1362,34 +1258,14 @@ details > summary {
 
 /* ---------- Dashboard ---------- */
 
-.oc-dashboard {
-    display: grid;
-    align-items: start;
-    gap: 2rem;
-}
-
-@media (min-width: 992px) {
-    .oc-dashboard {
-        grid-template-columns: minmax(0, 1fr) 21rem;
-    }
-
-    .oc-dashboard-aside {
-        position: sticky;
-        top: 5rem;
-    }
+/* Aside is Bootstrap .sticky-lg-top; this only clears the sticky header. */
+.oc-dashboard-aside {
+    top: 5rem;
 }
 
 .oc-dashboard section > h2,
 .oc-dashboard-section-head h2 {
     font-size: 1.3rem;
-}
-
-.oc-dashboard-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    margin-bottom: .75rem;
 }
 
 .oc-points {
@@ -1454,20 +1330,6 @@ details > summary {
 
 /* ---------- Leaderboard ---------- */
 
-.leaderboard-grid {
-    display: grid;
-    align-items: start;
-    gap: 1.25rem;
-}
-
-.ranking-panel {
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--oc-line);
-    border-radius: var(--oc-radius-lg);
-    background: #fff;
-}
-
 .ranking-panel .offcut-section-title {
     padding: 1.2rem clamp(.85rem, 2vw, 1.5rem) .9rem;
 }
@@ -1528,12 +1390,6 @@ details > summary {
 .ranking-number {
     color: var(--oc-mat);
     font-weight: 700;
-}
-
-@media (min-width: 992px) {
-    .leaderboard-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr);
-    }
 }
 
 /* ---------- Post an item ---------- */

@@ -3,8 +3,8 @@
 @section('content')
     @php($itemStatus = $item->effectiveStatus())
     <a href="{{ route('items.index') }}" class="d-inline-block mb-4">← Browse materials</a>
-    <div class="oc-item">
-        <div>
+    <div class="row g-4 g-lg-5 oc-item">
+        <div class="col-lg-6">
             <div class="oc-gallery">
                 @forelse ($item->photos as $photo)
                     <a href="{{ Storage::disk('public')->url($photo->path) }}">
@@ -26,9 +26,9 @@
             </figure>
         </div>
 
-        <div>
+        <div class="col-lg-6">
             <div class="oc-item-kicker">
-                <span class="oc-status oc-status-{{ strtolower($itemStatus->name) }}">{{ $itemStatus->name }}</span>
+                <span class="badge rounded-pill oc-status oc-status-{{ strtolower($itemStatus->name) }}">{{ $itemStatus->name }}</span>
                 <span>{{ $item->material->category->name }} / {{ $item->material->name }} · {{ $item->condition->label() }}</span>
             </div>
             <h1>{{ $item->title }}</h1>

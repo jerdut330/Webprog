@@ -1,9 +1,9 @@
 @if ($item->hidden_at)
-    <span class="oc-status oc-status-{{ strtolower($exchange->status->name) }} mb-2">{{ $exchange->status->name }}</span>
+    <span class="badge rounded-pill oc-status oc-status-{{ strtolower($exchange->status->name) }} mb-2">{{ $exchange->status->name }}</span>
 @else
     <div class="oc-request-head">
         <a href="{{ route('profiles.show', $exchange->requester) }}">{{ $exchange->requester->name }}</a>
-        <span class="oc-status oc-status-{{ strtolower($exchange->status->name) }}">{{ $exchange->status->name }}</span>
+        <span class="badge rounded-pill oc-status oc-status-{{ strtolower($exchange->status->name) }}">{{ $exchange->status->name }}</span>
     </div>
     <p class="oc-message text-break">{{ $exchange->message }}</p>
     @if ($exchange->cancellation_reason)

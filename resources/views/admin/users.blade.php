@@ -20,7 +20,7 @@
                         </th>
                         <td data-label="Faculty">{{ $user->faculty->name }}</td>
                         <td data-label="Status">
-                            <span class="oc-status {{ $user->is_blocked ? 'oc-status-cancelled' : 'oc-status-available' }}">{{ $user->is_blocked ? 'Blocked' : 'Active' }}</span>
+                            <span class="badge rounded-pill oc-status {{ $user->is_blocked ? 'oc-status-cancelled' : 'oc-status-available' }}">{{ $user->is_blocked ? 'Blocked' : 'Active' }}</span>
                         </td>
                         <td class="text-lg-end">
                             @if (!$user->is_blocked && auth()->id() !== $user->id)
