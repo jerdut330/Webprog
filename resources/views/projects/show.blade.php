@@ -27,7 +27,7 @@
 
             <a class="oc-author-card" href="{{ route('profiles.show', $project->author) }}">
                 @if ($project->author->avatar)
-                    <img src="{{ asset('storage/'.$project->author->avatar) }}" class="profile-avatar object-fit-cover" alt="">
+                    <img src="{{ Storage::disk('public')->url($project->author->avatar) }}" class="profile-avatar object-fit-cover" alt="">
                 @else
                     <span class="profile-avatar" aria-hidden="true">{{ Str::upper(Str::substr($project->author->name, 0, 1)) }}</span>
                 @endif

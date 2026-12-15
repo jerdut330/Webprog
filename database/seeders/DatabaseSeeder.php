@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
             Faculty::firstOrCreate(['name' => $name]);
         }
 
-        if (app()->environment('local', 'testing')) {
+        if (app()->environment('local', 'testing') || config('offcut.demo_data')) {
             $this->call(DemoSeeder::class);
         }
     }
