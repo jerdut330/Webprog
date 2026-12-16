@@ -5,7 +5,7 @@
 @section('content')
     <header class="profile-heading">
         @if ($user->avatar)
-            <img src="{{ asset('storage/'.$user->avatar) }}" class="profile-avatar object-fit-cover" width="88" height="88" alt="">
+            <img src="{{ Storage::disk('public')->url($user->avatar) }}" class="profile-avatar object-fit-cover" width="88" height="88" alt="">
         @else
             <span class="profile-avatar" aria-hidden="true">{{ Str::upper(Str::substr($user->name, 0, 1)) }}</span>
         @endif

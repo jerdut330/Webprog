@@ -23,7 +23,7 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        if (! app()->environment('local', 'testing') || User::where('email', self::ADMIN_EMAIL)->exists()) {
+        if (! (app()->environment('local', 'testing') || config('offcut.demo_data')) || User::where('email', self::ADMIN_EMAIL)->exists()) {
             return;
         }
 
@@ -75,7 +75,7 @@ class DemoSeeder extends Seeder
         $design = $faculties['School of Design'];
         $engineering = $faculties['Faculty of Engineering'];
         $computing = $faculties['School of Computer Science'];
-        $password = Hash::make('OffcutDemo2026!');
+        $password = Hash::make(config('offcut.demo_password'));
         $admin = new User([
             'name' => 'Offcut Demo Admin', 'email' => self::ADMIN_EMAIL, 'password' => $password,
             'faculty_id' => $design, 'major' => 'Interior Design',

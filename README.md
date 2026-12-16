@@ -76,3 +76,9 @@ The seed includes 10 Students, one Admin, 30 photographed Items, and a completed
 6. **Show the prepared example.** The Remade Gallery includes **Daylight pavilion** if time is short. Its Reuse Chain links **Plywood model bases** and **Plywood base offcuts**, with both Handovers already verified. For the moderation demo, report an Available Item as a Student, then sign in as the Admin to review and hide it. Confirm that the Item disappears from guest search.
 
 Rehearsing the walkthrough changes its starting state. To rehearse from scratch, create a new empty database dedicated to the rehearsal, point `DB_DATABASE` at it, and rerun `php artisan migrate --seed`.
+
+## Hosting the demo for free (alwaysdata)
+
+The free alwaysdata plan runs PHP and MariaDB with SSH and keeps uploaded photos on disk, so no storage bucket is needed. Over SSH: clone the repo, run `composer install --no-dev --optimize-autoloader`, copy `.env.example` to `.env` and fill in the production values, then run `php artisan key:generate`, `php artisan migrate --seed --force`, `php artisan storage:link` and `npm ci && npm run build`. Point the site's root directory at the project's `public` folder.
+
+To load the demo accounts and Items outside local, set `OFFCUT_DEMO_DATA=true` and your own `OFFCUT_DEMO_PASSWORD` in `.env` before seeding. The seeder skips itself if the demo Admin already exists.

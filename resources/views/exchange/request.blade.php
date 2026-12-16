@@ -1,11 +1,11 @@
 @if ($item->hidden_at)
-    <span class="badge text-bg-light mb-2">{{ $exchange->status->name }}</span>
+    <span class="badge rounded-pill oc-status oc-status-{{ strtolower($exchange->status->name) }} mb-2">{{ $exchange->status->name }}</span>
 @else
-    <div class="d-flex justify-content-between align-items-center gap-3">
+    <div class="oc-request-head">
         <a href="{{ route('profiles.show', $exchange->requester) }}">{{ $exchange->requester->name }}</a>
-        <span class="badge text-bg-light">{{ $exchange->status->name }}</span>
+        <span class="badge rounded-pill oc-status oc-status-{{ strtolower($exchange->status->name) }}">{{ $exchange->status->name }}</span>
     </div>
-    <p class="text-break">{{ $exchange->message }}</p>
+    <p class="oc-message text-break">{{ $exchange->message }}</p>
     @if ($exchange->cancellation_reason)
         <p class="small text-body-secondary">
             Cancellation reason · {{ \App\Models\ItemRequest::CANCELLATION_REASONS[$exchange->cancellation_reason] }}
@@ -33,25 +33,25 @@
     @endcan
 </div>
 @if ($exchange->status === \App\Enums\RequestStatus::Accepted)
-    <section class="bg-body-tertiary rounded-3 p-3">
+    <section class="oc-handover">
         @unless ($item->hidden_at)
-            <h4 class="h6 fw-bold">Awaiting Handover</h4>
-            <p>{{ $item->pickup_spot }}</p>
+            <p class="oc-handover-title mb-0">Awaiting Handover</p>
+            <p class="mb-0 text-body-secondary">Pickup at {{ $item->pickup_spot }}</p>
         @endunless
         @can('viewPickup', $exchange)
-            <div><span>Pickup PIN</span> <strong class="fs-4 font-monospace">{{ $exchange->pickup_pin }}</strong></div>
-            <p class="small">Share this code with the owner only after taking the item.</p>
-            <a class="btn btn-success btn-sm" rel="noreferrer" target="_blank"
+            <div class="oc-pin"><span>Pickup PIN</span> <strong>{{ $exchange->pickup_pin }}</strong></div>
+            <p class="small text-body-secondary">Share this code with the owner only after taking the item.</p>
+            <a class="btn btn-success" rel="noreferrer" target="_blank"
                href="https://wa.me/{{ $item->owner->whatsapp }}?text={{ rawurlencode('Hi! When can I pick up '.$item->title.' at '.$item->pickup_spot.'?') }}">
                 WhatsApp +{{ $item->owner->whatsapp }}
             </a>
         @endcan
         @can('verify', $exchange)
-            <form method="post" action="{{ route('requests.verify', $exchange) }}" class="d-flex align-items-end gap-2 mt-3">
+            <form method="post" action="{{ route('requests.verify', $exchange) }}" class="d-flex flex-wrap align-items-end gap-2 mt-3">
                 @csrf
                 <label class="form-label mb-0">
                     Pickup PIN from requester
-                    <input class="form-control mt-1" type="text" name="pickup_pin" inputmode="numeric" autocomplete="off"
+                    <input class="form-control mt-1 fs-5 fw-bold" style="letter-spacing: .3em; max-width: 9rem" type="text" name="pickup_pin" inputmode="numeric" autocomplete="off"
                            pattern="[0-9]{4}" minlength="4" maxlength="4" required>
                 </label>
                 <button class="btn btn-primary">Confirm handover</button>

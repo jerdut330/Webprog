@@ -1,14 +1,18 @@
 @extends('layouts.app')
 @section('title', 'Remade Gallery · Offcut')
 @section('content')
-    <header class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-4">
-        <h1 class="mb-0">Remade Gallery</h1>
+    <header class="oc-gallery-head">
+        <div>
+            <h1 class="mb-2">Remade Gallery</h1>
+            <p class="text-body-secondary mb-0">Models, prototypes and studio work built from materials passed on through Offcut.</p>
+        </div>
         @auth
             <a class="btn btn-primary" href="{{ route('projects.create') }}">Publish a Remade Post</a>
         @endauth
     </header>
-    <form class="row g-3 align-items-end mb-4" action="{{ route('projects.index') }}" method="get">
-        <label class="col-sm-6 col-lg-3">Material
+
+    <form class="oc-gallery-filters" action="{{ route('projects.index') }}" method="get" aria-label="Filter projects">
+        <label>Material
             <select name="material_id" class="form-select">
                 <option value="">All materials</option>
                 @foreach ($materials as $material)
@@ -16,7 +20,7 @@
                 @endforeach
             </select>
         </label>
-        <label class="col-sm-6 col-lg-3">Faculty
+        <label>Faculty
             <select name="faculty_id" class="form-select">
                 <option value="">All faculties</option>
                 @foreach ($faculties as $faculty)
@@ -24,46 +28,112 @@
                 @endforeach
             </select>
         </label>
-        <label class="col-sm-6 col-lg-3">Sort
+        <label>Sort
             <select name="sort" class="form-select">
                 <option value="newest">Newest first</option>
                 <option value="oldest" @selected(($filters['sort'] ?? null) === 'oldest')>Oldest first</option>
             </select>
         </label>
-        <div class="col-sm-6 col-lg-3 d-flex gap-2">
+        <div class="d-flex gap-2">
             <button class="btn btn-primary">Apply filters</button>
             @if ($filters)
                 <a class="btn btn-outline-secondary" href="{{ route('projects.index') }}">Reset</a>
             @endif
         </div>
     </form>
-    <div style="column-width: 18rem; column-gap: 1.5rem">
-        @forelse ($projects as $project)
-            @php
-                $cover = $project->photos->first();
-                $materialsUsed = $project->items->pluck('material.name')->unique();
-            @endphp
-            <article class="card mb-4 overflow-hidden" style="break-inside: avoid">
-                @if ($cover)
-                    <a href="{{ route('projects.show', $project) }}" aria-label="{{ $project->title }}">
-                        <img class="card-img-top" src="{{ Storage::disk('public')->url($cover->path) }}"
-                             loading="lazy" alt="{{ $project->title }}">
-                    </a>
+
+    @php
+        $featured = (! $filters && $projects->onFirstPage()) ? $projects->first() : null;
+    @endphp
+
+    @if ($featured)
+        @php
+            $cover = $featured->photos->first();
+        @endphp
+        <article class="oc-remade-feature">
+            @if ($cover)
+                <a class="oc-remade-feature-photo" href="{{ route('projects.show', $featured) }}" tabindex="-1" aria-hidden="true">
+                    <img src="{{ Storage::disk('public')->url($cover->path) }}" alt="">
+                </a>
+            @endif
+            <div class="oc-remade-feature-copy">
+                <p class="oc-remade-latest">Latest project</p>
+                <h2><a class="text-reset text-decoration-none" href="{{ route('projects.show', $featured) }}">{{ $featured->title }}</a></h2>
+                <p class="oc-remade-byline">
+                    <a href="{{ route('profiles.show', $featured->author) }}">{{ $featured->author->name }}</a>,
+                    {{ $featured->author->faculty->name }}
+                    <time class="d-block" datetime="{{ $featured->created_at->toDateString() }}">{{ $featured->created_at->format('j M Y') }}</time>
+                </p>
+                <p class="oc-remade-caption">{{ Str::limit($featured->caption, 220) }}</p>
+                @if ($featured->items->isNotEmpty())
+                    <div class="oc-made-from">
+                        <span class="oc-made-from-label">Made from</span>
+                        <ul>
+                            @foreach ($featured->items as $used)
+                                <li><span class="oc-material">{{ $used->material->name }}</span> {{ $used->title }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
-                <div class="card-body">
-                    <h2 class="h5"><a href="{{ route('projects.show', $project) }}">{{ $project->title }}</a></h2>
-                    <p class="mb-1"><a href="{{ route('profiles.show', $project->author) }}">{{ $project->author->name }}</a> · {{ $project->author->faculty->name }}</p>
-                    <p class="small text-body-secondary mb-2">
-                        <time datetime="{{ $project->created_at->toDateString() }}">{{ $project->created_at->format('j M Y') }}</time>
-                    </p>
-                    @if ($materialsUsed->isNotEmpty())
-                        <p class="mb-0">{{ $materialsUsed->join(', ') }}</p>
-                    @endif
+                <a class="btn btn-primary align-self-start" href="{{ route('projects.show', $featured) }}">See the project</a>
+            </div>
+        </article>
+    @endif
+
+    @php
+        $rest = $featured ? $projects->getCollection()->slice(1) : $projects->getCollection();
+    @endphp
+
+    @if ($rest->isNotEmpty())
+        @if ($featured)
+            <h2 class="oc-gallery-more">More projects</h2>
+        @endif
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 mb-4">
+            @foreach ($rest as $project)
+                @php
+                    $cover = $project->photos->first();
+                    $materialsUsed = $project->items->pluck('material.name')->unique();
+                @endphp
+                <div class="col">
+                    <article class="card h-100 oc-card">
+                        <div class="oc-card-photo">
+                            @if ($cover)
+                                <img src="{{ Storage::disk('public')->url($cover->path) }}" loading="lazy" alt="{{ $project->title }}">
+                            @else
+                                <div class="oc-card-placeholder">{{ $project->title }}</div>
+                            @endif
+                        </div>
+                        <div class="card-body oc-card-body">
+                            <h3 class="card-title oc-card-title"><a class="stretched-link" href="{{ route('projects.show', $project) }}">{{ $project->title }}</a></h3>
+                            <p class="mb-0 text-body-secondary small">
+                                {{ $project->author->name }}, {{ $project->author->faculty->name }}
+                            </p>
+                            <div class="oc-card-meta">
+                                @if ($materialsUsed->isNotEmpty())
+                                    <span class="oc-material">{{ $materialsUsed->join(', ') }}</span>
+                                @endif
+                                <time class="ms-auto" datetime="{{ $project->created_at->toDateString() }}">{{ $project->created_at->format('j M Y') }}</time>
+                            </div>
+                        </div>
+                    </article>
                 </div>
-            </article>
-        @empty
-            <p class="text-body-secondary">No projects match these filters.</p>
-        @endforelse
-    </div>
+            @endforeach
+        </div>
+    @elseif (! $featured)
+        <p class="offcut-empty">No projects match these filters. <a href="{{ route('projects.index') }}">Show all projects</a>.</p>
+    @endif
+
+    @if ($featured && $rest->isEmpty())
+        <section class="oc-remade-invite">
+            <h2>Made something with Offcut materials?</h2>
+            <p>Once a handover is verified, post what you built and link the pieces you used. It shows up here and on each item’s reuse chain.</p>
+            @auth
+                <a class="btn btn-outline-primary" href="{{ route('projects.create') }}">Publish a Remade Post</a>
+            @else
+                <a class="btn btn-outline-primary" href="{{ route('items.index') }}">Find materials</a>
+            @endauth
+        </section>
+    @endif
+
     {{ $projects->links() }}
 @endsection

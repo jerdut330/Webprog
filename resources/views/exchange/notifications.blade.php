@@ -1,37 +1,41 @@
 @extends('layouts.app')
 @section('title', 'Notifications · Offcut')
 @section('content')
-    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-4">
-        <h1 class="mb-0">Notifications</h1>
+    @php($unreadCount = $notifications->whereNull('read_at')->count())
+    <div class="d-flex align-items-end justify-content-between gap-3 flex-wrap mb-4">
+        <div>
+            <h1 class="mb-2">Notifications</h1>
+            <p class="text-body-secondary mb-0">
+                {{ $unreadCount ? $unreadCount.' new on this page' : 'You’re all caught up.' }}
+            </p>
+        </div>
         @if ($hasUnread)
             <form method="post" action="{{ route('notifications.read') }}">
                 @csrf
-                <button class="btn btn-outline-secondary btn-sm">Mark all as read</button>
+                <button class="btn btn-outline-secondary">Mark all as read</button>
             </form>
         @endif
     </div>
-    <div class="list-group mb-3">
+    <ul class="oc-inbox mb-3">
         @forelse ($notifications as $notification)
             @php($item = $items->get($notification->data['item_id']))
-            <div class="list-group-item d-flex justify-content-between flex-wrap gap-2 py-3">
-                <div>
-                    <strong>{{ $notification->data['message'] }}</strong> ·
+            <li @class(['oc-inbox-row', 'is-unread' => ! $notification->read_at])>
+                <span class="oc-inbox-dot" aria-hidden="true"></span>
+                <div class="oc-inbox-text">
+                    <strong>
+                        @unless ($notification->read_at)<span class="visually-hidden">Unread: </span>@endunless{{ $notification->data['message'] }}
+                    </strong>
                     @if ($item)
-                        <a href="{{ route('items.show', $item) }}">{{ $item->title }}</a>
+                        <a class="stretched-link" href="{{ route('items.show', $item) }}">{{ $item->title }}</a>
                     @else
-                        Item unavailable
+                        <span class="text-body-secondary">Item unavailable</span>
                     @endif
                 </div>
-                <div>
-                    @unless ($notification->read_at)
-                        <span class="badge text-bg-primary">Unread</span>
-                    @endunless
-                    <small class="text-body-secondary">{{ $notification->created_at->format('j M Y, H:i') }}</small>
-                </div>
-            </div>
+                <time class="oc-inbox-time" datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->format('j M Y, H:i') }}</time>
+            </li>
         @empty
-            <p class="text-body-secondary">Your inbox is empty. Updates about requests and pickups will appear here.</p>
+            <li class="offcut-empty list-unstyled">Your inbox is empty. Updates about requests and pickups will appear here.</li>
         @endforelse
-    </div>
+    </ul>
     {{ $notifications->links() }}
 @endsection

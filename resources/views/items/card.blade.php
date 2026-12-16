@@ -1,23 +1,31 @@
-<article class="card h-100 overflow-hidden">
-    @if ($photo = $item->photos->first())
-        <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $item->title }}"
-             class="card-img-top object-fit-cover" style="aspect-ratio: 4 / 3" loading="lazy">
-    @else
-        <div class="bg-body-tertiary d-grid align-items-center text-center fs-4" style="aspect-ratio: 4 / 3">{{ $item->material->name }}</div>
-    @endif
-    <div class="card-body">
-        <div class="d-flex gap-2 flex-wrap small mb-2">
-            <span class="badge text-bg-light">{{ $item->material->name }}</span>
-            <span>{{ $item->condition->label() }}</span>
-            <span class="ms-auto">{{ $item->effectiveStatus()->name }}</span>
-        </div>
-        <h3 class="h5"><a class="stretched-link text-reset text-decoration-none" href="{{ route('items.show', $item) }}">{{ $item->title }}</a></h3>
-        <p class="mb-0">{{ $item->width }} × {{ $item->height }} cm · {{ $item->thickness }} mm · {{ $item->quantity }} {{ Str::plural('piece', $item->quantity) }}</p>
-        @if ($item->available_until)
-            <p class="small text-body-secondary mb-0 mt-1">Available until {{ $item->available_until->format('j M Y') }}</p>
+@php($itemStatus = $item->effectiveStatus())
+<article class="card h-100 oc-card" data-material="{{ Str::slug($item->material->category->name) }}">
+    <div class="oc-card-photo">
+        @if ($photo = $item->photos->first())
+            <img class="card-img-top" src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $item->title }}" loading="lazy">
+        @else
+            <div class="oc-card-placeholder">{{ $item->material->name }}</div>
         @endif
+        <span class="badge rounded-pill oc-status oc-status-{{ strtolower($itemStatus->name) }}">{{ $itemStatus->name }}</span>
+    </div>
+    <div class="card-body oc-card-body">
+        <h3 class="card-title oc-card-title"><a class="stretched-link" href="{{ route('items.show', $item) }}">{{ $item->title }}</a></h3>
+        <p class="oc-spec">
+            <span class="oc-glyph" aria-hidden="true"><span style="--w: {{ (float) $item->width }}; --h: {{ (float) $item->height }}"></span></span>
+            <span>
+                <span class="oc-spec-size">{{ $item->width }} × {{ $item->height }} cm</span>
+                <span class="oc-spec-extra">{{ $item->thickness }} mm thick · {{ $item->quantity }} {{ Str::plural('piece', $item->quantity) }}</span>
+            </span>
+        </p>
         @if ($rotated ?? false)
-            <span class="badge text-bg-warning mt-2">Fits when rotated</span>
+            <span class="oc-fit">Fits when rotated</span>
         @endif
+        <div class="oc-card-meta">
+            <span class="oc-material"><span class="oc-swatch" aria-hidden="true"></span>{{ $item->material->name }}</span>
+            <span>{{ $item->condition->label() }}</span>
+            @if ($item->available_until)
+                <span class="ms-auto">Until {{ $item->available_until->format('j M') }}</span>
+            @endif
+        </div>
     </div>
 </article>

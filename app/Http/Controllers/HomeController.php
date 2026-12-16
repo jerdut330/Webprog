@@ -14,7 +14,7 @@ class HomeController extends Controller
         return view('welcome', [
             'impact' => $impact->campus(),
             'project' => RemadePost::with('photos')->latest()->latest('id')->first(),
-            'items' => Item::available()->with(['material', 'photos'])->latest()->latest('id')->limit(3)->get(),
+            'items' => Item::available()->with(['material.category', 'photos'])->latest()->latest('id')->limit(3)->get(),
         ]);
     }
 }
