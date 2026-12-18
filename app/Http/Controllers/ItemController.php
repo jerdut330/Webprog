@@ -47,7 +47,7 @@ class ItemController extends Controller
     }
 
     // GET /items/{item}: one item with its leftovers and Remade posts.
-    public function show(Item $item)
+    public function show(Request $request, Item $item)
     {
         Gate::authorize('view', $item);
 
@@ -58,7 +58,10 @@ class ItemController extends Controller
             'remadePosts' => fn ($projects) => $projects->latest(),
         ]);
 
-        return view('items.show', ['item' => $item]);
+        return view('items.show', [
+            'item' => $item,
+            'activeRequests' => $item->activeRequestsFor($request->user()),
+        ]);
     }
 
     // GET /items/create: empty form.

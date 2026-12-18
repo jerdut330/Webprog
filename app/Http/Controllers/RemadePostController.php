@@ -130,7 +130,7 @@ class RemadePostController extends Controller
         return [
             'title' => 'required|string|max:150',
             'caption' => 'required|string|between:10,1000',
-            'photos' => $photos.'|array|list|min:1|max:5',
+            'photos' => $photos.'|array|list|min:1|max:2',
             'photos.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=1,min_height=1',
         ];
     }

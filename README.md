@@ -1,6 +1,49 @@
 # Offcut
 
-Offcut is a campus giveaway board for students at BINUS University Alam Sutera. Find a material that fits your project, arrange a pickup, and see how it is reused.
+Offcut is a campus giveaway board for design and architecture students at BINUS University Alam Sutera. Students post leftover project materials, find pieces that fit their next project by size, hand them over on campus with a pickup PIN, and show what they made from them.
+
+**Live demo:** https://offcut-binus.vercel.app
+
+## The problem
+
+Every studio project leaves offcuts: plywood, acrylic, foam board, cardboard and fabric pieces that are too good to throw away. At the same time the next class buys the same sheets again, because there is no easy way to find out who has spare material, what size it is, or how to pick it up. Group chats get lost and nobody knows the measurements.
+
+Offcut solves this for one campus, so every handover is a short walk:
+
+- **Givers** are students with leftover material. They post it with photos, size and a pickup spot, choose one request, and confirm the handover with a PIN.
+- **Receivers** are students who need material. They search by size, send a request saying what they will make, and pick it up on campus.
+- **Admins** are faculty moderators. They review reported items, hide bad listings, block accounts and manage categories.
+
+## Features
+
+- **Accounts:** register, log in, log out and reset the password (Laravel UI), optional Login with GitHub (Socialite), profile with faculty and major.
+- **Offer an item (CRUD):** create, edit and delete your own items with up to two photos, material, size, quantity, condition and pickup spot. Other students' items are read-only.
+- **Size Finder:** search by keyword, category, material and condition, and by minimum width and height (checked in both orientations) and exact thickness.
+- **Request and pickup PIN:** request an item with a message, the owner accepts one request (the others are rejected), the receiver shows a 4-digit PIN at pickup and the owner confirms the handover.
+- **Eco Points and Leaderboard:** points for giving, receiving and posting a Remade project, plus kg of material saved per student and faculty.
+- **Remade Gallery:** receivers publish what they built (CRUD) and can pass on leftovers again, forming a reuse chain.
+- **Dashboard and notifications:** your items, incoming and sent requests with filters, and database notifications.
+- **Admin:** reports, blocked accounts and categories, protected by the `auth` and `admin` middleware.
+
+## Test accounts
+
+Every demo account uses the password `OffcutDemo2026!`. They work on the live demo and on a local copy after `php artisan migrate --seed`.
+
+| Role | Email |
+| --- | --- |
+| Normal user (ready-made, every Dashboard section filled) | `jeri@offcut.example` |
+| Admin | `admin@offcut.example` |
+| Other students for the walkthrough | `maya@offcut.example`, `rafi@offcut.example`, `sinta@offcut.example` |
+
+## Where it runs
+
+| | Local (development) | Live demo (production) |
+| --- | --- | --- |
+| Database | MySQL in XAMPP | Supabase PostgreSQL (Mumbai) |
+| Photos | `storage/app/public` with `php artisan storage:link` | Supabase Storage buckets |
+| Web server | `php artisan serve` | Vercel container (`Dockerfile.vercel`, `deploy/vercel/`) |
+
+The Vercel settings are listed in `deploy/vercel/env.example`. Passwords and keys are kept in the Vercel dashboard, never in the repository.
 
 ## Run locally on Windows with XAMPP
 
@@ -49,13 +92,11 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Open [Offcut](http://127.0.0.1:8000). Artisan serves the app directly, so you only need to start MySQL in XAMPP. If you change frontend files during development, run `npm.cmd run dev` in a second terminal for live updates.
 
-For five 2 MB photo uploads in one form, set `upload_max_filesize` to at least `2M` and `post_max_size` to at least `16M` in the `php.ini` used by your server. Restart Artisan or Apache after editing that file.
+For two 2 MB photo uploads in one form, set `upload_max_filesize` to at least `2M` and `post_max_size` to at least `8M` in the `php.ini` used by your server. Restart Artisan or Apache after editing that file.
 
 If the browser shows missing photos, confirm that `public/storage` links to `storage/app/public` and that `storage/app/public/demo` contains the seed photos. If you try **Forgot Your Password?**, open the reset link from `storage/logs/laravel.log`. The demo mailer writes messages to that local file.
 
 Run the Pest HTTP tests with `php artisan test`. The tests use SQLite in memory, so enable `pdo_sqlite` in the PHP configuration reported by `php --ini` if the driver is missing. The local app uses `pdo_mysql`. Restart the server after editing the PHP configuration used by the command line.
-
-The application uses Laravel 11 for the course demo. Security support for Laravel 11 ended on 12 March 2026, and `composer audit --locked` reports advisories for the locked framework. Keep the demo on loopback with sample data. [Laravel 11 support policy](https://laravel.com/php/docs/11.x/releases#support-policy)
 
 ## Language and Login with GitHub
 
@@ -97,8 +138,6 @@ The seed includes 10 Students, one Admin, a ready-made test account, 37 photogra
 
 Rehearsing the walkthrough changes its starting state. To rehearse from scratch, create a new empty database dedicated to the rehearsal, point `DB_DATABASE` at it, and rerun `php artisan migrate --seed`.
 
-## Hosting the demo for free (alwaysdata)
+## Seeding demo data outside local
 
-The free alwaysdata plan runs PHP and MariaDB with SSH and keeps uploaded photos on disk, so no storage bucket is needed. Over SSH: clone the repo, run `composer install --no-dev --optimize-autoloader`, copy `.env.example` to `.env` and fill in the production values, then run `php artisan key:generate`, `php artisan migrate --seed --force`, `php artisan storage:link` and `npm ci && npm run build`. Point the site's root directory at the project's `public` folder.
-
-To load the demo accounts and Items outside local, set `OFFCUT_DEMO_DATA=true` and your own `OFFCUT_DEMO_PASSWORD` in `.env` before seeding. The seeder skips itself if the demo Admin already exists.
+The demo seeder only runs in `local` and `testing`. To load the demo accounts and Items on a server, set `OFFCUT_DEMO_DATA=true` and `OFFCUT_DEMO_PASSWORD` in the server's environment before seeding. The seeder skips itself if the demo Admin already exists.

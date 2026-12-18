@@ -207,6 +207,18 @@ class Item extends Model
         });
     }
 
+    /** Active requests a viewer may see: the owner sees all, other students only their own. */
+    public function activeRequestsFor(?User $viewer)
+    {
+        if (! $viewer) {
+            return collect();
+        }
+
+        return $this->requests()->active()->with('requester')
+            ->when($viewer->id !== $this->owner_id, fn ($query) => $query->where('requester_id', $viewer->id))
+            ->get();
+    }
+
     /** A student asks for this item. The owner gets a notification. */
     public function sendRequest(User $requester, string $message): void
     {

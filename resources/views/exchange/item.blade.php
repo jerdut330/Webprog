@@ -1,10 +1,5 @@
 @auth
-    @php
-        $active = $item->requests()->active()->with('requester')
-            ->when(auth()->id() !== $item->owner_id, fn ($query) => $query->where('requester_id', auth()->id()))
-            ->get();
-    @endphp
-    @foreach ($active as $exchange)
+    @foreach ($activeRequests as $exchange)
         <div class="card card-body oc-panel oc-request mb-3">
             @include('exchange.request')
         </div>

@@ -26,7 +26,7 @@
                             <label class="mb-3">{{ __('Project photos') }}
                                 <input class="form-control" type="file" name="photos[]" @required(! $project->exists)
                                        multiple accept="image/jpeg,image/png,image/webp">
-                                <span class="form-text">{{ __('Choose one to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
+                                <span class="form-text">{{ __('Choose one or two JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
                             </label>
                             @if ($project->exists)
                                 <div class="mb-3 d-flex flex-wrap gap-2">
