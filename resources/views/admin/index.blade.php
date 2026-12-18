@@ -24,7 +24,7 @@
                     @if (!$report->reviewed_at || ($report->item && !$report->item->hidden_at))
                         <form action="{{ route('admin.reports.update', $report) }}" method="post" class="d-flex flex-wrap gap-2 mt-3">
                             @csrf
-                            @method('PATCH')
+                            @method('PUT')
                             @unless ($report->reviewed_at)
                                 <button class="btn btn-outline-secondary" name="action" value="review">{{ __('Mark reviewed') }}</button>
                             @endunless

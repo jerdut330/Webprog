@@ -126,7 +126,7 @@ it('counts original material once across three verified Handovers and ranks the 
     $admin = User::factory()->create(['is_admin' => true]);
     $reports = $this->actingAs($admin)->get(route('admin.index'))->assertOk();
     expect(preg_match('~action="([^"]+/admin/reports/\d+)"~', $reports->getContent(), $report))->toBe(1);
-    $this->patch($report[1], ['action' => 'hide'])->assertRedirect(route('admin.index'));
+    $this->put($report[1], ['action' => 'hide'])->assertRedirect(route('admin.index'));
     $this->post(route('logout'))->assertRedirect();
 
     $this->get(route('items.show', $original))->assertNotFound();

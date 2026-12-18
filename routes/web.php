@@ -32,7 +32,7 @@ Route::get('/students/{user}', [ProfileController::class, 'show'])->name('profil
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 // Catalog
@@ -59,9 +59,9 @@ Route::post('/items/{item}/reports', [ItemReportController::class, 'store'])
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [ReportController::class, 'index'])->name('index');
-    Route::patch('/reports/{report}', [ReportController::class, 'update'])->name('reports.update');
+    Route::put('/reports/{report}', [ReportController::class, 'update'])->name('reports.update');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::resource('categories', CategoryController::class)->except('show');
 });
 

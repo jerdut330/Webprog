@@ -35,7 +35,7 @@ it('updates only the signed-in student and keeps both contact fields off the pub
     $other = User::factory()->create();
     $faculty = Faculty::factory()->create(['name' => 'Engineering']);
 
-    $this->actingAs($student)->patch('/profile', [
+    $this->actingAs($student)->put('/profile', [
         'id' => $other->id,
         'name' => 'Gray White',
         'major' => 'Civil Engineering',
@@ -54,7 +54,7 @@ it('restricts profile edits to signed-in students and allows returning after log
     $student = User::factory()->create();
 
     $this->get('/profile/edit')->assertRedirect('/login');
-    $this->patch('/profile', ['name' => 'New Name'])->assertRedirect('/login');
+    $this->put('/profile', ['name' => 'New Name'])->assertRedirect('/login');
     $this->get('/login')->assertOk()->assertSee('Sign in');
     $this->post('/login', ['email' => $student->email, 'password' => 'password'])
         ->assertSessionHasNoErrors()->assertRedirect();
@@ -94,17 +94,17 @@ it('lets a student publish and remove an avatar without accepting unsafe or over
     $profile = $student->only('name', 'faculty_id', 'major');
     $this->actingAs($student);
 
-    $this->patch('/profile', $profile + ['avatar' => UploadedFile::fake()->create('image.txt', 1, 'text/plain')])
+    $this->put('/profile', $profile + ['avatar' => UploadedFile::fake()->create('image.txt', 1, 'text/plain')])
         ->assertSessionHasErrors('avatar');
-    $this->patch('/profile', $profile + ['avatar' => UploadedFile::fake()->create('image.png', 2049, 'image/png')])
+    $this->put('/profile', $profile + ['avatar' => UploadedFile::fake()->create('image.png', 2049, 'image/png')])
         ->assertSessionHasErrors('avatar');
 
     $image = UploadedFile::fake()->createWithContent('image.png', base64_decode(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
     ));
-    $this->patch('/profile', $profile + ['avatar' => $image])->assertSessionHasNoErrors();
+    $this->put('/profile', $profile + ['avatar' => $image])->assertSessionHasNoErrors();
     $this->get('/students/'.$student->id)->assertSee('/storage/avatars/');
-    $this->patch('/profile', $profile + ['remove_avatar' => '1'])->assertSessionHasNoErrors();
+    $this->put('/profile', $profile + ['remove_avatar' => '1'])->assertSessionHasNoErrors();
     $this->get('/students/'.$student->id)->assertDontSee('/storage/avatars/');
 });
 
@@ -114,7 +114,7 @@ it('denies blocked students both new logins and participation through existing s
     $this->post('/login', ['email' => $student->email, 'password' => 'password'])
         ->assertSessionHasErrors('email');
 
-    $this->actingAs($student)->patch('/profile', $student->only('name', 'faculty_id', 'major'))
+    $this->actingAs($student)->put('/profile', $student->only('name', 'faculty_id', 'major'))
         ->assertForbidden();
     $this->get('/profile/edit')->assertRedirect('/login');
 });

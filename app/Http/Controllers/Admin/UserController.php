@@ -16,7 +16,7 @@ class UserController extends Controller
         return view('admin.users', ['users' => $users]);
     }
 
-    // PATCH /admin/users/{user}: block an account.
+    // PUT /admin/users/{user}: block an account.
     public function update(Request $request, User $user)
     {
         abort_if($request->user()->is($user), 403, 'You cannot block your own account.');

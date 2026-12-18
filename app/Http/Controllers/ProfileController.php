@@ -30,7 +30,7 @@ class ProfileController extends Controller
         ]);
     }
 
-    // PATCH /profile: save the edit profile form.
+    // PUT /profile: save the edit profile form.
     public function update(Request $request)
     {
         $validateData = $request->validate([

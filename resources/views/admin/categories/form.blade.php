@@ -9,7 +9,7 @@
                     <form method="post" action="{{ $category->exists ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
                         @csrf
                         @if ($category->exists)
-                            @method('PATCH')
+                            @method('PUT')
                         @endif
                         <div class="mb-3">
                             <label for="category-name" class="form-label">{{ __('Name') }}</label>

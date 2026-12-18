@@ -59,15 +59,15 @@ it('lets only admins review reports and removes hidden items from direct links, 
 
     $this->get($searchUrl)->assertOk()->assertSee($item->title);
     $this->get($profileUrl)->assertOk()->assertSee($item->title);
-    $this->patch($reportUrl, ['action' => 'hide'])->assertRedirect('/login');
-    $this->actingAs($reporter)->patch($reportUrl, ['action' => 'hide'])->assertForbidden();
+    $this->put($reportUrl, ['action' => 'hide'])->assertRedirect('/login');
+    $this->actingAs($reporter)->put($reportUrl, ['action' => 'hide'])->assertForbidden();
 
-    $this->actingAs($admin)->patch($reportUrl, ['action' => 'review'])
+    $this->actingAs($admin)->put($reportUrl, ['action' => 'review'])
         ->assertSessionHasNoErrors()->assertRedirect('/admin');
     $this->get('/admin')->assertOk()->assertSee('Reviewed');
     $this->get('/items/'.$item->id)->assertOk()->assertSee($photoUrl);
     $public->assertExists($path);
-    $this->patch($reportUrl, ['action' => 'hide'])
+    $this->put($reportUrl, ['action' => 'hide'])
         ->assertSessionHasNoErrors()->assertRedirect('/admin');
     $this->get('/admin')->assertOk()->assertSee('Hidden')->assertDontSee($photoUrl);
     $public->assertMissing($path);
@@ -88,12 +88,12 @@ it('lets an Admin block a user and stops the blocked account from signing in or 
     $reportUrl = '/items/'.$item->id.'/reports';
 
     $this->actingAs($student)->get('/admin/users')->assertForbidden();
-    $this->patch($blockUrl)->assertForbidden();
+    $this->put($blockUrl)->assertForbidden();
     $this->post($reportUrl, ['reason' => 'spam'])->assertSessionHasNoErrors();
 
     $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee($student->name);
-    $this->patch('/admin/users/'.$admin->id)->assertForbidden();
-    $this->patch($blockUrl)->assertSessionHasNoErrors()->assertRedirect('/admin/users');
+    $this->put('/admin/users/'.$admin->id)->assertForbidden();
+    $this->put($blockUrl)->assertSessionHasNoErrors()->assertRedirect('/admin/users');
     $this->get('/admin/users')->assertOk()->assertSee('Blocked');
 
     $this->actingAs($student->fresh())->post($reportUrl, ['reason' => 'spam'])->assertForbidden();
@@ -111,7 +111,7 @@ it('lets only Admins maintain Categories while protecting Categories in use', fu
 
     $this->actingAs($student)->get($categoriesUrl)->assertForbidden();
     $this->post($categoriesUrl, ['name' => 'Unauthorized'])->assertForbidden();
-    $this->patch($categoriesUrl.'/'.$unusedCategory->id, ['name' => 'Unauthorized'])->assertForbidden();
+    $this->put($categoriesUrl.'/'.$unusedCategory->id, ['name' => 'Unauthorized'])->assertForbidden();
     $this->delete($categoriesUrl.'/'.$unusedCategory->id)->assertForbidden();
 
     $this->actingAs($admin)->get($categoriesUrl.'/create')->assertOk()->assertSee('Add Category');
@@ -120,7 +120,7 @@ it('lets only Admins maintain Categories while protecting Categories in use', fu
     $this->get($categoriesUrl)->assertOk()->assertSee('Metal')->assertDontSee('Unauthorized');
 
     $this->get($categoriesUrl.'/'.$usedCategory->id.'/edit')->assertOk()->assertSee('Plastic');
-    $this->patch($categoriesUrl.'/'.$usedCategory->id, ['name' => 'Plastics and composites'])
+    $this->put($categoriesUrl.'/'.$usedCategory->id, ['name' => 'Plastics and composites'])
         ->assertSessionHasNoErrors()->assertRedirect($categoriesUrl);
     $this->delete($categoriesUrl.'/'.$usedCategory->id)->assertSessionHasErrors('category');
     $this->delete($categoriesUrl.'/'.$unusedCategory->id)->assertSessionHasNoErrors()->assertRedirect($categoriesUrl);
@@ -179,7 +179,7 @@ it('lets only participants resolve open requests for hidden items from their Das
             'reason' => 'unsafe',
         ]);
 
-        $this->actingAs($admin)->patch(route('admin.reports.update', $report), ['action' => 'hide'])
+        $this->actingAs($admin)->put(route('admin.reports.update', $report), ['action' => 'hide'])
             ->assertRedirect(route('admin.index'))->assertSessionHasNoErrors();
     }
 
@@ -205,7 +205,7 @@ it('lets only participants resolve open requests for hidden items from their Das
     $this->post($reservation[1].'/verify', ['pickup_pin' => $pickup[1]])->assertForbidden();
     $this->post($remaining[1].'/reject')->assertRedirect('/dashboard')->assertSessionHas('status', 'Request rejected.');
 
-    $this->from('/profile')->patch('/profile', [
+    $this->from('/profile')->put('/profile', [
         'name' => $owner->name, 'faculty_id' => $owner->faculty_id, 'major' => $owner->major, 'whatsapp' => '',
     ])->assertRedirect('/profile/edit')->assertSessionHasNoErrors();
 

@@ -8,7 +8,7 @@
                     <h1 class="text-center">{{ __('Edit your profile') }}</h1>
                     <form action="{{ route('profile.update') }}" method="post" enctype="multipart/form-data">
                         @csrf
-                        @method('PATCH')
+                        @method('PUT')
                         @include('profiles.fields')
                         <div class="mb-3">
                             <label class="form-label" for="avatar">{{ __('Avatar') }}</label>

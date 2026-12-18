@@ -20,7 +20,7 @@ class ReportController extends Controller
         return view('admin.index', ['reports' => $reports]);
     }
 
-    // PATCH /admin/reports/{report}: "review" just marks it done, "hide" also hides the item.
+    // PUT /admin/reports/{report}: "review" just marks it done, "hide" also hides the item.
     public function update(Request $request, ItemReport $report)
     {
         $validateData = $request->validate([

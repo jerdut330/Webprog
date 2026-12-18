@@ -176,14 +176,14 @@ it('temporarily limits repeated guesses without consuming a valid pickup PIN', f
 it('retains the owner’s contact while an item or request is active', function () {
     $profile = $this->owner->only('name', 'faculty_id', 'major') + ['whatsapp' => null];
 
-    $this->actingAs($this->owner)->patch('/profile', $profile)->assertSessionHasErrors('whatsapp');
+    $this->actingAs($this->owner)->put('/profile', $profile)->assertSessionHasErrors('whatsapp');
     [$reservation, $pin] = reserveItem();
-    $this->actingAs($this->owner)->patch('/profile', $profile)->assertSessionHasErrors('whatsapp');
+    $this->actingAs($this->owner)->put('/profile', $profile)->assertSessionHasErrors('whatsapp');
     $this->actingAs($this->student)->get($this->url)->assertSee('https://wa.me/6283123456789');
 
     $this->actingAs($this->owner)->post($reservation.'/verify', ['pickup_pin' => $pin])->assertRedirect($this->url);
     $this->get($this->url);
-    $this->patch('/profile', $profile)->assertRedirect('/profile/edit')->assertSessionHasNoErrors();
+    $this->put('/profile', $profile)->assertRedirect('/profile/edit')->assertSessionHasNoErrors();
     $this->post('/logout')->assertRedirect();
     $this->post('/login', ['email' => $this->owner->email, 'password' => 'password'])->assertRedirect();
     $this->get('/profile/edit')->assertDontSee('6283123456789');

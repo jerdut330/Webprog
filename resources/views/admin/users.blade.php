@@ -27,7 +27,7 @@
                                 <form method="post" action="{{ route('admin.users.update', $user) }}"
                                       onsubmit="return confirm({{ Js::from(__('Block this account from participating?')) }})">
                                     @csrf
-                                    @method('PATCH')
+                                    @method('PUT')
                                     <button class="btn btn-outline-secondary oc-btn-danger-quiet" aria-label="{{ __('Block :name', ['name' => $user->name]) }}">{{ __('Block account') }}</button>
                                 </form>
                             @elseif (auth()->id() === $user->id)
