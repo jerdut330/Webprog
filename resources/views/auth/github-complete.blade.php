@@ -11,7 +11,7 @@
                 <div class="card-body p-4 p-md-5">
                     <h1 class="text-center">{{ __('Finish signing up') }}</h1>
                     <p class="text-center text-body-secondary">{{ __('You signed in with GitHub. Tell us your faculty and major so your Eco Points count for the right team.') }}</p>
-                    <form action="{{ route('github.complete') }}" method="post">
+                    <form action="{{ route('github.store') }}" method="post">
                         @csrf
                         @include('profiles.fields', ['user' => (object) ['name' => $signup['name'], 'faculty_id' => null, 'major' => null]])
                         <div class="mb-3">

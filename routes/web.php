@@ -24,7 +24,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/github/redirect', [GitHubController::class, 'redirect'])->name('github.redirect');
     Route::get('/auth/github/callback', [GitHubController::class, 'callback'])->name('github.callback');
     Route::get('/auth/github/complete', [GitHubController::class, 'create'])->name('github.complete');
-    Route::post('/auth/github/complete', [GitHubController::class, 'store']);
+    Route::post('/auth/github/complete', [GitHubController::class, 'store'])->name('github.store');
 });
 
 Route::get('/students/{user}', [ProfileController::class, 'show'])->name('profiles.show');
