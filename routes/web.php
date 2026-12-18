@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
 Route::post('/items/{item}/reports', [ItemReportController::class, 'store'])
     ->middleware('auth')->name('items.reports.store');
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:moderate'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [ReportController::class, 'index'])->name('index');
     Route::patch('/reports/{report}', [ReportController::class, 'update'])->name('reports.update');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');

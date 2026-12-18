@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CekAdmin;
 use App\Http\Middleware\RejectBlockedAccounts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -12,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias([
+            'admin' => CekAdmin::class,
+        ]);
         $middleware->web(append: [RejectBlockedAccounts::class]);
         // Vercel ends HTTPS at its edge and forwards plain HTTP, so trust its
         // X-Forwarded-* headers to build https:// links and secure cookies.
