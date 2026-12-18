@@ -1,0 +1,6050 @@
+{
+  "version": "1.0.0",
+  "analysisPolicy": "raw-bytes-v2",
+  "gitCommitHash": "9e0f777c28bd201a42308483a7807839ddd75ade",
+  "generatedAt": "2026-12-18T17:28:29.569Z",
+  "files": {
+    ".dockerignore": {
+      "filePath": ".dockerignore",
+      "contentHash": "42de50ff3d796a9a6645206a6ece5d2c33c0c403902695bbcde9b5f66c6716a4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    ".env.example": {
+      "filePath": ".env.example",
+      "contentHash": "305bbbe55d4693746560669b317412f9a2716ae35341f561e8edf500fd90ce56",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 73,
+      "hasStructuralAnalysis": false
+    },
+    ".gitattributes": {
+      "filePath": ".gitattributes",
+      "contentHash": "a40eb27ee0b545ca5b5542daaf99fec51f84f23b3766a6353864ef2a115bc51c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "AGENTS.md": {
+      "filePath": "AGENTS.md",
+      "contentHash": "6e25ba2c0e8b6e9c15436985ea2224997d9b34fd575e38f4f7a6ca69cb8ff0df",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "Dockerfile.vercel": {
+      "filePath": "Dockerfile.vercel",
+      "contentHash": "053bd9bef74ad8ba297a0822c15f95a64b9b226affb5069250aab5b6cf70631d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "GLOSSARY.md": {
+      "filePath": "GLOSSARY.md",
+      "contentHash": "214b6a20d0b9a1e0bb4e185d8961866c619971496a98dbb362956b40b3a3985c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 135,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "bd2df8904baa3fffe4915dcb871b8eac379948b0d2f44d88fd3d654720585ff2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 105,
+      "hasStructuralAnalysis": false
+    },
+    "app/Actions/CompleteHandover.php": {
+      "filePath": "app/Actions/CompleteHandover.php",
+      "contentHash": "a4cac25eacf8fb7e6707aba3a78283ada9c30f353da5f9dbd3b3009e2a9df2e5",
+      "functions": [
+        {
+          "name": "handle",
+          "params": [
+            "$owner",
+            "$request",
+            "$pin"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 57
+        }
+      ],
+      "classes": [
+        {
+          "name": "CompleteHandover",
+          "methods": [
+            "handle"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 60
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Enums\\RequestStatus",
+          "specifiers": [
+            "RequestStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\ItemRequest",
+          "specifiers": [
+            "ItemRequest"
+          ]
+        },
+        {
+          "source": "App\\Models\\PointEntry",
+          "specifiers": [
+            "PointEntry"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "App\\Notifications\\ExchangeNotice",
+          "specifiers": [
+            "ExchangeNotice"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        },
+        {
+          "source": "Symfony\\Component\\HttpKernel\\Exception\\TooManyRequestsHttpException",
+          "specifiers": [
+            "TooManyRequestsHttpException"
+          ]
+        },
+        {
+          "source": "Throwable",
+          "specifiers": [
+            "Throwable"
+          ]
+        }
+      ],
+      "exports": [
+        "CompleteHandover"
+      ],
+      "totalLines": 76,
+      "hasStructuralAnalysis": true
+    },
+    "app/Actions/OrderedPhotos.php": {
+      "filePath": "app/Actions/OrderedPhotos.php",
+      "contentHash": "1e3661ba6ae4f995b81c4c5cf92f6e7e92398c68bc9a6c2491d8cc5aae021648",
+      "functions": [
+        {
+          "name": "__construct",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "transaction",
+          "params": [
+            "$directory",
+            "$save"
+          ],
+          "returnType": "mixed",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "replace",
+          "params": [
+            "$photos",
+            "$files"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "remove",
+          "params": [
+            "$photos"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "OrderedPhotos",
+          "methods": [
+            "__construct",
+            "transaction",
+            "replace",
+            "remove"
+          ],
+          "properties": [
+            "createdPaths"
+          ],
+          "exported": true,
+          "lineCount": 42
+        }
+      ],
+      "imports": [
+        {
+          "source": "Closure",
+          "specifiers": [
+            "Closure"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        },
+        {
+          "source": "Throwable",
+          "specifiers": [
+            "Throwable"
+          ]
+        }
+      ],
+      "exports": [
+        "OrderedPhotos"
+      ],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "app/Enums/ItemCondition.php": {
+      "filePath": "app/Enums/ItemCondition.php",
+      "contentHash": "ea95fc9fd26f6ce8473b232f34d887ae9dd09d5be1d242d383370485cd8d2677",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "app/Enums/ItemReportReason.php": {
+      "filePath": "app/Enums/ItemReportReason.php",
+      "contentHash": "e80a6083e84e0eb95498e40331a18dc2c17e73f6c401494771eef5db5e94e9a4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "app/Enums/ItemStatus.php": {
+      "filePath": "app/Enums/ItemStatus.php",
+      "contentHash": "f7567fc3a3d3d41c628112000adcfb87d3690b297d8be337426aa04b843b857a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "app/Enums/RequestStatus.php": {
+      "filePath": "app/Enums/RequestStatus.php",
+      "contentHash": "ab9a1419d3a5526fc99ede0b73f7ff2a667f2e9d7e33b7286844c9129616bf71",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/CategoryController.php": {
+      "filePath": "app/Http/Controllers/Admin/CategoryController.php",
+      "contentHash": "068db32ec1505ab9cfbf7a303e503e5ff66d12da9a75c413bb5e691445ce1e05",
+      "functions": [
+        {
+          "name": "index",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "create",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "edit",
+          "params": [
+            "$category"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$category"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$category"
+          ],
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "CategoryController",
+          "methods": [
+            "index",
+            "create",
+            "store",
+            "edit",
+            "update",
+            "destroy"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 54
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\Category",
+          "specifiers": [
+            "Category"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "CategoryController"
+      ],
+      "totalLines": 63,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/ReportController.php": {
+      "filePath": "app/Http/Controllers/Admin/ReportController.php",
+      "contentHash": "788118df876dfa961aa58a7c1dbc0ce5e9e075b97e6794c0bf58b2c8d3936237",
+      "functions": [
+        {
+          "name": "index",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$report"
+          ],
+          "exported": false,
+          "lineCount": 13
+        }
+      ],
+      "classes": [
+        {
+          "name": "ReportController",
+          "methods": [
+            "index",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 29
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\ItemReport",
+          "specifiers": [
+            "ItemReport"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "ReportController"
+      ],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Admin/UserController.php": {
+      "filePath": "app/Http/Controllers/Admin/UserController.php",
+      "contentHash": "238da07b8facb04a1b8803049bc9541ecaed7792b1c93803db867d9da7bf043b",
+      "functions": [
+        {
+          "name": "index",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$user"
+          ],
+          "exported": false,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "UserController",
+          "methods": [
+            "index",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "UserController"
+      ],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Auth/ForgotPasswordController.php": {
+      "filePath": "app/Http/Controllers/Auth/ForgotPasswordController.php",
+      "contentHash": "8a1fa97c4dbe856538d090442b99f2faefd28af9e382844c8d5028ab0850c0e3",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ForgotPasswordController",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Auth\\SendsPasswordResetEmails",
+          "specifiers": [
+            "SendsPasswordResetEmails"
+          ]
+        }
+      ],
+      "exports": [
+        "ForgotPasswordController"
+      ],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Auth/GitHubController.php": {
+      "filePath": "app/Http/Controllers/Auth/GitHubController.php",
+      "contentHash": "dfa430876996c264e8b54fca9cc13567677cc2abd82a02ef4be39f4315340ff6",
+      "functions": [
+        {
+          "name": "redirect",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "callback",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 32
+        },
+        {
+          "name": "create",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 21
+        }
+      ],
+      "classes": [
+        {
+          "name": "GitHubController",
+          "methods": [
+            "redirect",
+            "callback",
+            "create",
+            "store"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 78
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Auth",
+          "specifiers": [
+            "Auth"
+          ]
+        },
+        {
+          "source": "Laravel\\Socialite\\Facades\\Socialite",
+          "specifiers": [
+            "Socialite"
+          ]
+        },
+        {
+          "source": "Throwable",
+          "specifiers": [
+            "Throwable"
+          ]
+        }
+      ],
+      "exports": [
+        "GitHubController"
+      ],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Auth/LoginController.php": {
+      "filePath": "app/Http/Controllers/Auth/LoginController.php",
+      "contentHash": "d1a43b6f729f4669e50372e36689c193b2c7dd741b132fb4b25ef0fdbb8d8e59",
+      "functions": [
+        {
+          "name": "credentials",
+          "params": [
+            "$request"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "LoginController",
+          "methods": [
+            "credentials"
+          ],
+          "properties": [
+            "redirectTo"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Auth\\AuthenticatesUsers",
+          "specifiers": [
+            "AuthenticatesUsers"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "LoginController"
+      ],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Auth/RegisterController.php": {
+      "filePath": "app/Http/Controllers/Auth/RegisterController.php",
+      "contentHash": "faa0b10b9e09e54688cb830f2bf3d3ffd02dd9e2be45460275d531d2f5f7d7a8",
+      "functions": [
+        {
+          "name": "showRegistrationForm",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "validator",
+          "params": [
+            "$data"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "create",
+          "params": [
+            "$data"
+          ],
+          "returnType": "User",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "registered",
+          "params": [
+            "$request",
+            "$user"
+          ],
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "RegisterController",
+          "methods": [
+            "showRegistrationForm",
+            "validator",
+            "create",
+            "registered"
+          ],
+          "properties": [
+            "redirectTo"
+          ],
+          "exported": true,
+          "lineCount": 33
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Auth\\RegistersUsers",
+          "specifiers": [
+            "RegistersUsers"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Arr",
+          "specifiers": [
+            "Arr"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Validator",
+          "specifiers": [
+            "Validator"
+          ]
+        }
+      ],
+      "exports": [
+        "RegisterController"
+      ],
+      "totalLines": 46,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Auth/ResetPasswordController.php": {
+      "filePath": "app/Http/Controllers/Auth/ResetPasswordController.php",
+      "contentHash": "a4f7f93aa337ea5d3304ace08c11e0ef669d63e26c5911c7427297bbbd94b06c",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ResetPasswordController",
+          "methods": [],
+          "properties": [
+            "redirectTo"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Controller",
+          "specifiers": [
+            "Controller"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Auth\\ResetsPasswords",
+          "specifiers": [
+            "ResetsPasswords"
+          ]
+        }
+      ],
+      "exports": [
+        "ResetPasswordController"
+      ],
+      "totalLines": 14,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/Controller.php": {
+      "filePath": "app/Http/Controllers/Controller.php",
+      "contentHash": "25d1c1ef8e6cc8a376553faacfba2b07d9dfaee9bdbb84f14f77517580e9deb1",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Controller",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "Controller"
+      ],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/DashboardController.php": {
+      "filePath": "app/Http/Controllers/DashboardController.php",
+      "contentHash": "3cec948d52efb160d9e34ea7f46d3366146774d6d6f0d6d0eae258ab07153382",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 44
+        },
+        {
+          "name": "notifications",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "readNotifications",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "DashboardController",
+          "methods": [
+            "index",
+            "notifications",
+            "readNotifications"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 71
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\ItemRequest",
+          "specifiers": [
+            "ItemRequest"
+          ]
+        },
+        {
+          "source": "App\\Models\\RemadePost",
+          "specifiers": [
+            "RemadePost"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "DashboardController"
+      ],
+      "totalLines": 81,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/HomeController.php": {
+      "filePath": "app/Http/Controllers/HomeController.php",
+      "contentHash": "921ca635ec29fa6b31b5b4fd2248d1ee60b49b7a088918782a78639bed0975e7",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$impact"
+          ],
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "HomeController",
+          "methods": [
+            "index"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\RemadePost",
+          "specifiers": [
+            "RemadePost"
+          ]
+        },
+        {
+          "source": "App\\Queries\\CommunityImpact",
+          "specifiers": [
+            "CommunityImpact"
+          ]
+        }
+      ],
+      "exports": [
+        "HomeController"
+      ],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/ItemController.php": {
+      "filePath": "app/Http/Controllers/ItemController.php",
+      "contentHash": "4039ecd8d6c7a660355cc4fe29f7e0d0e5d8a1438ba75446311e447e82771699",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "show",
+          "params": [
+            "$item"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "create",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "edit",
+          "params": [
+            "$item"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "createLeftover",
+          "params": [
+            "$source"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$source"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$item"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$item"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "form",
+          "params": [
+            "$item",
+            "$source"
+          ],
+          "exported": false,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemController",
+          "methods": [
+            "index",
+            "show",
+            "create",
+            "edit",
+            "createLeftover",
+            "store",
+            "update",
+            "destroy",
+            "form"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 127
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemCondition",
+          "specifiers": [
+            "ItemCondition"
+          ]
+        },
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Http\\Requests\\PublishItemRequest",
+          "specifiers": [
+            "PublishItemRequest"
+          ]
+        },
+        {
+          "source": "App\\Models\\Category",
+          "specifiers": [
+            "Category"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\Rule",
+          "specifiers": [
+            "Rule"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemController"
+      ],
+      "totalLines": 142,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/ItemReportController.php": {
+      "filePath": "app/Http/Controllers/ItemReportController.php",
+      "contentHash": "9b08adc379d99524d156e9fa27ba4fbf97508b7cf237fbcbedc6ca6708060e95",
+      "functions": [
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$item"
+          ],
+          "exported": false,
+          "lineCount": 13
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemReportController",
+          "methods": [
+            "store"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemReportReason",
+          "specifiers": [
+            "ItemReportReason"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\Rule",
+          "specifiers": [
+            "Rule"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemReportController"
+      ],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/ItemRequestController.php": {
+      "filePath": "app/Http/Controllers/ItemRequestController.php",
+      "contentHash": "d1c1086257c0519814b489941eeeb8a0f6104cf69d47845b924ace678d4d0a5d",
+      "functions": [
+        {
+          "name": "store",
+          "params": [
+            "$request",
+            "$item"
+          ],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "accept",
+          "params": [
+            "$itemRequest"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "reject",
+          "params": [
+            "$itemRequest"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "withdraw",
+          "params": [
+            "$itemRequest"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "cancel",
+          "params": [
+            "$request",
+            "$itemRequest"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "remind",
+          "params": [
+            "$request",
+            "$itemRequest"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "verify",
+          "params": [
+            "$request",
+            "$itemRequest",
+            "$handover"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "backToItem",
+          "params": [
+            "$itemRequest",
+            "$message"
+          ],
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemRequestController",
+          "methods": [
+            "store",
+            "accept",
+            "reject",
+            "withdraw",
+            "cancel",
+            "remind",
+            "verify",
+            "backToItem"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 99
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Actions\\CompleteHandover",
+          "specifiers": [
+            "CompleteHandover"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\ItemRequest",
+          "specifiers": [
+            "ItemRequest"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\Rule",
+          "specifiers": [
+            "Rule"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemRequestController"
+      ],
+      "totalLines": 111,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/LeaderboardController.php": {
+      "filePath": "app/Http/Controllers/LeaderboardController.php",
+      "contentHash": "a7eb0f67a5273b006bec36413456b2842b994b9262bc6a198f049c32c56ef3c1",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$impact"
+          ],
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "LeaderboardController",
+          "methods": [
+            "index"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Queries\\CommunityImpact",
+          "specifiers": [
+            "CommunityImpact"
+          ]
+        }
+      ],
+      "exports": [
+        "LeaderboardController"
+      ],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/ProfileController.php": {
+      "filePath": "app/Http/Controllers/ProfileController.php",
+      "contentHash": "a833344cdb99ad88c210fc9300f4d4e13923aadea76dfe895906da4f23b00258",
+      "functions": [
+        {
+          "name": "edit",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "show",
+          "params": [
+            "$user",
+            "$impact"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 17
+        }
+      ],
+      "classes": [
+        {
+          "name": "ProfileController",
+          "methods": [
+            "edit",
+            "show",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 41
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "App\\Queries\\CommunityImpact",
+          "specifiers": [
+            "CommunityImpact"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "ProfileController"
+      ],
+      "totalLines": 52,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Controllers/RemadePostController.php": {
+      "filePath": "app/Http/Controllers/RemadePostController.php",
+      "contentHash": "942f4eb8d716975d500d1a0d392160415b00d91d4ad055616366453337626a19",
+      "functions": [
+        {
+          "name": "index",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 31
+        },
+        {
+          "name": "create",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "store",
+          "params": [
+            "$request"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "show",
+          "params": [
+            "$project"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "edit",
+          "params": [
+            "$project"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "update",
+          "params": [
+            "$request",
+            "$project"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "destroy",
+          "params": [
+            "$project"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "projectRules",
+          "params": [
+            "$photos"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "RemadePostController",
+          "methods": [
+            "index",
+            "create",
+            "store",
+            "show",
+            "edit",
+            "update",
+            "destroy",
+            "projectRules"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 125
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "App\\Models\\RemadePost",
+          "specifiers": [
+            "RemadePost"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [
+        "RemadePostController"
+      ],
+      "totalLines": 138,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Middleware/CekAdmin.php": {
+      "filePath": "app/Http/Middleware/CekAdmin.php",
+      "contentHash": "f17524347ae8349fe8dc0b5fae229a70e61372b16db822bf480dd68d32724a40",
+      "functions": [
+        {
+          "name": "handle",
+          "params": [
+            "$request",
+            "$next"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 9
+        }
+      ],
+      "classes": [
+        {
+          "name": "CekAdmin",
+          "methods": [
+            "handle"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [
+        {
+          "source": "Closure",
+          "specifiers": [
+            "Closure"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Auth",
+          "specifiers": [
+            "Auth"
+          ]
+        },
+        {
+          "source": "Symfony\\Component\\HttpFoundation\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "CekAdmin"
+      ],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Middleware/RejectBlockedAccounts.php": {
+      "filePath": "app/Http/Middleware/RejectBlockedAccounts.php",
+      "contentHash": "3962af46ce4e7a9372a289cd088b526b7dae4098df53507b99912cfb94d4e151",
+      "functions": [
+        {
+          "name": "handle",
+          "params": [
+            "$request",
+            "$next"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 12
+        }
+      ],
+      "classes": [
+        {
+          "name": "RejectBlockedAccounts",
+          "methods": [
+            "handle"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "imports": [
+        {
+          "source": "Closure",
+          "specifiers": [
+            "Closure"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Auth",
+          "specifiers": [
+            "Auth"
+          ]
+        },
+        {
+          "source": "Symfony\\Component\\HttpFoundation\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "RejectBlockedAccounts"
+      ],
+      "totalLines": 25,
+      "hasStructuralAnalysis": true
+    },
+    "app/Http/Requests/PublishItemRequest.php": {
+      "filePath": "app/Http/Requests/PublishItemRequest.php",
+      "contentHash": "a30bfd10728cbbd02f154ed5ba0bec43eb759212c039779f6c421b2873107bd6",
+      "functions": [
+        {
+          "name": "authorize",
+          "params": [],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "after",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "rules",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 30
+        }
+      ],
+      "classes": [
+        {
+          "name": "PublishItemRequest",
+          "methods": [
+            "authorize",
+            "after",
+            "rules"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 55
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemCondition",
+          "specifiers": [
+            "ItemCondition"
+          ]
+        },
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Http\\FormRequest",
+          "specifiers": [
+            "FormRequest"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\Rule",
+          "specifiers": [
+            "Rule"
+          ]
+        }
+      ],
+      "exports": [
+        "PublishItemRequest"
+      ],
+      "totalLines": 67,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/Category.php": {
+      "filePath": "app/Models/Category.php",
+      "contentHash": "c01478748a46b201cef4589fdcf6d34d5a4f516aeda25d2ade6f00f522d55a89",
+      "functions": [
+        {
+          "name": "materials",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "deleteIfUnused",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [
+        {
+          "name": "Category",
+          "methods": [
+            "materials",
+            "deleteIfUnused"
+          ],
+          "properties": [
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        }
+      ],
+      "exports": [
+        "Category"
+      ],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/Faculty.php": {
+      "filePath": "app/Models/Faculty.php",
+      "contentHash": "f1cafc38a36002677821a3ca392cf08086f70575bf404c51dafe3ee3022e7aed",
+      "functions": [
+        {
+          "name": "students",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "Faculty",
+          "methods": [
+            "students"
+          ],
+          "properties": [
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+          "specifiers": [
+            "HasFactory"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        }
+      ],
+      "exports": [
+        "Faculty"
+      ],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/Item.php": {
+      "filePath": "app/Models/Item.php",
+      "contentHash": "38c87c766fb7a67c3ad099253d939fdb73e43047b4533436f02333efad44765e",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "calculateEstimatedWeight",
+          "params": [],
+          "returnType": "float",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "owner",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "receiver",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "source",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "leftovers",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "remadePosts",
+          "params": [],
+          "returnType": "BelongsToMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "material",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "photos",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "effectiveStatus",
+          "params": [],
+          "returnType": "ItemStatus",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "scopeVisible",
+          "params": [
+            "$query"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "scopeReceivedBy",
+          "params": [
+            "$query",
+            "$receiver"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "scopeAvailable",
+          "params": [
+            "$query"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "scopeExpired",
+          "params": [
+            "$query"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "requests",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "scopeFilter",
+          "params": [
+            "$query",
+            "$request",
+            "$status"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 39
+        },
+        {
+          "name": "publish",
+          "params": [
+            "$owner",
+            "$data",
+            "$photos",
+            "$source"
+          ],
+          "returnType": "Item",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "updateListing",
+          "params": [
+            "$editor",
+            "$data",
+            "$photos"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "remove",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "sendRequest",
+          "params": [
+            "$requester",
+            "$message"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "report",
+          "params": [
+            "$reporter",
+            "$data"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "saveListing",
+          "params": [
+            "$data",
+            "$photos",
+            "$saver"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "lockOwnerWithWhatsapp",
+          "params": [
+            "$owner"
+          ],
+          "returnType": "User",
+          "exported": false,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "Item",
+          "methods": [
+            "casts",
+            "calculateEstimatedWeight",
+            "owner",
+            "receiver",
+            "source",
+            "leftovers",
+            "remadePosts",
+            "material",
+            "photos",
+            "effectiveStatus",
+            "scopeVisible",
+            "scopeReceivedBy",
+            "scopeAvailable",
+            "scopeExpired",
+            "requests",
+            "scopeFilter",
+            "publish",
+            "updateListing",
+            "remove",
+            "sendRequest",
+            "report",
+            "saveListing",
+            "lockOwnerWithWhatsapp"
+          ],
+          "properties": [
+            "fillable",
+            "attributes"
+          ],
+          "exported": true,
+          "lineCount": 245
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemCondition",
+          "specifiers": [
+            "ItemCondition"
+          ]
+        },
+        {
+          "source": "App\\Actions\\OrderedPhotos",
+          "specifiers": [
+            "OrderedPhotos"
+          ]
+        },
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Notifications\\ExchangeNotice",
+          "specifiers": [
+            "ExchangeNotice"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Builder",
+          "specifiers": [
+            "Builder"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+          "specifiers": [
+            "HasFactory"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+          "specifiers": [
+            "BelongsToMany"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        }
+      ],
+      "exports": [
+        "Item"
+      ],
+      "totalLines": 265,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/ItemPhoto.php": {
+      "filePath": "app/Models/ItemPhoto.php",
+      "contentHash": "8c5915fef078c25e6f7132cf9f948259e68cf4d9eaf1c7a1d21e1d691f707e6e",
+      "functions": [
+        {
+          "name": "item",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemPhoto",
+          "methods": [
+            "item"
+          ],
+          "properties": [
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemPhoto"
+      ],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/ItemReport.php": {
+      "filePath": "app/Models/ItemReport.php",
+      "contentHash": "c34f2270714e5f3124e0ee79c6fbef628c1dda58ec64bdd4da01837fc5e9d866",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "item",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "reporter",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "markReviewed",
+          "params": [
+            "$hide"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 36
+        },
+        {
+          "name": "archivePhotos",
+          "params": [
+            "$item",
+            "$archivedPhotos"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "restorePhotos",
+          "params": [
+            "$itemId",
+            "$archivedPhotos"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 20
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemReport",
+          "methods": [
+            "casts",
+            "item",
+            "reporter",
+            "markReviewed",
+            "archivePhotos",
+            "restorePhotos"
+          ],
+          "properties": [
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 105
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemReportReason",
+          "specifiers": [
+            "ItemReportReason"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        },
+        {
+          "source": "Throwable",
+          "specifiers": [
+            "Throwable"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemReport"
+      ],
+      "totalLines": 118,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/ItemRequest.php": {
+      "filePath": "app/Models/ItemRequest.php",
+      "contentHash": "a68045fb58b72d9d9194c035529b2bbd4f16a65aefaf057cc19c38b35a114034",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "item",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "requester",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "scopeActive",
+          "params": [
+            "$query"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "scopeForDashboard",
+          "params": [
+            "$query"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "withLockedExchange",
+          "params": [
+            "$apply"
+          ],
+          "returnType": "mixed",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "lockForChange",
+          "params": [
+            "$ability"
+          ],
+          "returnType": "self",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "accept",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "reject",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "withdraw",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "cancel",
+          "params": [
+            "$reason"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "sendReminder",
+          "params": [
+            "$sender"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "markRejected",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "issuePin",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "reminderOnCooldown",
+          "params": [],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemRequest",
+          "methods": [
+            "casts",
+            "item",
+            "requester",
+            "scopeActive",
+            "scopeForDashboard",
+            "withLockedExchange",
+            "lockForChange",
+            "accept",
+            "reject",
+            "withdraw",
+            "cancel",
+            "sendReminder",
+            "markRejected",
+            "issuePin",
+            "reminderOnCooldown"
+          ],
+          "properties": [
+            "fillable",
+            "hidden"
+          ],
+          "exported": true,
+          "lineCount": 176
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Enums\\RequestStatus",
+          "specifiers": [
+            "RequestStatus"
+          ]
+        },
+        {
+          "source": "App\\Notifications\\ExchangeNotice",
+          "specifiers": [
+            "ExchangeNotice"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Builder",
+          "specifiers": [
+            "Builder"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemRequest"
+      ],
+      "totalLines": 191,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/Material.php": {
+      "filePath": "app/Models/Material.php",
+      "contentHash": "bee75e0cf0c193ff5eafdf9ee9d66c700b104678619853cd221576d3fe84c871",
+      "functions": [
+        {
+          "name": "category",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "items",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "Material",
+          "methods": [
+            "category",
+            "items"
+          ],
+          "properties": [
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        }
+      ],
+      "exports": [
+        "Material"
+      ],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/PointEntry.php": {
+      "filePath": "app/Models/PointEntry.php",
+      "contentHash": "03f73a4cdeb639a4089ec45e9be44c46f82d232fe39ce3e14b97c75a3e2be68b",
+      "functions": [
+        {
+          "name": "user",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "item",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "PointEntry",
+          "methods": [
+            "user",
+            "item"
+          ],
+          "properties": [
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        }
+      ],
+      "exports": [
+        "PointEntry"
+      ],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/RemadePost.php": {
+      "filePath": "app/Models/RemadePost.php",
+      "contentHash": "d37df583ff5a54cfc6f16762c536385130c85c3ae1026f0d510a25a40b86c62c",
+      "functions": [
+        {
+          "name": "author",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "items",
+          "params": [],
+          "returnType": "BelongsToMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "photos",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "publish",
+          "params": [
+            "$author",
+            "$data"
+          ],
+          "returnType": "RemadePost",
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "updatePost",
+          "params": [
+            "$data"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "remove",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "RemadePost",
+          "methods": [
+            "author",
+            "items",
+            "photos",
+            "publish",
+            "updatePost",
+            "remove"
+          ],
+          "properties": [
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 91
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Actions\\OrderedPhotos",
+          "specifiers": [
+            "OrderedPhotos"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+          "specifiers": [
+            "BelongsToMany"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\SoftDeletes",
+          "specifiers": [
+            "SoftDeletes"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        }
+      ],
+      "exports": [
+        "RemadePost"
+      ],
+      "totalLines": 105,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/RemadePostPhoto.php": {
+      "filePath": "app/Models/RemadePostPhoto.php",
+      "contentHash": "27f62cf972dc7534d5713622eff594904d621779ea1391d893c5eee7930bda9a",
+      "functions": [],
+      "classes": [
+        {
+          "name": "RemadePostPhoto",
+          "methods": [],
+          "properties": [
+            "timestamps",
+            "fillable"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Model",
+          "specifiers": [
+            "Model"
+          ]
+        }
+      ],
+      "exports": [
+        "RemadePostPhoto"
+      ],
+      "totalLines": 13,
+      "hasStructuralAnalysis": true
+    },
+    "app/Models/User.php": {
+      "filePath": "app/Models/User.php",
+      "contentHash": "8618aad9accbf7d5d7660e0d8ceed749fd2eadfe628479a6d0631673eafa88b0",
+      "functions": [
+        {
+          "name": "casts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "faculty",
+          "params": [],
+          "returnType": "BelongsTo",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "pointEntries",
+          "params": [],
+          "returnType": "HasMany",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "updateProfile",
+          "params": [
+            "$data",
+            "$avatar",
+            "$removeAvatar"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 42
+        },
+        {
+          "name": "hasOutstandingItems",
+          "params": [],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "User",
+          "methods": [
+            "casts",
+            "faculty",
+            "pointEntries",
+            "updateProfile",
+            "hasOutstandingItems"
+          ],
+          "properties": [
+            "fillable",
+            "hidden"
+          ],
+          "exported": true,
+          "lineCount": 88
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+          "specifiers": [
+            "HasFactory"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+          "specifiers": [
+            "BelongsTo"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+          "specifiers": [
+            "HasMany"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Auth\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\UploadedFile",
+          "specifiers": [
+            "UploadedFile"
+          ]
+        },
+        {
+          "source": "Illuminate\\Notifications\\Notifiable",
+          "specifiers": [
+            "Notifiable"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        },
+        {
+          "source": "Illuminate\\Validation\\ValidationException",
+          "specifiers": [
+            "ValidationException"
+          ]
+        },
+        {
+          "source": "Throwable",
+          "specifiers": [
+            "Throwable"
+          ]
+        }
+      ],
+      "exports": [
+        "User"
+      ],
+      "totalLines": 105,
+      "hasStructuralAnalysis": true
+    },
+    "app/Notifications/ExchangeNotice.php": {
+      "filePath": "app/Notifications/ExchangeNotice.php",
+      "contentHash": "514d64c14e779b45b200c887110475d4f8459379f918fc080892a3af15f0019d",
+      "functions": [
+        {
+          "name": "__construct",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "via",
+          "params": [
+            "$notifiable"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "toArray",
+          "params": [
+            "$notifiable"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "ExchangeNotice",
+          "methods": [
+            "__construct",
+            "via",
+            "toArray"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "Illuminate\\Notifications\\Notification",
+          "specifiers": [
+            "Notification"
+          ]
+        }
+      ],
+      "exports": [
+        "ExchangeNotice"
+      ],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "app/Policies/ItemPolicy.php": {
+      "filePath": "app/Policies/ItemPolicy.php",
+      "contentHash": "3111e9e17b0274b0505efe50f0150b08fbb05c628a6eeb498e423ef76b85a364",
+      "functions": [
+        {
+          "name": "view",
+          "params": [
+            "$user",
+            "$item"
+          ],
+          "returnType": "Response",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "create",
+          "params": [
+            "$user"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "giveAwayLeftovers",
+          "params": [
+            "$user",
+            "$item"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "update",
+          "params": [
+            "$user",
+            "$item"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "delete",
+          "params": [
+            "$user",
+            "$item"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "request",
+          "params": [
+            "$user",
+            "$item"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemPolicy",
+          "methods": [
+            "view",
+            "create",
+            "giveAwayLeftovers",
+            "update",
+            "delete",
+            "request"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 37
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Auth\\Access\\Response",
+          "specifiers": [
+            "Response"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemPolicy"
+      ],
+      "totalLines": 47,
+      "hasStructuralAnalysis": true
+    },
+    "app/Policies/ItemRequestPolicy.php": {
+      "filePath": "app/Policies/ItemRequestPolicy.php",
+      "contentHash": "63cbb5f6d4a051609225aa024d26afe65e57edb4f46e1f3c34980d68cc9ab1f1",
+      "functions": [
+        {
+          "name": "withdraw",
+          "params": [
+            "$user",
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "reject",
+          "params": [
+            "$user",
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "accept",
+          "params": [
+            "$user",
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "viewPickup",
+          "params": [
+            "$user",
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "verify",
+          "params": [
+            "$user",
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "cancel",
+          "params": [
+            "$user",
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "remind",
+          "params": [
+            "$user",
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "isActiveReservation",
+          "params": [
+            "$request"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemRequestPolicy",
+          "methods": [
+            "withdraw",
+            "reject",
+            "accept",
+            "viewPickup",
+            "verify",
+            "cancel",
+            "remind",
+            "isActiveReservation"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 47
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Enums\\RequestStatus",
+          "specifiers": [
+            "RequestStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\ItemRequest",
+          "specifiers": [
+            "ItemRequest"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemRequestPolicy"
+      ],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
+    },
+    "app/Policies/RemadePostPolicy.php": {
+      "filePath": "app/Policies/RemadePostPolicy.php",
+      "contentHash": "89dada9057607347b3f6555516a2253271d7f152c57261d94f445257da6114a8",
+      "functions": [
+        {
+          "name": "update",
+          "params": [
+            "$user",
+            "$project"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "delete",
+          "params": [
+            "$user",
+            "$project"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "RemadePostPolicy",
+          "methods": [
+            "update",
+            "delete"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\RemadePost",
+          "specifiers": [
+            "RemadePost"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [
+        "RemadePostPolicy"
+      ],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "app/Providers/AppServiceProvider.php": {
+      "filePath": "app/Providers/AppServiceProvider.php",
+      "contentHash": "8f47509896bb9ce6766a44d8d7cca516cbe70695f853d045a13c9c97202ec266",
+      "functions": [
+        {
+          "name": "register",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "boot",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppServiceProvider",
+          "methods": [
+            "register",
+            "boot"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Pagination\\Paginator",
+          "specifiers": [
+            "Paginator"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Gate",
+          "specifiers": [
+            "Gate"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\ServiceProvider",
+          "specifiers": [
+            "ServiceProvider"
+          ]
+        }
+      ],
+      "exports": [
+        "AppServiceProvider"
+      ],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "app/Queries/CommunityImpact.php": {
+      "filePath": "app/Queries/CommunityImpact.php",
+      "contentHash": "894ae2dd9d8ff2d833a1999cccc15d9502ec155900fa6913ad6ded1cbda4a5d0",
+      "functions": [
+        {
+          "name": "campus",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "forStudent",
+          "params": [
+            "$student"
+          ],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "students",
+          "params": [],
+          "returnType": "Builder",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "faculties",
+          "params": [],
+          "returnType": "Builder",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "verifiedItems",
+          "params": [],
+          "returnType": "Builder",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "originalItems",
+          "params": [],
+          "returnType": "Builder",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "CommunityImpact",
+          "methods": [
+            "campus",
+            "forStudent",
+            "students",
+            "faculties",
+            "verifiedItems",
+            "originalItems"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 59
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\PointEntry",
+          "specifiers": [
+            "PointEntry"
+          ]
+        },
+        {
+          "source": "App\\Models\\RemadePost",
+          "specifiers": [
+            "RemadePost"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Builder",
+          "specifiers": [
+            "Builder"
+          ]
+        }
+      ],
+      "exports": [
+        "CommunityImpact"
+      ],
+      "totalLines": 72,
+      "hasStructuralAnalysis": true
+    },
+    "artisan": {
+      "filePath": "artisan",
+      "contentHash": "e313db8b935d646e728aef4402df1dd5345760268139449f13e98d9a294a9d97",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "bootstrap/app.php": {
+      "filePath": "bootstrap/app.php",
+      "contentHash": "92cefdc985ab429c4c2cf61770fa55e30d3b484e36da62df730f09379ba2caba",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Http\\Middleware\\CekAdmin",
+          "specifiers": [
+            "CekAdmin"
+          ]
+        },
+        {
+          "source": "App\\Http\\Middleware\\RejectBlockedAccounts",
+          "specifiers": [
+            "RejectBlockedAccounts"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Application",
+          "specifiers": [
+            "Application"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Configuration\\Exceptions",
+          "specifiers": [
+            "Exceptions"
+          ]
+        },
+        {
+          "source": "Illuminate\\Foundation\\Configuration\\Middleware",
+          "specifiers": [
+            "Middleware"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "bootstrap/providers.php": {
+      "filePath": "bootstrap/providers.php",
+      "contentHash": "2ef405f988a6ef3f5222bfbdd89352a6ad7b2e9e21aa25e236ac5dff58358953",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "composer.json": {
+      "filePath": "composer.json",
+      "contentHash": "f0a0e5cf4cdc88e31ce459bbcd31d9d79401851c81214d0ec460e94862f99e41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
+      "hasStructuralAnalysis": false
+    },
+    "config/app.php": {
+      "filePath": "config/app.php",
+      "contentHash": "d2be5f9c47f50ba3d11e106ca79b38a62d0da9d2e992fceb53b20f4845c66d7f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 127,
+      "hasStructuralAnalysis": true
+    },
+    "config/auth.php": {
+      "filePath": "config/auth.php",
+      "contentHash": "d5bd78db15ec31df30248bb56dff53d385d7826d9ab0cfb2846dc6ce06d531c0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 116,
+      "hasStructuralAnalysis": true
+    },
+    "config/cache.php": {
+      "filePath": "config/cache.php",
+      "contentHash": "dc3a64749bc19946ba6a054be0b67ae8c450c9401799cb176ac0a0b8d4756664",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 109,
+      "hasStructuralAnalysis": true
+    },
+    "config/database.php": {
+      "filePath": "config/database.php",
+      "contentHash": "5a8b6b2c2224a71d1ad3400f48afd79d615cbaec88ae692a4a4796c8eb7ce325",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 174,
+      "hasStructuralAnalysis": true
+    },
+    "config/filesystems.php": {
+      "filePath": "config/filesystems.php",
+      "contentHash": "4fdeb620aeebffb319d1ea8732d244214958a4f4745a59841853cf8968d4d5e1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 106,
+      "hasStructuralAnalysis": true
+    },
+    "config/logging.php": {
+      "filePath": "config/logging.php",
+      "contentHash": "6e0885a09b96f9e3e9ccfae9e536da3c33dbd53a7710a518c05ac0f2b6808fb8",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Monolog\\Handler\\NullHandler",
+          "specifiers": [
+            "NullHandler"
+          ]
+        },
+        {
+          "source": "Monolog\\Handler\\StreamHandler",
+          "specifiers": [
+            "StreamHandler"
+          ]
+        },
+        {
+          "source": "Monolog\\Handler\\SyslogUdpHandler",
+          "specifiers": [
+            "SyslogUdpHandler"
+          ]
+        },
+        {
+          "source": "Monolog\\Processor\\PsrLogMessageProcessor",
+          "specifiers": [
+            "PsrLogMessageProcessor"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 133,
+      "hasStructuralAnalysis": true
+    },
+    "config/mail.php": {
+      "filePath": "config/mail.php",
+      "contentHash": "433acc0d5342a074b32e44b3d7ffba153c3eaf292a5a2fc94d7cb6ee0addb147",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 117,
+      "hasStructuralAnalysis": true
+    },
+    "config/offcut.php": {
+      "filePath": "config/offcut.php",
+      "contentHash": "316ef006e5de79f2166209a777e47f113414c9ee3f7c7cd764aec93f8c1d469f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "config/queue.php": {
+      "filePath": "config/queue.php",
+      "contentHash": "a185a3e86b65db26938204f4f50cf0c0ca99974e9926b9cdcef6b7743feea482",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 113,
+      "hasStructuralAnalysis": true
+    },
+    "config/services.php": {
+      "filePath": "config/services.php",
+      "contentHash": "2eafb8480e787ebd27fbe096a7e2f4a4a11d291702f1cfce090699b0d5085923",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 46,
+      "hasStructuralAnalysis": true
+    },
+    "config/session.php": {
+      "filePath": "config/session.php",
+      "contentHash": "c7f637c49f3e61d5488a11653b06a6b5a8a73b335d1dadbd84666be5ec4f6de6",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 218,
+      "hasStructuralAnalysis": true
+    },
+    "database/factories/FacultyFactory.php": {
+      "filePath": "database/factories/FacultyFactory.php",
+      "contentHash": "61fb01cdf2928b439baf7b29d6d228423ff6eddb1451ab6aa932f80e6f2a7a95",
+      "functions": [
+        {
+          "name": "definition",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 4
+        }
+      ],
+      "classes": [
+        {
+          "name": "FacultyFactory",
+          "methods": [
+            "definition"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\Factory",
+          "specifiers": [
+            "Factory"
+          ]
+        }
+      ],
+      "exports": [
+        "FacultyFactory"
+      ],
+      "totalLines": 14,
+      "hasStructuralAnalysis": true
+    },
+    "database/factories/ItemFactory.php": {
+      "filePath": "database/factories/ItemFactory.php",
+      "contentHash": "5d4b111f06bc0ab232dfdd8a2682defd09a206054832428723d92aa758704b14",
+      "functions": [
+        {
+          "name": "definition",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 19
+        }
+      ],
+      "classes": [
+        {
+          "name": "ItemFactory",
+          "methods": [
+            "definition"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 22
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemCondition",
+          "specifiers": [
+            "ItemCondition"
+          ]
+        },
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Category",
+          "specifiers": [
+            "Category"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\Factory",
+          "specifiers": [
+            "Factory"
+          ]
+        }
+      ],
+      "exports": [
+        "ItemFactory"
+      ],
+      "totalLines": 34,
+      "hasStructuralAnalysis": true
+    },
+    "database/factories/UserFactory.php": {
+      "filePath": "database/factories/UserFactory.php",
+      "contentHash": "9a37b0622aeb3ac20c29fccd0f1a0464fb4b9b7637d93884ba54fd941dcee4c8",
+      "functions": [
+        {
+          "name": "definition",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "unverified",
+          "params": [],
+          "returnType": "static",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "UserFactory",
+          "methods": [
+            "definition",
+            "unverified"
+          ],
+          "properties": [
+            "password"
+          ],
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Eloquent\\Factories\\Factory",
+          "specifiers": [
+            "Factory"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Hash",
+          "specifiers": [
+            "Hash"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [
+        "UserFactory"
+      ],
+      "totalLines": 49,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/0001_01_01_000000_create_users_table.php": {
+      "filePath": "database/migrations/0001_01_01_000000_create_users_table.php",
+      "contentHash": "c6c2f36498b0b7458d3cc5d7f666dec4369607f78a6c54afdbef726686c750c4",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 63,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/0001_01_01_000001_create_cache_table.php": {
+      "filePath": "database/migrations/0001_01_01_000001_create_cache_table.php",
+      "contentHash": "20f769d3c11748c1cc42c41cd3789b0b9b2cd0db44ee22d378addac3ff8aed4f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/0001_01_01_000002_create_jobs_table.php": {
+      "filePath": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+      "contentHash": "7c9c712adf4091c87bf2612f4d0dccdfa1df4501553e4ac068b83d7bd5462fa5",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000100_create_catalog_tables.php": {
+      "filePath": "database/migrations/2026_12_14_000100_create_catalog_tables.php",
+      "contentHash": "b1c710796a957391cea4c3f5e2484630c15ddfb178c9de407d8f083711ed85fe",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 67,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000200_create_point_entries_table.php": {
+      "filePath": "database/migrations/2026_12_14_000200_create_point_entries_table.php",
+      "contentHash": "4e587136a1a1fa1445f2654ed470a2bf0cdda99b4cfdb96b28043832bab174a1",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000201_create_requests_and_notifications.php": {
+      "filePath": "database/migrations/2026_12_14_000201_create_requests_and_notifications.php",
+      "contentHash": "64e3e4817647bceea9cd7e0fa318cd15e78d0641d8c21936af08110a4b611474",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000202_add_reservation_to_item_requests.php": {
+      "filePath": "database/migrations/2026_12_14_000202_add_reservation_to_item_requests.php",
+      "contentHash": "946fbee306c94ad4c2901cad2cc002328a296144f91809fa8f4aa58a2aa48947",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000203_add_cancellation_reason_to_item_requests.php": {
+      "filePath": "database/migrations/2026_12_14_000203_add_cancellation_reason_to_item_requests.php",
+      "contentHash": "281361691c9a9520c3379c9047e4f6549c4e13598db5207e9bf2a5520406f2b9",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000204_add_handover_reminder_to_item_requests.php": {
+      "filePath": "database/migrations/2026_12_14_000204_add_handover_reminder_to_item_requests.php",
+      "contentHash": "158d746c9425bf4e5e3458b33d1a4336306dc1aecc12c31c40d6cc81f85d04e9",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000205_rate_limit_pickup_pin_attempts.php": {
+      "filePath": "database/migrations/2026_12_14_000205_rate_limit_pickup_pin_attempts.php",
+      "contentHash": "b04c34cb130f210f325b1cb1913b936f3ffdf56839a28398cb109a356f0ff542",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000300_create_remade_posts.php": {
+      "filePath": "database/migrations/2026_12_14_000300_create_remade_posts.php",
+      "contentHash": "c046f59f1961b2ff198352cbdc8e971823e45f6e9075a4d61ca3ffed83beca24",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_14_000400_create_item_reports_table.php": {
+      "filePath": "database/migrations/2026_12_14_000400_create_item_reports_table.php",
+      "contentHash": "67c8da216071df7c4e2b993c75aa7efe00d0084665520fb8cf4a0bcde8d59ad0",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "database/migrations/2026_12_18_000100_add_github_id_to_users_table.php": {
+      "filePath": "database/migrations/2026_12_18_000100_add_github_id_to_users_table.php",
+      "contentHash": "e4e54e13acd56a97a56a570647515e4db6ba72f1f3f469399b1e2b6abcee8af6",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Database\\Migrations\\Migration",
+          "specifiers": [
+            "Migration"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Schema\\Blueprint",
+          "specifiers": [
+            "Blueprint"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Schema",
+          "specifiers": [
+            "Schema"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "database/seeders/CatalogSeeder.php": {
+      "filePath": "database/seeders/CatalogSeeder.php",
+      "contentHash": "cf8f6d812d7187e11f6c87952255f96e6bfde47b0b7b374b16936f73767d538f",
+      "functions": [
+        {
+          "name": "run",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        }
+      ],
+      "classes": [
+        {
+          "name": "CatalogSeeder",
+          "methods": [
+            "run"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Category",
+          "specifiers": [
+            "Category"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Seeder",
+          "specifiers": [
+            "Seeder"
+          ]
+        }
+      ],
+      "exports": [
+        "CatalogSeeder"
+      ],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "database/seeders/DatabaseSeeder.php": {
+      "filePath": "database/seeders/DatabaseSeeder.php",
+      "contentHash": "06a71424de25e8cbc115d9881b86ff4f4e376aa7f8f86dfa5c4894ac2943d033",
+      "functions": [
+        {
+          "name": "run",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 12
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabaseSeeder",
+          "methods": [
+            "run"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Seeder",
+          "specifiers": [
+            "Seeder"
+          ]
+        }
+      ],
+      "exports": [
+        "DatabaseSeeder"
+      ],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "database/seeders/DemoSeeder.php": {
+      "filePath": "database/seeders/DemoSeeder.php",
+      "contentHash": "239ead2f512488d749447a2b8820adb1463f162706fc6443cef28d0b928f3b49",
+      "functions": [
+        {
+          "name": "run",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 83
+        },
+        {
+          "name": "createTestAccount",
+          "params": [
+            "$students",
+            "$materials"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 54
+        },
+        {
+          "name": "request",
+          "params": [
+            "$item",
+            "$requester",
+            "$message"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "createAccounts",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 37
+        },
+        {
+          "name": "sampleItems",
+          "params": [],
+          "returnType": "array",
+          "exported": false,
+          "lineCount": 34
+        },
+        {
+          "name": "createItem",
+          "params": [
+            "$owner",
+            "$material",
+            "$attributes",
+            "$source"
+          ],
+          "returnType": "Item",
+          "exported": false,
+          "lineCount": 28
+        },
+        {
+          "name": "handover",
+          "params": [
+            "$item",
+            "$receiver",
+            "$message"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "publishProject",
+          "params": [
+            "$author",
+            "$source",
+            "$title",
+            "$caption",
+            "$photos"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "copyPhoto",
+          "params": [
+            "$fixture",
+            "$path"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "DemoSeeder",
+          "methods": [
+            "run",
+            "createTestAccount",
+            "request",
+            "createAccounts",
+            "sampleItems",
+            "createItem",
+            "handover",
+            "publishProject",
+            "copyPhoto"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 294
+        }
+      ],
+      "imports": [
+        {
+          "source": "App\\Actions\\CompleteHandover",
+          "specifiers": [
+            "CompleteHandover"
+          ]
+        },
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Enums\\RequestStatus",
+          "specifiers": [
+            "RequestStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "App\\Models\\RemadePost",
+          "specifiers": [
+            "RemadePost"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Database\\Seeder",
+          "specifiers": [
+            "Seeder"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Hash",
+          "specifiers": [
+            "Hash"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        },
+        {
+          "source": "RuntimeException",
+          "specifiers": [
+            "RuntimeException"
+          ]
+        }
+      ],
+      "exports": [
+        "DemoSeeder"
+      ],
+      "totalLines": 314,
+      "hasStructuralAnalysis": true
+    },
+    "database/seeders/photos/CREDITS.md": {
+      "filePath": "database/seeders/photos/CREDITS.md",
+      "contentHash": "f7606769cbbb9bae73ff3688e326a49a21e9794a1fc7921c5e5fbf8ab2d8d982",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 63,
+      "hasStructuralAnalysis": false
+    },
+    "deploy/vercel/.gitattributes": {
+      "filePath": "deploy/vercel/.gitattributes",
+      "contentHash": "a8b38e0229405ba88553a9736fc3a07b6479b3a379b16c888b66b1dea1d24b1c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "deploy/vercel/Caddyfile": {
+      "filePath": "deploy/vercel/Caddyfile",
+      "contentHash": "013de20e1e44b9d026879b027a5c04aa7a7ff9e0152be593c59d0cd3e23a6535",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "deploy/vercel/env.example": {
+      "filePath": "deploy/vercel/env.example",
+      "contentHash": "907f67b664a67e09ba0515a1c039abfa8f6aa978cda4334108d9acaf28d4f701",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "deploy/vercel/start.sh": {
+      "filePath": "deploy/vercel/start.sh",
+      "contentHash": "0889e8b193bab67f9c75494c1e1a73b2ff26035a2ffe4047f832c5cbe3aa2bff",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0001-one-receiver-per-item.md": {
+      "filePath": "docs/adr/0001-one-receiver-per-item.md",
+      "contentHash": "a135dc62169b36659334dc63a6e88ecadf62657036dc23b993f3f4303230226b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0002-use-one-usable-rectangle-per-item.md": {
+      "filePath": "docs/adr/0002-use-one-usable-rectangle-per-item.md",
+      "contentHash": "5f560675f7391e6f50523fad6804c207a3c2487079e8087f7127e923ba88a812",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0003-use-estimated-weight-for-impact-and-scoring.md": {
+      "filePath": "docs/adr/0003-use-estimated-weight-for-impact-and-scoring.md",
+      "contentHash": "0e0cadf476b97b0b54868a9f9fcf40e3a769dc952a3cae26c7d7308ca94666c1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0004-keep-item-details-fixed-during-requests.md": {
+      "filePath": "docs/adr/0004-keep-item-details-fixed-during-requests.md",
+      "contentHash": "adea690874b9d058f321c889448bf04a380fa43661ed67348eb9efbfbcd40c9c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0005-require-both-parties-to-confirm-handover.md": {
+      "filePath": "docs/adr/0005-require-both-parties-to-confirm-handover.md",
+      "contentHash": "7185977ac7067f3bd77edae1b89a4f1e7238d549bf6e0771d79312538c72d73b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0006-preserve-reuse-history-independently-of-remade-posts.md": {
+      "filePath": "docs/adr/0006-preserve-reuse-history-independently-of-remade-posts.md",
+      "contentHash": "e417b030fae3e1e3c8ced078ac0f29645a29209817eee23070a01641712714d4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0007-credit-remade-posts.md": {
+      "filePath": "docs/adr/0007-credit-remade-posts.md",
+      "contentHash": "1d83bdf3bb5dafa0fb1362b507f0d7d5b7df0e6695becb8c24096abd01fee05b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "docs/agents/domain.md": {
+      "filePath": "docs/agents/domain.md",
+      "contentHash": "867025361e3acc276bfcb0a627c261c20243b5a53c00d130b7d0d3b1bb92467a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "docs/agents/issue-tracker.md": {
+      "filePath": "docs/agents/issue-tracker.md",
+      "contentHash": "67fceedfe0edbe03f58ac805cb8734037a2846d99008329cbd24f717b77362b5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "docs/agents/triage-labels.md": {
+      "filePath": "docs/agents/triage-labels.md",
+      "contentHash": "71325e874841ae4b6e150a33f5640584a5f5369105d49371257a4d5d0e73f6e0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "lang/en/auth.php": {
+      "filePath": "lang/en/auth.php",
+      "contentHash": "029823d4e0f2a8cce3b9ccb90e3eacdb4c9f28947ba59a5525bd39c14c869716",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "lang/en/nav.php": {
+      "filePath": "lang/en/nav.php",
+      "contentHash": "b073a163c6caa9270854bd759d89781ed4d4a959a141ebe6b44437573cb7255e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "lang/en/pagination.php": {
+      "filePath": "lang/en/pagination.php",
+      "contentHash": "5c9bed6d2c965666d0c8b9f17f93f87cbfc7a240ead19b3b061764e8238e219f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "lang/en/passwords.php": {
+      "filePath": "lang/en/passwords.php",
+      "contentHash": "adc7b6b72a144e9a5321a66c365192c54b85502de96af9c6b629a78fc8c0d3b4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "lang/en/validation.php": {
+      "filePath": "lang/en/validation.php",
+      "contentHash": "44121fba0d49a0c16397a5153a2487c2bc3e07a3d8ded5e1f416dfab75d65ca0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 204,
+      "hasStructuralAnalysis": true
+    },
+    "package.json": {
+      "filePath": "package.json",
+      "contentHash": "4f7bcebb56024a5864370e0f71f055c8ec42b46dcc00a5907599348147d7c588",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "phpunit.xml": {
+      "filePath": "phpunit.xml",
+      "contentHash": "339fe7d7d333211d40e8ea7c092701a1af2a1ee0cce5f11b2ad683f88e54219d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": false
+    },
+    "public/.htaccess": {
+      "filePath": "public/.htaccess",
+      "contentHash": "b7e379c77639fd56144947dbae84c84eb466d9c686ea81f2f013ae85421da923",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "public/index.php": {
+      "filePath": "public/index.php",
+      "contentHash": "8e8554cc123b541ff4abb247fb40fc93aa42877376c1296f3cf8106350c52e8b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Http\\Request",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "public/robots.txt": {
+      "filePath": "public/robots.txt",
+      "contentHash": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "resources/css/app.css": {
+      "filePath": "resources/css/app.css",
+      "contentHash": "9cef40e14c018d8c5f9de80dbfc16a05fa5171119f62a753024012184d3acb5d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2221,
+      "hasStructuralAnalysis": false
+    },
+    "resources/js/app.js": {
+      "filePath": "resources/js/app.js",
+      "contentHash": "ab2b5d4937f78705540c8b9f6a10d17641ddd2c2b2e6678bcffb12ca1e27b32b",
+      "functions": [
+        {
+          "name": "applyTheme",
+          "params": [
+            "theme"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "savedTheme",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "bootstrap",
+          "specifiers": []
+        }
+      ],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/admin/categories/form.blade.php": {
+      "filePath": "resources/views/admin/categories/form.blade.php",
+      "contentHash": "976868746a69d2d5f2c12c50f9646f4621d71dc652d4235077252acbb22038ee",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/admin/categories/index.blade.php": {
+      "filePath": "resources/views/admin/categories/index.blade.php",
+      "contentHash": "dbeac322a0c66fff457448283d9902df1b7e5d3cd4a10433914cb0d67defaab3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/admin/index.blade.php": {
+      "filePath": "resources/views/admin/index.blade.php",
+      "contentHash": "a0d724201a03459ca830693c8fb985a06a4e744060906d5de29f01a3df0ef581",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/admin/layout.blade.php": {
+      "filePath": "resources/views/admin/layout.blade.php",
+      "contentHash": "d9260f36334aad6472ead2c2ff0ef3ee9500063092b14120f850e542983c072d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/admin/report.blade.php": {
+      "filePath": "resources/views/admin/report.blade.php",
+      "contentHash": "521c952a7649b2c2c9bfdf0e34c39b2377d27013b949f7c0c6053c7cbf998a0c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/admin/users.blade.php": {
+      "filePath": "resources/views/admin/users.blade.php",
+      "contentHash": "034bfcb84aa152c1a3ff70ca8721ecf8b042d64b941da1518ab24b6b90a0b197",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/auth/github-button.blade.php": {
+      "filePath": "resources/views/auth/github-button.blade.php",
+      "contentHash": "4d1e93b975e3d00f25446c2fa6505d4c3fc58df860a1c06fc6b1ed9c5e098741",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/auth/github-complete.blade.php": {
+      "filePath": "resources/views/auth/github-complete.blade.php",
+      "contentHash": "f26efebd5839704f951afde6e7b0e7305b06986ad1dc946fdfa696ac0f63885a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/auth/login.blade.php": {
+      "filePath": "resources/views/auth/login.blade.php",
+      "contentHash": "52103b6ed37ed2a070beddf165df693d1da42ad67d327ca394cde9f872f779e7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/auth/passwords/email.blade.php": {
+      "filePath": "resources/views/auth/passwords/email.blade.php",
+      "contentHash": "cc45c152ba85cfee3ac269b12c83ca78fa2313611c625c1f53fa0db5b01a66e8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/auth/passwords/fields.blade.php": {
+      "filePath": "resources/views/auth/passwords/fields.blade.php",
+      "contentHash": "91934bd34a1e36bdfb152dcd7c2ad5a758eae53f9b9170d5df879f24df95b32d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/auth/passwords/reset.blade.php": {
+      "filePath": "resources/views/auth/passwords/reset.blade.php",
+      "contentHash": "1839eb88a696fd4763d3ff8e4c0f0130fda05d610a408c53393bdea416543abe",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/auth/register.blade.php": {
+      "filePath": "resources/views/auth/register.blade.php",
+      "contentHash": "7f8ddeae7150cd7dada362a16411a06ed213904280999f4b655046808e4663be",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/components/impact-stat.blade.php": {
+      "filePath": "resources/views/components/impact-stat.blade.php",
+      "contentHash": "9d02393bb3b36a2e799e9bab2ddc89130940dd9fc231a4c825bcd25be48750b8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/components/kilograms.blade.php": {
+      "filePath": "resources/views/components/kilograms.blade.php",
+      "contentHash": "ac6e49ac90ff1567b77717773cbf2d0904c6d39b0ee98a4cb2bb126ea0c5f7be",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/components/photo-carousel.blade.php": {
+      "filePath": "resources/views/components/photo-carousel.blade.php",
+      "contentHash": "1de0b8ac09fb8209298de444aedb1ed63a7ec64782988dff9f966e81815b7b29",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/errors/404.blade.php": {
+      "filePath": "resources/views/errors/404.blade.php",
+      "contentHash": "8a4f24b0abd4b0dd9650ca954e35a54c2b39838c41381132f6382981f63e93b2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/exchange/dashboard.blade.php": {
+      "filePath": "resources/views/exchange/dashboard.blade.php",
+      "contentHash": "297c60771bc6c73db4d146f6b76531c52b479c427c6b16d3dae145de2d60e41b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 85,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/exchange/item.blade.php": {
+      "filePath": "resources/views/exchange/item.blade.php",
+      "contentHash": "70b34c0162455c888b65b11aea722cddb9c6941b6de4f6f6683a900988a8b91a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/exchange/notification-bell.blade.php": {
+      "filePath": "resources/views/exchange/notification-bell.blade.php",
+      "contentHash": "121f0a7d40d2dc66a1c34ae312ac103025f5136a80270dff9d490d5aa843cc20",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/exchange/notifications.blade.php": {
+      "filePath": "resources/views/exchange/notifications.blade.php",
+      "contentHash": "8e9349b24460790bf1155206b03068593f9c83f961f51fcdea8c7ab37f3f750e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/exchange/request-list.blade.php": {
+      "filePath": "resources/views/exchange/request-list.blade.php",
+      "contentHash": "fc405d7935440e0cad98ce13bdc62ddf6f5b828bced73f22eb4f9824b38ff4d2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 39,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/exchange/request.blade.php": {
+      "filePath": "resources/views/exchange/request.blade.php",
+      "contentHash": "ba1c6d19e45afbf2c09f602ea8a897deff8ab1ba9526a4ee0a17ac2bf0c90551",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 90,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/impact/profile.blade.php": {
+      "filePath": "resources/views/impact/profile.blade.php",
+      "contentHash": "091e7e59b2a04c35f452fb329eafbd704d5f1ec004c3cbc2c8c0ad7f2a07b402",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/items/card.blade.php": {
+      "filePath": "resources/views/items/card.blade.php",
+      "contentHash": "4669f8d1a6fef3bc936f49ec2b1e4bd019ef17f23401079ba39c7fc97358a660",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/items/form.blade.php": {
+      "filePath": "resources/views/items/form.blade.php",
+      "contentHash": "21095d0188f138be5d939f89ae2b064bd5106bcd517a2c1b8e319c59a0a50b91",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 136,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/items/index.blade.php": {
+      "filePath": "resources/views/items/index.blade.php",
+      "contentHash": "773ee190dff20c74162aec15876eab41de81438ae29d8678abb185b0676e7c8a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 121,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/items/profile.blade.php": {
+      "filePath": "resources/views/items/profile.blade.php",
+      "contentHash": "35794d91b7a7b038229ae448f0d0e0b679ea9844bfb6f2420ff33aba1f7318f4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/items/show.blade.php": {
+      "filePath": "resources/views/items/show.blade.php",
+      "contentHash": "f8f3e413714bf8ee68838860dc2cda1f6450ca09a6949f6c5211a254a6999e0a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/layouts/app.blade.php": {
+      "filePath": "resources/views/layouts/app.blade.php",
+      "contentHash": "36699e3a3c6c77b670ced6a7e8020ff58889001e9fd86d1a7299742cb6309ab0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 103,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/leaderboard/index.blade.php": {
+      "filePath": "resources/views/leaderboard/index.blade.php",
+      "contentHash": "f55819a27e37edce91d8af1f4590577590ecf68479713de9ee8e6539ea66bcab",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 96,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/profiles/edit.blade.php": {
+      "filePath": "resources/views/profiles/edit.blade.php",
+      "contentHash": "4e57c521ddba0e19357ee7c41e008ad791b2a3594da84a00b7469de619b8f330",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/profiles/fields.blade.php": {
+      "filePath": "resources/views/profiles/fields.blade.php",
+      "contentHash": "5a7d2dadc00e7f117f243ec5e92f187b0aa8821d962e32aca1b8edf513860916",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/profiles/show.blade.php": {
+      "filePath": "resources/views/profiles/show.blade.php",
+      "contentHash": "d2343971768af4bdf1a4ae711fb87cd7816c537747c43b1f600a581b8e5e25da",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/projects/form.blade.php": {
+      "filePath": "resources/views/projects/form.blade.php",
+      "contentHash": "871089d0460ef7eacf21c0df60a7b575058f167ec184d6d496f429adc050f1ea",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/projects/index.blade.php": {
+      "filePath": "resources/views/projects/index.blade.php",
+      "contentHash": "76bd8501e4ba2ab9aa6ca280a931f2c5eb8d8aee687e5c8cbc23d79d13c871d4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 140,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/projects/show.blade.php": {
+      "filePath": "resources/views/projects/show.blade.php",
+      "contentHash": "2387d6e892167f00d3e73735055e0ff9fab30d3138c12dd241a9c2ba15e30169",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 139,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/reuse/dashboard.blade.php": {
+      "filePath": "resources/views/reuse/dashboard.blade.php",
+      "contentHash": "2cc76780e828d555915480493de96f45b32d68ee2504761e517e8684058541cb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/reuse/item.blade.php": {
+      "filePath": "resources/views/reuse/item.blade.php",
+      "contentHash": "02ccaf94488d6af2dfaa1a10e47eeec689fd3e1dd6a29ccca62f83a90a801461",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": true
+    },
+    "resources/views/welcome.blade.php": {
+      "filePath": "resources/views/welcome.blade.php",
+      "contentHash": "493a5c2cc189692652f7f9bb5be4393562916ae2e70e1afd8abbc7b2229c985c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 71,
+      "hasStructuralAnalysis": true
+    },
+    "routes/console.php": {
+      "filePath": "routes/console.php",
+      "contentHash": "42a93fe70d91c9b2cf81bec184eeeac068dcd1d3f36fc80da1f9b8242d2f652f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Foundation\\Inspiring",
+          "specifiers": [
+            "Inspiring"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Artisan",
+          "specifiers": [
+            "Artisan"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\DB",
+          "specifiers": [
+            "DB"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "routes/web.php": {
+      "filePath": "routes/web.php",
+      "contentHash": "d34936f3c92db9a26c15c538daa046aba5f45db4d55af3989b1cd21edd552c59",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Http\\Controllers\\Admin\\CategoryController",
+          "specifiers": [
+            "CategoryController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Admin\\ReportController",
+          "specifiers": [
+            "ReportController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Admin\\UserController",
+          "specifiers": [
+            "UserController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Auth\\GitHubController",
+          "specifiers": [
+            "GitHubController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\Auth\\LoginController",
+          "specifiers": [
+            "LoginController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\DashboardController",
+          "specifiers": [
+            "DashboardController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\HomeController",
+          "specifiers": [
+            "HomeController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\ItemController",
+          "specifiers": [
+            "ItemController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\ItemReportController",
+          "specifiers": [
+            "ItemReportController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\ItemRequestController",
+          "specifiers": [
+            "ItemRequestController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\LeaderboardController",
+          "specifiers": [
+            "LeaderboardController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\ProfileController",
+          "specifiers": [
+            "ProfileController"
+          ]
+        },
+        {
+          "source": "App\\Http\\Controllers\\RemadePostController",
+          "specifiers": [
+            "RemadePostController"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Auth",
+          "specifiers": [
+            "Auth"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Route",
+          "specifiers": [
+            "Route"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 80,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/AccountsTest.php": {
+      "filePath": "tests/Feature/AccountsTest.php",
+      "contentHash": "51390f3021fc4b0b1c2c29e1395c2642038a3596530efacd21827089a26a03c6",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Auth\\Notifications\\ResetPassword",
+          "specifiers": [
+            "ResetPassword"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\UploadedFile",
+          "specifiers": [
+            "UploadedFile"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Notification",
+          "specifiers": [
+            "Notification"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 121,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/CatalogTest.php": {
+      "filePath": "tests/Feature/CatalogTest.php",
+      "contentHash": "40adaa8f7833091eabf6be6cbfc64fd675b604be9ada7b9efc3615d90f266da5",
+      "functions": [
+        {
+          "name": "acrylicBundle",
+          "params": [],
+          "returnType": "array",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "scrapPhoto",
+          "params": [
+            "$name"
+          ],
+          "returnType": "UploadedFile",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Database\\Seeders\\CatalogSeeder",
+          "specifiers": [
+            "CatalogSeeder"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\UploadedFile",
+          "specifiers": [
+            "UploadedFile"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        }
+      ],
+      "exports": [
+        "acrylicBundle",
+        "scrapPhoto"
+      ],
+      "totalLines": 155,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/DashboardFamiliesTest.php": {
+      "filePath": "tests/Feature/DashboardFamiliesTest.php",
+      "contentHash": "e3c74e315424986870e8fd337cdbfbfae941f161644c27bc2b2d416d443094ee",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Models\\Category",
+          "specifiers": [
+            "Category"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/DashboardFilterTest.php": {
+      "filePath": "tests/Feature/DashboardFilterTest.php",
+      "contentHash": "57e7450c1aee5de5d9f9efbcb1cfc48f4f55504ec6a8e8be703c6e2254a5c044",
+      "functions": [
+        {
+          "name": "dashboardRequest",
+          "params": [
+            "$item",
+            "$requester",
+            "$status",
+            "$message"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Enums\\RequestStatus",
+          "specifiers": [
+            "RequestStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [
+        "dashboardRequest"
+      ],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/DemoTest.php": {
+      "filePath": "tests/Feature/DemoTest.php",
+      "contentHash": "bf7a72592d9cfb4caa8a1a0af98b318bfb5e25cc8d4dfe1765622009c5522019",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/ExchangeTest.php": {
+      "filePath": "tests/Feature/ExchangeTest.php",
+      "contentHash": "e33bc075ab839f4c78d85527305f1892634006f36b8892ebd692e427a34817d2",
+      "functions": [
+        {
+          "name": "requestItemAs",
+          "params": [
+            "$user",
+            "$message"
+          ],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "reserveItem",
+          "params": [],
+          "returnType": "array",
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [
+        "requestItemAs",
+        "reserveItem"
+      ],
+      "totalLines": 203,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/GitHubLoginTest.php": {
+      "filePath": "tests/Feature/GitHubLoginTest.php",
+      "contentHash": "5c22e46ea0cc52371f2dc28568b3cb39ca14ab283c6a7cfd9b26be06b9b785b6",
+      "functions": [
+        {
+          "name": "fakeGitHub",
+          "params": [
+            "$data"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Laravel\\Socialite\\Facades\\Socialite",
+          "specifiers": [
+            "Socialite"
+          ]
+        },
+        {
+          "source": "Laravel\\Socialite\\Two\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [
+        "fakeGitHub"
+      ],
+      "totalLines": 90,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/LayoutTest.php": {
+      "filePath": "tests/Feature/LayoutTest.php",
+      "contentHash": "2256d847c2fed633af709195aaa30b7e096d30efed0bc09bb53d6ddd4b211f0b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/ModerationTest.php": {
+      "filePath": "tests/Feature/ModerationTest.php",
+      "contentHash": "da2568d919b32e39661b7f574d70c6c1f7a26e3861ad8669682b7a76a8f226f7",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Models\\Category",
+          "specifiers": [
+            "Category"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\ItemReport",
+          "specifiers": [
+            "ItemReport"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 219,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/PublicExperienceTest.php": {
+      "filePath": "tests/Feature/PublicExperienceTest.php",
+      "contentHash": "4bdfbf3977f8735a65b0d50d9de12d938b035645ef515c3546682986702a67b5",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Category",
+          "specifiers": [
+            "Category"
+          ]
+        },
+        {
+          "source": "App\\Models\\Faculty",
+          "specifiers": [
+            "Faculty"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\UploadedFile",
+          "specifiers": [
+            "UploadedFile"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 147,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/ReuseTest.php": {
+      "filePath": "tests/Feature/ReuseTest.php",
+      "contentHash": "de13b3e276bb49b6ed3fabceb377d6263db8d231117095e2041a8598bcc2ab52",
+      "functions": [
+        {
+          "name": "remadeProject",
+          "params": [
+            "$items",
+            "$title"
+          ],
+          "returnType": "array",
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Enums\\ItemStatus",
+          "specifiers": [
+            "ItemStatus"
+          ]
+        },
+        {
+          "source": "App\\Models\\Item",
+          "specifiers": [
+            "Item"
+          ]
+        },
+        {
+          "source": "App\\Models\\Material",
+          "specifiers": [
+            "Material"
+          ]
+        },
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "Illuminate\\Http\\UploadedFile",
+          "specifiers": [
+            "UploadedFile"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Facades\\Storage",
+          "specifiers": [
+            "Storage"
+          ]
+        },
+        {
+          "source": "Illuminate\\Support\\Str",
+          "specifiers": [
+            "Str"
+          ]
+        }
+      ],
+      "exports": [
+        "remadeProject"
+      ],
+      "totalLines": 190,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Feature/TestAccountTest.php": {
+      "filePath": "tests/Feature/TestAccountTest.php",
+      "contentHash": "8dc494294700aba78eda08e71c5ee049e1619804368b001b60f16f8d4c0d5009",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "App\\Models\\User",
+          "specifiers": [
+            "User"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "tests/Pest.php": {
+      "filePath": "tests/Pest.php",
+      "contentHash": "7a77b003f9271b5096ce3aba369b5ae601c1120c7bc4eebac1a48b315284e5e7",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Illuminate\\Foundation\\Testing\\RefreshDatabase",
+          "specifiers": [
+            "RefreshDatabase"
+          ]
+        },
+        {
+          "source": "Tests\\TestCase",
+          "specifiers": [
+            "TestCase"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "tests/TestCase.php": {
+      "filePath": "tests/TestCase.php",
+      "contentHash": "c7c209f5579c42647c1f7b2a79ac828e8b54ac62a98442045a6e94fa2c0d0ebc",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestCase",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "Illuminate\\Foundation\\Testing\\TestCase",
+          "specifiers": [
+            "TestCase"
+          ]
+        }
+      ],
+      "exports": [
+        "TestCase"
+      ],
+      "totalLines": 11,
+      "hasStructuralAnalysis": true
+    },
+    "vite.config.js": {
+      "filePath": "vite.config.js",
+      "contentHash": "b79dffc57362f908a5f6a451c4c4bc1543a7f43b596300691f754f5c8b320312",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "laravel-vite-plugin",
+          "specifiers": [
+            "laravel"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

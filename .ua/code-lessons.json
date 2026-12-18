@@ -1,0 +1,2490 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-18T17:28:28.404Z",
+  "files": {
+    "README.md": {
+      "overview": "The project README introduces Offcut, a campus giveaway board for BINUS Alam Sutera students, and is the first stop of the guided tour. It explains how to run the Laravel app locally on Windows with XAMPP, how localization and Login with GitHub are set up, a scripted presentation walkthrough using seeded demo accounts, and how to host the demo on alwaysdata.",
+      "sections": [
+        {
+          "title": "Product pitch",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "One sentence states the whole product: find a material that fits your project, arrange a pickup, and see how it is reused. Those three verbs map onto the Size Finder, the request/handover flow and the Reuse Chain / Remade Posts covered later in the tour.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Local setup with XAMPP",
+          "lineRange": [
+            5,
+            56
+          ],
+          "explanation": "Step-by-step PowerShell commands to create a MySQL database, install Composer and npm dependencies, run `php artisan migrate --seed`, link storage and build assets with Vite. Note the practical gotchas: `php.ini` upload limits for five 2 MB photos, `MAIL_MAILER=log` so password reset links land in `storage/logs/laravel.log`, and Pest tests running against in-memory SQLite (needs `pdo_sqlite`).",
+          "tourOrder": 1
+        },
+        {
+          "title": "Framework support warning",
+          "lineRange": [
+            58,
+            58
+          ],
+          "explanation": "The README openly states the app is on Laravel 11, whose security support ended, and that `composer audit` reports advisories. It recommends keeping the demo on loopback with sample data, which is an important risk note for anyone deploying it."
+        },
+        {
+          "title": "Localization and GitHub login",
+          "lineRange": [
+            60,
+            77
+          ],
+          "explanation": "All UI text goes through Laravel's `__()` helper with English strings and `lang/en` files, even though only English is shipped. Login with GitHub uses Socialite; new GitHub users must finish sign-up with faculty and major because the leaderboard needs them, and their GitHub details wait in the session until then. The table maps course sessions (forms, collections, localization, middleware, authentication) to where each topic appears in the code.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Presentation walkthrough",
+          "lineRange": [
+            79,
+            98
+          ],
+          "explanation": "A scripted demo using seeded accounts (Maya, Rafi, Sinta, an Admin and a test account) that exercises the full lifecycle: Size Finder search, competing requests, Pickup PIN handover, publishing a Remade Post, giving away leftovers, and admin moderation. It is effectively an end-to-end acceptance script and lists expected totals (Handovers, kg saved) after each step."
+        },
+        {
+          "title": "Free hosting notes",
+          "lineRange": [
+            100,
+            104
+          ],
+          "explanation": "Describes deploying on alwaysdata over SSH with production Composer flags and pointing the site root at `public`. Demo data outside local only loads when `OFFCUT_DEMO_DATA=true` is set, and the seeder skips itself if the demo Admin already exists."
+        }
+      ]
+    },
+    "GLOSSARY.md": {
+      "overview": "GLOSSARY.md is the project's ubiquitous-language document: it defines every domain term (Item, Request, Reservation, Handover, Pickup PIN, Remade Post, Eco Points and more) and lists words to avoid. The code's class, enum and status names follow this vocabulary, so reading it first (tour step 1) makes the models, enums and controllers much easier to follow.",
+      "sections": [
+        {
+          "title": "Purpose statement",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Frames Offcut as a free, in-person exchange of leftover project materials between creative students on one campus. The 'free' and 'meet on campus' constraints explain why there is no payment or shipping logic anywhere in the code.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Giveaway vocabulary",
+          "lineRange": [
+            5,
+            37
+          ],
+          "explanation": "Defines the exchange flow: an Item is taken in full by one Receiver, Requests carry a message, a Reservation auto-rejects other pending requests, and a four-digit Pickup PIN confirms the Handover. The '_Avoid_' lines (Product, Order, Buyer, Seller) deliberately steer away from marketplace language because nothing is sold.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Item availability states",
+          "lineRange": [
+            39,
+            57
+          ],
+          "explanation": "Lists Available, Reserved, Given, Expired and Hidden. These line up with the `ItemStatus` enum and with `Item::effectiveStatus()`, where an Available item past its Available Until date is treated as Expired; Hidden is tracked separately through `hidden_at` rather than as a status.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Participants and roles",
+          "lineRange": [
+            59,
+            83
+          ],
+          "explanation": "Guest, Student and Admin are the access levels; Owner, Requester and Receiver are roles a Student plays in a given exchange. The Admin capabilities listed here (manage categories, review Item Reports, hide Items, block accounts) correspond to the admin route group protected by `CekAdmin`."
+        },
+        {
+          "title": "Materials and measurements",
+          "lineRange": [
+            85,
+            106
+          ],
+          "explanation": "Introduces Category, Material, the Usable Rectangle (width x height in cm, thickness in mm) and the Size Finder's 'Fits when rotated' rule. Estimated Weight is derived from the rectangle, thickness, material density and quantity, which is exactly what `Item::calculateEstimatedWeight()` computes."
+        },
+        {
+          "title": "Reuse tracking and scoring",
+          "lineRange": [
+            108,
+            134
+          ],
+          "explanation": "Defines Remade Posts, Leftover Items, the Reuse Chain, Materials Saved, Eco Points, the Points Ledger and the Leaderboard. Note the rule that Materials Saved counts an original Item's weight only once at its first verified Handover, and that a Remade Post earns a flat 15 points."
+        }
+      ]
+    },
+    "public/index.php": {
+      "overview": "Laravel's HTTP front controller: every browser request enters the application here. It checks for maintenance mode, loads Composer's autoloader, then boots the application defined in bootstrap/app.php and hands it the captured request. This is the web half of tour step 2; artisan is the command-line counterpart.",
+      "sections": [
+        {
+          "title": "Start timer and maintenance check",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "`LARAVEL_START` records the request start time. If `storage/framework/maintenance.php` exists (created by `php artisan down`), it is required first so the app can show a maintenance response before booting the full framework.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Autoload and handle request",
+          "lineRange": [
+            12,
+            17
+          ],
+          "explanation": "Composer's autoloader makes all `App\\` and vendor classes loadable. The file then requires `bootstrap/app.php`, which returns a configured Application, and calls `handleRequest(Request::capture())` to run the request through middleware, routing and the response cycle.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "bootstrap/app.php": {
+      "overview": "Builds and configures the Laravel application using Laravel 11's fluent `Application::configure()` API. It wires the web and console route files, the `/up` health check, the middleware alias and global web middleware, proxy trust, and an exception setting. Both public/index.php and artisan require this file, which is why tour step 2 groups them together.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "Pulls in the two custom middleware classes (`CekAdmin`, `RejectBlockedAccounts`) and the framework configuration types used below.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Routing",
+          "lineRange": [
+            9,
+            14
+          ],
+          "explanation": "Registers `routes/web.php` for browser routes and `routes/console.php` for Artisan commands, and enables Laravel's built-in `/up` health endpoint. There is no API route file, so the app is a server-rendered web app only.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Middleware setup",
+          "lineRange": [
+            15,
+            23
+          ],
+          "explanation": "Aliases `CekAdmin` as `admin` so routes can say `middleware(['auth', 'admin'])`, and appends `RejectBlockedAccounts` to every web request. `trustProxies(at: '*')` trusts forwarded headers from any proxy; the comment cites Vercel terminating HTTPS, while the README describes alwaysdata hosting, so the actual deployment target is not settled by this file alone. Trusting all proxies is convenient but means forwarded headers are accepted from any source.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Exception handling",
+          "lineRange": [
+            24,
+            26
+          ],
+          "explanation": "`dontFlash(['pickup_pin'])` stops the Pickup PIN from being flashed back into the session as old input after a validation error, so a mistyped PIN is never re-rendered in the form. `create()` finally returns the built Application instance.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "artisan": {
+      "overview": "The command-line entry point for the project. It boots the same application as public/index.php but hands it a console input instead of an HTTP request, so commands such as `migrate --seed`, `serve`, `test` and the project's own console commands all run through it. It is the CLI half of tour step 2.",
+      "sections": [
+        {
+          "title": "Shebang and autoload",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "The `#!/usr/bin/env php` line lets Unix shells run `./artisan` directly; on Windows it is run as `php artisan`. Like the web entry point, it records `LARAVEL_START` and loads Composer's autoloader.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Handle command and exit",
+          "lineRange": [
+            11,
+            15
+          ],
+          "explanation": "Requires `bootstrap/app.php` and calls `handleCommand(new ArgvInput)`, which parses the command-line arguments and dispatches to the matching command. The returned status code is passed to `exit()` so scripts and CI can detect failures.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "routes/web.php": {
+      "overview": "The single route file for the browser app and the best map of what Offcut can do (tour step 3). Routes are grouped by area: accounts and GitHub login, profiles, the item catalog, the request/handover exchange, moderation and admin, public pages, leftovers and Remade Posts. Access control is expressed with `guest`, `auth` and the custom `admin` middleware rather than inside controllers.",
+      "sections": [
+        {
+          "title": "Controller imports",
+          "lineRange": [
+            1,
+            17
+          ],
+          "explanation": "Imports every controller the routes point to, including the `Admin\\` namespace controllers and the `Auth\\` GitHub and login controllers. The list doubles as an inventory of the app's controllers.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Guest account routes",
+          "lineRange": [
+            19,
+            28
+          ],
+          "explanation": "`Auth::routes(['logout' => false])` registers Laravel UI's login, register and password reset routes, restricted to guests. Logout is excluded here and re-added under `auth` below. Four GitHub routes handle the Socialite redirect, the callback, and a two-step 'complete' form where new GitHub users supply faculty and major.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Profiles and logout",
+          "lineRange": [
+            30,
+            36
+          ],
+          "explanation": "Public student profiles live at `/students/{user}` using route model binding. Logout, profile edit and profile update require `auth`; the update uses `PUT` to match a form method spoof.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Item catalog resource",
+          "lineRange": [
+            38,
+            40
+          ],
+          "explanation": "`Route::resource('items', ...)` creates the seven standard CRUD routes. `middlewareFor` applies `auth` only to create, store, edit, update and destroy, so guests can still browse the index and show pages.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Exchange routes",
+          "lineRange": [
+            42,
+            54
+          ],
+          "explanation": "All authenticated: the dashboard, notifications, and the request lifecycle. A request is created on an item, then acted on via `{itemRequest}` endpoints for reject, withdraw, accept, cancel, remind and verify (the Pickup PIN check). Every state change is a `POST`, keeping side effects off `GET`.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Moderation and admin",
+          "lineRange": [
+            56,
+            66
+          ],
+          "explanation": "Any signed-in student can report an item. The `admin` group is prefixed with `/admin`, names its routes `admin.*`, and stacks `auth` then `admin` (`CekAdmin`), which matters because `CekAdmin` assumes a user is present. It covers the report queue, user blocking and category CRUD without a show page.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Public pages",
+          "lineRange": [
+            68,
+            70
+          ],
+          "explanation": "The homepage and the leaderboard are open to guests, each handled by an `index` method."
+        },
+        {
+          "title": "Leftovers and Remade Posts",
+          "lineRange": [
+            72,
+            79
+          ],
+          "explanation": "Leftover routes reuse `ItemController`: a dedicated `createLeftover` form and the same `store` method, with `{source}` binding the item the leftovers come from. Remade Posts are exposed at `/projects` through a resource route with the same guest-readable, auth-to-write pattern as items.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "app/Http/Middleware/CekAdmin.php": {
+      "overview": "Middleware registered under the `admin` alias that guards the admin route group (tour step 3). It delegates the decision to the `moderate` authorization gate, so the menu and the routes share one rule: an admin who is not blocked. Non-moderators get a 403.",
+      "sections": [
+        {
+          "title": "Usage note and imports",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "The comment documents that this middleware is aliased in `bootstrap/app.php` and must run after `auth`. The ordering matters because the handler calls `Auth::user()` without a null check.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Handle method",
+          "lineRange": [
+            11,
+            22
+          ],
+          "explanation": "`Auth::user()->cannot('moderate')` asks the gate rather than reading `is_admin` directly, which keeps the admin definition in one place. If the gate denies, `abort(403)` stops the request; otherwise `$next($request)` passes it on. The gate itself is defined elsewhere and is not visible in this file.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "app/Http/Middleware/RejectBlockedAccounts.php": {
+      "overview": "Global web middleware, appended in bootstrap/app.php, that runs on every web request (tour step 3). If the signed-in user has been blocked by an admin, it logs them out, destroys the session and returns a 403, so a block takes effect immediately rather than at the next login.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Standard middleware imports plus the `Auth` facade used to log the user out.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Block check and sign-out",
+          "lineRange": [
+            10,
+            24
+          ],
+          "explanation": "`$request->user()?->is_blocked` uses the nullsafe operator so guests pass through untouched. For a blocked user it logs out, invalidates the session and regenerates the CSRF token, which together prevent reuse of the old session, then aborts with a translated 403 message. Unblocked users continue via `$next($request)`.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "app/Models/Item.php": {
+      "overview": "The central domain model: an Item is one giveaway listing (tour step 4). Besides casts and relationships to owner, receiver, material, photos, requests and its source/leftover chain, it holds query scopes for the browse page and Size Finder and the transactional write operations (publish, update, remove, request, report). Writes lock rows and re-check policies inside a transaction, so controllers stay thin.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "Brings in the `ItemStatus` and `ItemCondition` enums, the `OrderedPhotos` action, the `ExchangeNotice` notification, and the `DB`, `Gate` and `ValidationException` helpers used by the write methods.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Fillable, defaults and casts",
+          "lineRange": [
+            20,
+            43
+          ],
+          "explanation": "`$fillable` lists the form fields a student can set; owner, receiver, status and weights are not fillable and are set explicitly in code. New items default to `status = 'available'`. Casts turn `status` and `condition` into PHP enums, dates into Carbon instances and dimensions into floats.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Weight and relationships",
+          "lineRange": [
+            45,
+            84
+          ],
+          "explanation": "`calculateEstimatedWeight()` converts cm and mm to metres and multiplies volume by material density (implying kg per cubic metre) and quantity. Relationships include two `User` links (`owner_id`, `receiver_id`), a self-referencing `source`/`leftovers` pair that forms the Reuse Chain, a many-to-many link to Remade Posts, and photos ordered by `position` then `id`.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Status and visibility scopes",
+          "lineRange": [
+            86,
+            121
+          ],
+          "explanation": "`effectiveStatus()` reports an Available item past `available_until` as Expired without needing a scheduled job to update the row. The `visible`, `receivedBy`, `available` and `expired` scopes encode the same rules in SQL, so lists and counts agree with the per-item status. Hidden items are excluded via `hidden_at IS NULL` rather than a status value.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Browse filters and Size Finder",
+          "lineRange": [
+            123,
+            165
+          ],
+          "explanation": "`scopeFilter` builds the browse query one `if` at a time, only adding a WHERE for filters the student filled in: text search, category, material, condition, sort, thickness. The Size Finder matches width x height in either orientation, which is how 'Fits when rotated' items are included. The `ending_soon` sort pushes items with no end date last via `orderByRaw('available_until IS NULL')`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Publish, update and remove",
+          "lineRange": [
+            167,
+            208
+          ],
+          "explanation": "`publish` and `updateListing` run inside `OrderedPhotos::transaction`, lock the owner row, and for leftovers lock the source item and authorize `view` and `giveAwayLeftovers`. Authorization is re-checked with `Gate::authorize` on the freshly locked row, closing race windows between the controller check and the write. `remove` deletes photo files and the row in one transaction.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Request and report",
+          "lineRange": [
+            210,
+            238
+          ],
+          "explanation": "`sendRequest` reloads the item through the `visible` scope with a lock, authorizes `request`, creates an `ItemRequest` and notifies the owner with `ExchangeNotice`. `report` stores an `ItemReport` that also copies `item_title`, so the report keeps a readable title even if the item changes later."
+        },
+        {
+          "title": "Private save helpers",
+          "lineRange": [
+            240,
+            263
+          ],
+          "explanation": "`saveListing` fills data, recomputes estimated weight and always resets status to Available, so editing an item puts it back on the board. `lockOwnerWithWhatsapp` locks the owner row and refuses to publish without a WhatsApp number, because receivers need it to arrange pickup; the lock prevents the owner removing the number mid-publish.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "app/Models/User.php": {
+      "overview": "The student account model, extending Laravel's `Authenticatable` (tour step 4). It links each user to a Faculty and a Points Ledger, hides private contact fields from serialization, and contains the profile-save logic including avatar file handling and a guard that keeps a WhatsApp number while it is still needed for pickups.",
+      "sections": [
+        {
+          "title": "Fillable, hidden and casts",
+          "lineRange": [
+            1,
+            37
+          ],
+          "explanation": "`$fillable` covers profile and GitHub fields; `is_admin` and `is_blocked` are deliberately not fillable, so mass assignment cannot promote or unblock a user. `$hidden` removes email, password, GitHub id, remember token and WhatsApp from array/JSON output. The `password => 'hashed'` cast hashes on assignment.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Relationships",
+          "lineRange": [
+            39,
+            47
+          ],
+          "explanation": "Each user belongs to a `Faculty` (used by the leaderboard) and has many `PointEntry` rows, which make up the Eco Points ledger.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Profile update with avatar",
+          "lineRange": [
+            49,
+            94
+          ],
+          "explanation": "Strips a leading `+` from WhatsApp, stores any new avatar first, then updates the row inside a locked transaction. If anything throws, the newly stored file is deleted; only after success is the previous avatar removed, so a failed save never leaves orphaned or missing files. Clearing WhatsApp is rejected while `hasOutstandingItems()` is true."
+        },
+        {
+          "title": "Outstanding items check",
+          "lineRange": [
+            96,
+            103
+          ],
+          "explanation": "Returns true if the user owns any visible item that is Reserved, still Available, or has active requests. It reuses the `available` scope from `Item` and an `active` scope on requests, keeping the rule consistent with the catalog's definitions."
+        }
+      ]
+    },
+    "app/Models/Material.php": {
+      "overview": "A small model for what an item is made of, such as plywood or acrylic (tour step 4). Each material belongs to one Category and stores a density that `Item::calculateEstimatedWeight()` uses to estimate weight for Eco Points and Materials Saved.",
+      "sections": [
+        {
+          "title": "Material model",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "`$fillable` exposes name, density and category, which are set by admins. `category()` links back to `Category` and `items()` lists every item made of this material. The density value is the only physical constant in the weight formula, so its unit must match the formula in `Item` (metres in, implying kg per cubic metre).",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "app/Models/Category.php": {
+      "overview": "Groups related materials, such as Wood or Plastic, for browsing (tour step 4). Admins manage categories, and the model protects data integrity with a delete method that refuses to remove a category still used by any material.",
+      "sections": [
+        {
+          "title": "Fields and relationship",
+          "lineRange": [
+            1,
+            17
+          ],
+          "explanation": "Only `name` is fillable. `materials()` is the one-to-many link that the browse filter uses indirectly through `whereRelation('material', 'category_id', ...)` on items.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Safe delete",
+          "lineRange": [
+            19,
+            30
+          ],
+          "explanation": "`deleteIfUnused()` locks the category row in a transaction, checks whether any material references it, and throws a validation error instead of deleting if so. Doing the check and delete under the same lock avoids a material being attached between the check and the delete."
+        }
+      ]
+    },
+    "app/Models/Faculty.php": {
+      "overview": "A minimal Eloquent model for a university faculty. It only stores a name and exposes the students (users) who belong to it. It is part of the core domain models in tour step 4, giving each User an optional faculty grouping.",
+      "sections": [
+        {
+          "title": "Imports and namespace",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "Standard Laravel model imports: the base `Model`, the `HasFactory` trait for test/seed factories, and the `HasMany` relation type used as a return type hint.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Faculty model and students relation",
+          "lineRange": [
+            9,
+            19
+          ],
+          "explanation": "`$fillable = ['name']` whitelists the only mass-assignable column. `students()` declares a one-to-many relation to `User`; by Laravel convention it expects a `faculty_id` foreign key on the users table. Naming the relation `students` rather than `users` reflects the domain language of a campus app.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "app/Enums/ItemStatus.php": {
+      "overview": "A string-backed PHP enum listing the four lifecycle states of an item: available, reserved, given and expired. Models cast the `items.status` column to this enum, and policies and controllers compare against its cases. It is one of the lifecycle building blocks covered in tour step 5.",
+      "sections": [
+        {
+          "title": "Status cases",
+          "lineRange": [
+            5,
+            10
+          ],
+          "explanation": "Each case maps to the lowercase string stored in the database (the migration defaults `status` to `'available'`). Note that `Expired` can also be computed on the fly: `Item::effectiveStatus()` reports an Available item whose `available_until` date has passed as Expired, even if the stored value is still `available`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Translatable label",
+          "lineRange": [
+            12,
+            15
+          ],
+          "explanation": "`label()` passes the case name (e.g. `Available`) through Laravel's `__()` translation helper, so views can show a human-readable, localizable label without hardcoding strings.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "app/Enums/ItemCondition.php": {
+      "overview": "A string-backed enum describing the physical condition of a listed item: new, like new, used, or scraps. It is used for validation (`Rule::enum`) in item forms and browse filters. The `Scraps` case has special meaning in publishing, where scraps listings must include photos. Covered in tour step 5.",
+      "sections": [
+        {
+          "title": "Condition cases",
+          "lineRange": [
+            5,
+            10
+          ],
+          "explanation": "The backing values are snake_case strings stored in `items.condition`. `PublishItemRequest` checks `ItemCondition::Scraps->value` to require photos for irregular scrap pieces, tying back to ADR 0002 (measure the largest usable rectangle and show a photo).",
+          "tourOrder": 5
+        },
+        {
+          "title": "Label derived from value",
+          "lineRange": [
+            12,
+            15
+          ],
+          "explanation": "Unlike `ItemStatus`, this label is built from the backing value: `like_new` becomes `Like new` via `str_replace` and `ucfirst`, then is passed through `__()` for translation. This avoids showing the PascalCase case name `LikeNew` to users.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "app/Policies/ItemPolicy.php": {
+      "overview": "The authorization policy for items: who may view, create, edit, delete, request, or give away leftovers of an item. Controllers and the `PublishItemRequest` form request call these abilities through `Gate::authorize` and `$user->can`. It encodes several business rules from the ADRs, such as freezing items that have active requests. Covered in tour step 5.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Brings in the `ItemStatus` enum, the `Item` and `User` models, and `Response`, which lets a policy return richer results than a plain boolean.",
+          "tourOrder": 5
+        },
+        {
+          "title": "View: hide moderated items",
+          "lineRange": [
+            12,
+            15
+          ],
+          "explanation": "`view` accepts a nullable `?User`, so guests can see items. A hidden item (`hidden_at` set, e.g. by moderation) returns `Response::denyAsNotFound()`, which produces a 404 instead of a 403 so hidden listings do not reveal that they exist.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Create and leftovers",
+          "lineRange": [
+            17,
+            26
+          ],
+          "explanation": "Any non-blocked user may create an item. `giveAwayLeftovers` lets the receiver of a completed exchange republish leftover pieces: the user must be the item's `receiver_id`, the item must be `Given` with a `given_at` timestamp, and it must not be hidden.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Update and delete",
+          "lineRange": [
+            28,
+            38
+          ],
+          "explanation": "Only the owner may edit, and only while the item is Available or Expired and has no active requests (`requests()->active()->exists()`). This implements ADR 0004: item details stay fixed while a request is pending or accepted. `delete` simply reuses `update`, so the same rules apply.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Request an item",
+          "lineRange": [
+            40,
+            45
+          ],
+          "explanation": "A user may request an item if they are not blocked, are not the owner, the item is visible, its `effectiveStatus()` is Available (so date-expired items are excluded), and they do not already have an active request on it. This prevents duplicate requests from the same student.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "app/Http/Controllers/ItemController.php": {
+      "overview": "The HTTP controller for the item catalog: browsing with filters, viewing one item, and the create/edit/delete flow including publishing leftovers from a received item. It keeps actions thin, delegating validation to `PublishItemRequest`, authorization to `ItemPolicy`, and persistence to methods on the `Item` model (`publish`, `updateListing`, `remove`). This is the main file of tour step 6.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            13
+          ],
+          "explanation": "Pulls in the enums used for filter validation, the form request, the catalog models, and the `Gate` facade used for explicit authorization checks.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Browse page (index)",
+          "lineRange": [
+            17,
+            47
+          ],
+          "explanation": "Validates the query string (search text, category, material, condition, status, sort, and Size Finder dimensions). Status defaults to Available. The query eager-loads photos and material category to avoid N+1 queries, applies the `filter` scope defined on `Item`, orders newest first with `id` as a tie-breaker, and paginates 12 per page with `withQueryString()` so filters survive pagination links.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Show one item",
+          "lineRange": [
+            49,
+            62
+          ],
+          "explanation": "Authorizes `view` (hidden items 404), then eager-loads the receiver, the source item it was cut from, its visible leftovers, and Remade posts. The closures restrict `source` and `leftovers` to visible items so moderated listings do not leak through relations.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Create, edit, and leftover forms",
+          "lineRange": [
+            64,
+            90
+          ],
+          "explanation": "All three GET actions render the same form via the private `form()` helper. `createLeftover` pre-fills a new `Item` with the source's material and dimensions and associates the source, after checking both `view` and `giveAwayLeftovers` on the source item.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Store and update",
+          "lineRange": [
+            92,
+            115
+          ],
+          "explanation": "Both actions receive an already-authorized and validated `PublishItemRequest`. They pass validated data minus photos (`safe()->except('photos')`) and the uploaded files separately to `Item::publish` or `$item->updateListing`. The optional `?Item $source` lets the same `store` action serve both `/items` and the leftovers route.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Destroy",
+          "lineRange": [
+            117,
+            125
+          ],
+          "explanation": "Authorizes `delete` (same rules as update: owner, no active requests) and calls `$item->remove()`, which handles photo cleanup on the model side, then redirects to the browse page with a flash message.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Shared form helper",
+          "lineRange": [
+            127,
+            140
+          ],
+          "explanation": "Loads materials with their category for the dropdown. When the item is a leftover (`source_item_id` set), the list is narrowed to the source's material only, matching the validation rule that locks a leftover's `material_id`.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "app/Http/Requests/PublishItemRequest.php": {
+      "overview": "A Laravel form request used for creating, editing, and publishing leftover items. It centralizes both authorization (which policy ability applies depends on the route) and validation rules for the listing fields and photos. `ItemController::store` and `update` depend on it, as described in tour step 6.",
+      "sections": [
+        {
+          "title": "Imports",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "Uses both item enums for rule building, `Gate` for an explicit view check, and `Rule` for conditional and enum validation rules.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Route-dependent authorization",
+          "lineRange": [
+            14,
+            25
+          ],
+          "explanation": "If the route has a `source` parameter (leftover publishing), it first authorizes `view` on the source, then requires `giveAwayLeftovers`. Otherwise it checks `update` when editing an existing `item`, or `create` for a new listing. One request class thus serves three routes.",
+          "tourOrder": 6
+        },
+        {
+          "title": "WhatsApp number check",
+          "lineRange": [
+            27,
+            34
+          ],
+          "explanation": "An `after` hook adds a validation error when the user has no WhatsApp number on their profile. Publishing is blocked until contact details exist, presumably so requesters can coordinate pickup; the error tells the user to update their profile.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Photo rules",
+          "lineRange": [
+            36,
+            48
+          ],
+          "explanation": "`$linkedMaterial` resolves the material a leftover must keep (from the source, or from an existing leftover being edited). Photos are required for leftovers and for Scraps listings that do not already have photos, reflecting ADR 0002's requirement to photograph irregular scraps. Up to 5 images, each jpg/jpeg/png/webp up to 2 MB.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Listing field rules",
+          "lineRange": [
+            49,
+            64
+          ],
+          "explanation": "Text fields have length limits; `material_id` is locked to the linked material via `Rule::in` for leftovers, else must exist. Dimensions use bounded decimals, consistent with ADR 0002's single rectangle per item. `available_until` becomes required when re-listing an item whose effective status is Expired, and must not be in the past.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "app/Actions/OrderedPhotos.php": {
+      "overview": "A small helper that saves item photos in a fixed order inside a database transaction, and cleans up files on disk if anything fails. `Item::publish`, `updateListing`, and `remove` use it, so the controller in tour step 6 never touches storage directly. It solves the classic problem that file writes are not rolled back by a database transaction.",
+      "sections": [
+        {
+          "title": "Imports and state",
+          "lineRange": [
+            1,
+            16
+          ],
+          "explanation": "Keeps a list of `createdPaths` written during the current operation. The constructor is private, so instances can only be created through the static `transaction` entry point.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Transaction with file rollback",
+          "lineRange": [
+            18,
+            28
+          ],
+          "explanation": "Runs the caller's closure inside `DB::transaction`. If any exception escapes, the database rolls back and the catch block deletes every file this instance stored on the `public` disk before rethrowing. That keeps disk and database consistent without orphaned uploads.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Replace photos in order",
+          "lineRange": [
+            30,
+            43
+          ],
+          "explanation": "Removes existing photos, then stores each uploaded file and creates a row with its array index as `position`. A failed `store()` throws a validation error rather than silently skipping. Each new path is recorded so it can be cleaned up if the transaction later fails.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Deferred removal",
+          "lineRange": [
+            45,
+            52
+          ],
+          "explanation": "Deletes photo rows immediately but schedules the file deletion with `DB::afterCommit`. If the surrounding transaction rolls back, old files are kept, so a failed edit never leaves database rows pointing at deleted images.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "docs/adr/0002-use-one-usable-rectangle-per-item.md": {
+      "overview": "An architecture decision record explaining why every item is described by a single set of dimensions. It underpins the width/height/thickness columns, the Size Finder filter, and the photo requirement for scraps seen in tour step 6.",
+      "sections": [
+        {
+          "title": "Decision and trade-off",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "All pieces in an item share material and dimensions. For irregular scraps, the owner measures the largest intact rectangle and adds a photo. The record accepts that this may understate material (and therefore estimated weight) in exchange for never promising a cut that is not actually possible. In code, this shows up as single `width`/`height`/`thickness` fields and the Scraps photo rule in `PublishItemRequest`.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "docs/adr/0004-keep-item-details-fixed-during-requests.md": {
+      "overview": "An architecture decision record stating that item listings cannot be edited or deleted while any request is pending or accepted. It is enforced in `ItemPolicy::update`/`delete` and is relevant to the publishing flow in tour step 6.",
+      "sections": [
+        {
+          "title": "Decision and trade-off",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Requesters decide based on what the listing says, so the owner must resolve active requests before changing it. The cost is less flexibility for corrections; the benefit is that no per-requester versioning is needed. The code check is `! $item->requests()->active()->exists()` in `ItemPolicy::update`.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "database/migrations/2026_12_14_000100_create_catalog_tables.php": {
+      "overview": "Creates the catalog schema: categories, materials, items, and item photos. It is the heart of the database layer in tour step 7, defining the item lifecycle columns that the enums and policies rely on.",
+      "sections": [
+        {
+          "title": "Categories and materials",
+          "lineRange": [
+            11,
+            23
+          ],
+          "explanation": "Categories and materials both have unique names. Each material belongs to a category and stores a `density` (decimal 9,3), which the app uses together with item dimensions to compute an estimated weight (see ADR 0003 in tour step 9).",
+          "tourOrder": 7
+        },
+        {
+          "title": "Items table",
+          "lineRange": [
+            25,
+            48
+          ],
+          "explanation": "Items reference an owner, a material, an optional `source_item_id` (self-reference for leftovers), and an optional `receiver_id`. Dimensions follow ADR 0002's single rectangle. `estimated_weight` uses a wide decimal (22,9), while `reported_weight` is optional. `status` defaults to `available`, and `hidden_at` supports moderation. A composite index on `status`, `hidden_at`, `available_until` supports the browse query that filters on these columns.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Item photos",
+          "lineRange": [
+            50,
+            56
+          ],
+          "explanation": "Photos store a file path and a small integer `position`, which `OrderedPhotos` fills from upload order. `cascadeOnDelete` removes photo rows with their item; the files themselves are deleted by application code.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Rollback",
+          "lineRange": [
+            59,
+            65
+          ],
+          "explanation": "Drops tables in reverse dependency order (photos, items, materials, categories) so foreign key constraints do not block the rollback.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "database/migrations/2026_12_14_000201_create_requests_and_notifications.php": {
+      "overview": "Creates the `item_requests` table, which records a student asking for an item, and Laravel's standard `notifications` table for database notifications. These tables back the request and handover flows explained in tour steps 8 and 9.",
+      "sections": [
+        {
+          "title": "Item requests",
+          "lineRange": [
+            11,
+            19
+          ],
+          "explanation": "Each request links an item (deleted with it via `cascadeOnDelete`) and a requester, holds a message of up to 500 characters, and a `status` defaulting to `pending`. The composite index on `item_id`, `status`, `requester_id` matches the policy query that checks for an existing active request by a user on an item.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Notifications table",
+          "lineRange": [
+            21,
+            28
+          ],
+          "explanation": "This is the shape Laravel's database notification channel expects: a UUID primary key, the notification class in `type`, a polymorphic `notifiable` (via `morphs`), serialized `data`, and a `read_at` timestamp.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Rollback",
+          "lineRange": [
+            31,
+            35
+          ],
+          "explanation": "Drops both tables. There are no foreign keys between them, so order is not critical here.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "database/migrations/2026_12_14_000205_rate_limit_pickup_pin_attempts.php": {
+      "overview": "A follow-up migration that adds brute-force protection columns to `item_requests` for Pickup PIN verification. `CompleteHandover` uses these columns to lock an exchange for 10 minutes after 5 wrong PINs. It belongs to the schema step (tour step 7) and supports the handover flow in step 9.",
+      "sections": [
+        {
+          "title": "Add lockout columns",
+          "lineRange": [
+            9,
+            15
+          ],
+          "explanation": "`pin_failed_attempts` counts wrong PIN entries and `pin_locked_until` stores when a lockout ends. In `CompleteHandover`, a wrong PIN increments the counter, and after 5 failures it sets a lockout 10 minutes ahead; a correct PIN resets both. Storing this per exchange instead of per IP limits guessing against a single handover.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Rollback",
+          "lineRange": [
+            17,
+            22
+          ],
+          "explanation": "Drops both columns in one `dropColumn` call, restoring the previous `item_requests` shape.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "database/migrations/0001_01_01_000000_create_users_table.php": {
+      "overview": "The first migration in the project. It creates the faculties table, the users table that stores each student account, and Laravel's password_reset_tokens and sessions tables. It is the base of the schema covered in tour step 7: later catalog and request migrations reference users through foreign keys.",
+      "sections": [
+        {
+          "title": "Anonymous migration class",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "The file returns an anonymous class that extends Migration, the modern Laravel style that avoids class-name clashes between migrations. The `0001_01_01_000000` prefix makes it run before every dated migration.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Faculties and users tables",
+          "lineRange": [
+            12,
+            34
+          ],
+          "explanation": "`faculties` is created first because `users.faculty_id` uses `foreignId(...)->constrained()`, which needs the target table to exist. The default Laravel users table is extended with project fields: `major`, an optional `whatsapp` number (max 16 chars), an `avatar` path, and two flags, `is_admin` and `is_blocked`, which drive the CekAdmin and RejectBlockedAccounts middleware. Every user must belong to a faculty because the column is not nullable.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Password reset and sessions",
+          "lineRange": [
+            36,
+            49
+          ],
+          "explanation": "These are Laravel's standard support tables. `password_reset_tokens` is keyed by email, and `sessions` backs the database session driver, with an indexed `user_id` and `last_activity` so sessions can be looked up and expired.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Rollback",
+          "lineRange": [
+            55,
+            61
+          ],
+          "explanation": "`down()` drops the tables. `users` is dropped before `faculties` so the foreign key from users to faculties does not block the drop.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "app/Http/Controllers/ItemRequestController.php": {
+      "overview": "The HTTP layer for requests and reservations (tour step 8). Each method maps one POST route (send, accept, reject, withdraw, cancel, remind, verify) to a policy check and one call on the Item or ItemRequest model. The controller stays thin: state changes live in the ItemRequest model and in the CompleteHandover action.",
+      "sections": [
+        {
+          "title": "Sending a request",
+          "lineRange": [
+            14,
+            29
+          ],
+          "explanation": "`store` first runs `Gate::authorize('request', $item)`, which uses ItemPolicy. The message must be 10 to 500 characters, and a `quantity` field is explicitly `prohibited`, which enforces ADR 0001: a request always covers the whole item. The actual write happens in `Item::sendRequest`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Accept, reject, withdraw",
+          "lineRange": [
+            31,
+            59
+          ],
+          "explanation": "These three actions follow the same pattern: authorize with ItemRequestPolicy, call the matching model method, then redirect with a flash message. The model method checks the policy again under a row lock, so the controller check is a fast first gate and not the only one.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Cancel and remind",
+          "lineRange": [
+            61,
+            83
+          ],
+          "explanation": "`cancel` validates that the reason is one of the keys in `ItemRequest::CANCELLATION_REASONS` using `Rule::in`, so the list of valid reasons lives in one place on the model. `remind` passes the signed-in user so the model can notify the other party.",
+          "tourOrder": 8
+        },
+        {
+          "title": "PIN verification",
+          "lineRange": [
+            85,
+            97
+          ],
+          "explanation": "`verify` is where the owner types the receiver's pickup PIN. The regex `\\A[0-9]{4}\\z` accepts exactly four digits. The CompleteHandover action is injected by the service container, and all handover logic, including the PIN check and points, is delegated to it (tour step 9).",
+          "tourOrder": 9
+        },
+        {
+          "title": "Redirect helper",
+          "lineRange": [
+            99,
+            109
+          ],
+          "explanation": "`backToItem` reloads the item and sends the user to the dashboard if an admin has hidden it (`hidden_at` set), because hidden items return 404 on their detail page. Otherwise it goes back to the item page.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "app/Models/ItemRequest.php": {
+      "overview": "The Eloquent model for a student's request on an item, and the owner of the request state machine described in tour step 8. It defines cancellation reasons, casts (including an encrypted pickup PIN), relationships, query scopes, and transactional methods for accept, reject, withdraw, cancel and remind. Its row-locking helpers are also used by CompleteHandover in step 9.",
+      "sections": [
+        {
+          "title": "Cancellation reasons and hidden fields",
+          "lineRange": [
+            15,
+            28
+          ],
+          "explanation": "`CANCELLATION_REASONS` maps stored keys to labels and is reused by the controller's validation. `$fillable` only allows `requester_id` and `message`, so status and PIN fields cannot be mass-assigned. `$hidden` keeps the message, PIN, PIN fingerprint and cancellation reason out of JSON and array output, matching ADR 0005's rule that these are private.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Casts and relationships",
+          "lineRange": [
+            30,
+            49
+          ],
+          "explanation": "`status` is cast to the RequestStatus enum, and `pickup_pin` uses the `encrypted` cast, so the PIN is stored encrypted with the app key and decrypted on read. Lockout fields are cast to datetime and integer. Each request belongs to one item and one requester (via `requester_id`).",
+          "tourOrder": 8
+        },
+        {
+          "title": "Query scopes",
+          "lineRange": [
+            51,
+            61
+          ],
+          "explanation": "`active()` selects Pending and Accepted requests. `forDashboard()` eager-loads the item owner and requester and keeps requests that are either still active or about an item that is still visible, so old requests on hidden items drop off the dashboard.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Row locking helpers",
+          "lineRange": [
+            63,
+            86
+          ],
+          "explanation": "`lockForChange` reloads the item and then the request with `lockForUpdate()`, always in that order so two concurrent actions cannot deadlock. If an ability name is given, it re-runs the policy on the fresh locked rows, which closes the race where two people click at once. `withLockedExchange` wraps this in `DB::transaction` and passes the locked copy to a callback; CompleteHandover uses it.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Accept",
+          "lineRange": [
+            88,
+            107
+          ],
+          "explanation": "Inside one transaction, accepting marks the request Accepted, issues a pickup PIN, sets the item to Reserved, and notifies the requester. All other Pending requests on the same item are then rejected and notified, which enforces one receiver per item (ADR 0001).",
+          "tourOrder": 8
+        },
+        {
+          "title": "Reject, withdraw, cancel",
+          "lineRange": [
+            109,
+            145
+          ],
+          "explanation": "Each method locks and re-authorizes, then changes status. `cancel` also stores the reason and clears the PIN. It sets the item to Available and then to `effectiveStatus()`, so an item whose deadline has already passed becomes Expired rather than Available, as ADR 0005 describes. Both parties are notified of a cancellation.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Reminders",
+          "lineRange": [
+            147,
+            165
+          ],
+          "explanation": "`sendReminder` refuses with a validation error if a reminder was sent in the last 24 hours. Otherwise it records `reminded_at` and notifies whichever party is not the sender. The cooldown is per reservation, not per user.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Rejection, PIN issuing, cooldown check",
+          "lineRange": [
+            167,
+            189
+          ],
+          "explanation": "`markRejected` sets Rejected and notifies the requester. `issuePin` generates a random 4-digit PIN and an HMAC-SHA256 fingerprint of item id plus PIN keyed with the app key, and loops until no earlier request on the same item has that fingerprint. Because the PIN itself is cleared after cancellation or completion, the fingerprint is what prevents a PIN being reused on the same item. `reminderOnCooldown` uses the nullsafe operator so a never-reminded request returns false.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "app/Enums/RequestStatus.php": {
+      "overview": "A string-backed PHP enum listing every state a request can be in: Pending, Withdrawn, Accepted, Rejected, Cancelled and Completed. ItemRequest casts its status column to this enum, and the policy and model state machine in tour step 8 compare against these cases.",
+      "sections": [
+        {
+          "title": "Request states and label",
+          "lineRange": [
+            5,
+            18
+          ],
+          "explanation": "Each case stores a lowercase string in the database. Pending and Accepted are the active states (see `ItemRequest::scopeActive`); the rest are terminal. `label()` passes the case name through `__()` so the display text can be translated.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "app/Policies/ItemRequestPolicy.php": {
+      "overview": "Authorization rules for every request action in tour step 8, plus who may see the pickup PIN. Controllers call these through `Gate::authorize`, and ItemRequest calls them again on locked rows. Rules are built from small checks that reuse each other.",
+      "sections": [
+        {
+          "title": "Withdraw, reject, accept",
+          "lineRange": [
+            12,
+            27
+          ],
+          "explanation": "Only the requester can withdraw, and only the item owner can reject, both while the request is Pending. `accept` reuses `reject` and adds three conditions: the item is not hidden, its effective status is Available, and the requester is not blocked.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Viewing the PIN and verifying",
+          "lineRange": [
+            29,
+            39
+          ],
+          "explanation": "`viewPickup` lets only the accepted requester see the PIN, and only during an active reservation on a visible item. `verify` is the owner's side: the owner must not be blocked, and the same active-reservation and visibility checks apply. Together they implement the two-party check from ADR 0005.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Cancel, remind, active reservation",
+          "lineRange": [
+            41,
+            55
+          ],
+          "explanation": "Either participant may cancel an active reservation; `in_array` with strict mode compares the user id with both the requester and the owner. `remind` is the same as cancel but also requires the item to be visible. `isActiveReservation` requires both the request to be Accepted and the item to be Reserved, so a mismatch between the two rows blocks every action."
+        }
+      ]
+    },
+    "docs/adr/0001-one-receiver-per-item.md": {
+      "overview": "A short Architecture Decision Record stating that each item goes to exactly one receiver in full. It explains why request handling in tour step 8 has no quantities and why accepting one request rejects all others.",
+      "sections": [
+        {
+          "title": "Decision and rationale",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "A request covers the whole item, and owners who want to split materials post separate items. The stated reason is simplicity: no remaining-balance tracking, and each giveaway's impact is counted once. In the code this shows up as the `quantity => prohibited` rule in ItemRequestController and the reject-all-others loop in `ItemRequest::accept`.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "app/Actions/CompleteHandover.php": {
+      "overview": "A single-purpose action class that completes a handover once the owner enters the receiver's pickup PIN (tour step 9). It locks the request and item, enforces a PIN lockout, marks the request Completed and the item Given, writes Eco Point ledger rows, and notifies both students. ItemRequestController::verify calls it.",
+      "sections": [
+        {
+          "title": "Locked transaction and re-authorization",
+          "lineRange": [
+            18,
+            21
+          ],
+          "explanation": "`withLockedExchange` runs the callback in a transaction on row-locked copies of the request and item. The policy is re-checked for the owner on that fresh data with `Gate::forUser($owner)`. The callback returns a Throwable instead of throwing, for reasons explained at the end of the method.",
+          "tourOrder": 9
+        },
+        {
+          "title": "PIN lockout and checking",
+          "lineRange": [
+            23,
+            37
+          ],
+          "explanation": "If `pin_locked_until` is in the future, a 429 TooManyRequests exception is returned with the remaining seconds. The PIN is compared with `hash_equals`, a timing-safe comparison. Each wrong attempt increments a counter; if a previous lock had expired the counter restarts at 1. Five failures lock the PIN for 10 minutes.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Completing the exchange",
+          "lineRange": [
+            39,
+            49
+          ],
+          "explanation": "On a correct PIN the request becomes Completed, the PIN is cleared so it cannot be used again, and lockout fields reset. The item becomes Given, records the receiver and the given time.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Eco Point ledger entries",
+          "lineRange": [
+            51,
+            62
+          ],
+          "explanation": "Points are recorded as PointEntry rows, not stored as a total on the user: 10 for the owner (`verified_giveaway`) and 3 for the receiver (`verified_receipt`). If the item is an original, not a leftover from another item (`source_item_id` is null), the owner gets a bonus of 5 times the estimated weight, rounded. Using estimated weight follows ADR 0003.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Notifications and deferred error",
+          "lineRange": [
+            64,
+            74
+          ],
+          "explanation": "Both parties get an ExchangeNotice. A failure is thrown only after the transaction has committed. Throwing inside the transaction would roll back the incremented failed-attempt counter, which would make the lockout useless; the inline comment states this intent.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "app/Models/PointEntry.php": {
+      "overview": "The Eco Points ledger model (tour step 9). Each row records points awarded to a user for a reason, linked to an item or a Remade post. Totals and leaderboards are computed from these rows rather than from a stored balance.",
+      "sections": [
+        {
+          "title": "Fillable fields and relationships",
+          "lineRange": [
+            8,
+            21
+          ],
+          "explanation": "`$fillable` allows `user_id`, `reason`, `points`, `item_id` and `remade_post_id`, which matches how CompleteHandover creates entries with `PointEntry::create`. The model defines `user()` and `item()` relationships. There is no relationship method for `remade_post_id` in this file even though the column is fillable.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "app/Notifications/ExchangeNotice.php": {
+      "overview": "The single in-app notification used for exchange events such as request accepted or rejected, reservation cancelled, handover reminder and handover completed (tour steps 8 and 9). It is stored only in the database notifications table; no email is sent.",
+      "sections": [
+        {
+          "title": "Database-only notification",
+          "lineRange": [
+            8,
+            21
+          ],
+          "explanation": "The constructor uses promoted private properties for the item and a short message. `via` returns only `database`, so Laravel writes a row to the notifications table. `toArray` stores just the item id and message, which keeps private data such as the PIN out of notifications.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "docs/adr/0005-require-both-parties-to-confirm-handover.md": {
+      "overview": "The decision record behind the PIN-verified handover in tour step 9. It explains why an item becomes Given only when the owner enters a PIN shared by the receiver, and lists the consequences that the ItemRequest model, its policy and CompleteHandover implement.",
+      "sections": [
+        {
+          "title": "Decision",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Both students confirm at pickup: the receiver shares a four-digit PIN and the owner enters it. This prevents an owner from marking a handover with one click. Reminders exist because completion can be delayed.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Consequences",
+          "lineRange": [
+            5,
+            11
+          ],
+          "explanation": "Each point maps to code: a fresh PIN per reservation visible only to the requester (`issuePin`, `viewPickup`), a 24-hour reminder cooldown (`reminderOnCooldown`), points on verification (CompleteHandover), cancellation with a fixed list of reasons (`CANCELLATION_REASONS`), and cancellation returning the item to Available or Expired depending on the deadline (`effectiveStatus()` in `cancel`).",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "docs/adr/0003-use-estimated-weight-for-impact-and-scoring.md": {
+      "overview": "The decision record explaining why Eco Points, leaderboards and impact totals use an estimated weight computed from dimensions, material density and quantity, not the weight the owner types. It is the reason CompleteHandover's bonus uses `estimated_weight` (tour step 9).",
+      "sections": [
+        {
+          "title": "Decision and trade-off",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Owners may still report a total weight to help pickup planning, but scoring ignores it. The trade-off is stated openly: irregular scraps may be undercounted, but comparisons stay consistent and owners cannot inflate their score by typing a heavier weight.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "app/Http/Controllers/RemadePostController.php": {
+      "overview": "Controller for Remade Posts, where receivers show what they built from received items (tour step 10). It serves the filterable gallery, the detail page, and create, edit and delete flows. Writes are delegated to RemadePost model methods (`publish`, `updatePost`, `remove`) and permission checks to RemadePostPolicy.",
+      "sections": [
+        {
+          "title": "Gallery with filters",
+          "lineRange": [
+            15,
+            46
+          ],
+          "explanation": "Query filters are validated, including `exists` checks for material and faculty ids. Posts are eager-loaded with author, faculty, photos and only visible items. Filtering by material uses `whereHas` on visible items, and filtering by faculty uses `whereRelation` on the author. Sorting by `created_at` then `id` gives a stable order, and `withQueryString()` keeps filters on pagination links.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Create form",
+          "lineRange": [
+            48,
+            56
+          ],
+          "explanation": "The form lists only visible items the user has received, newest first. A fresh UUID `submissionKey` is passed to the form and sent back on submit, which suggests it is used to detect duplicate submissions; the deduplication logic itself is in `RemadePost::publish`, not in this file.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Publishing a post",
+          "lineRange": [
+            58,
+            75
+          ],
+          "explanation": "Validation combines shared rules with a required UUID `submission_key` and a non-empty list of distinct item ids. The controller does not check ownership of those items itself; that is left to `RemadePost::publish`. If the returned post is already soft-deleted (`trashed()`), the user is sent to the dashboard instead of the post page.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Show and edit",
+          "lineRange": [
+            77,
+            103
+          ],
+          "explanation": "`show` loads visible items with their material and their visible leftovers, newest first, so readers can see what was passed on afterwards. `edit` requires the `update` ability on the post before loading the form.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Update and delete",
+          "lineRange": [
+            105,
+            125
+          ],
+          "explanation": "Both actions authorize through RemadePostPolicy first. Update uses the shared rules with photos marked `sometimes`, so editing text alone does not force new photos. Delete calls `remove()`, which per tour step 10 handles the soft delete and the Eco Points take-back.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Shared validation rules",
+          "lineRange": [
+            127,
+            136
+          ],
+          "explanation": "One helper builds the rules for store and update, with the photos rule prefixed by `required` or `sometimes`. Posts allow 1 to 5 photos, each a jpg, jpeg, png or webp image up to 2 MB, with a caption of 10 to 1000 characters.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "app/Models/RemadePost.php": {
+      "overview": "Eloquent model for a Remade post: a student's showcase of something they built from items they received. Besides relationships it owns the whole write lifecycle (publish, update, remove) so that points, photos and item links always change together inside one transaction. It is the centrepiece of tour step 10 and implements the scoring rule described in ADR 0007.",
+      "sections": [
+        {
+          "title": "Class setup and reward constant",
+          "lineRange": [
+            1,
+            21
+          ],
+          "explanation": "The model uses `SoftDeletes`, so deleted posts stay in the table with a `deleted_at` timestamp. `PUBLISH_POINTS = 15` is the single source of truth for the Eco Points reward; both the award and the reversal reference it. `$fillable` deliberately excludes `author_id`, so the author can only be set through `associate()`, never through mass assignment from request data.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Relationships",
+          "lineRange": [
+            23,
+            36
+          ],
+          "explanation": "A post belongs to an `author` (a `User` via `author_id`), links to many `Item`s through a pivot table (`belongsToMany`), and has many photos. The `photos()` relation always orders by `position` then `id`, so the display order chosen by the student is preserved and ties are deterministic.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Publishing a post",
+          "lineRange": [
+            38,
+            74
+          ],
+          "explanation": "`publish()` runs inside `OrderedPhotos::transaction('projects', ...)`, which also manages the uploaded photo files. It first locks the author row so concurrent submissions from the same user serialize, then uses `submission_key` (checked `withTrashed`) to make the operation idempotent: a double click returns the existing post instead of creating a second one. Only items that are visible and were received by the author via a verified handover are accepted; if any requested id is missing the whole publish fails with a validation error. Finally it attaches the items, saves photos and writes a `remade_published` point entry tied to the post id.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Editing a post",
+          "lineRange": [
+            76,
+            87
+          ],
+          "explanation": "`updatePost()` re-reads the row with a lock and updates title and caption. Photos are only replaced when the request actually included a `photos` key, so editing text does not wipe existing images. No point entry is written here, matching ADR 0007's rule that editing leaves the reward unchanged.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Removing a post",
+          "lineRange": [
+            89,
+            103
+          ],
+          "explanation": "`remove()` writes a negative `remade_deleted` ledger entry of `-PUBLISH_POINTS` rather than deleting the original reward, so the points history stays auditable. It then removes photo files, detaches items from the pivot and soft-deletes the post, all in one `DB::transaction` so a failure cannot leave points reversed without the post being gone (or vice versa).",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "app/Policies/RemadePostPolicy.php": {
+      "overview": "Authorization policy for Remade posts. It decides who may edit or delete a post: only its author, and only while that author is not blocked. Controllers in tour step 10 rely on it so ownership checks are not scattered across actions.",
+      "sections": [
+        {
+          "title": "Update rule",
+          "lineRange": [
+            1,
+            13
+          ],
+          "explanation": "`update()` returns true only when the user is not blocked and the post's `author_id` matches the user's id. The strict `===` comparison works because both values are integers cast by Eloquent. Blocking a user therefore immediately removes their ability to change their own posts.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Delete reuses update",
+          "lineRange": [
+            15,
+            19
+          ],
+          "explanation": "`delete()` simply delegates to `update()`, so the two permissions can never drift apart. There is no admin override in this policy; whether admins can delete posts elsewhere is not visible in this file.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "docs/adr/0007-credit-remade-posts.md": {
+      "overview": "Architecture Decision Record explaining how Eco Points are awarded for Remade posts. It is the rationale behind `RemadePost::PUBLISH_POINTS` and the publish/remove ledger entries covered in tour step 10.",
+      "sections": [
+        {
+          "title": "Decision",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Because items and projects have a many-to-many relationship, points are awarded per published post (15 once), not per item featured. This lets a student earn credit for several distinct projects built from the same giveaway, and avoids inflating rewards by tagging many items in one post.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Consequences",
+          "lineRange": [
+            5,
+            7
+          ],
+          "explanation": "Editing never changes the reward, while deleting reverses exactly 15 points regardless of other posts sharing the item. Each reward and reversal is linked to the post in the points ledger, which matches the `remade_post_id` written by `RemadePost::publish()` and `remove()`.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "app/Queries/CommunityImpact.php": {
+      "overview": "A query object that computes impact statistics (kilograms of material saved, verified handovers, Remade projects, Eco Points) for the whole campus, a single student, all students, and all faculties. Home, Dashboard-adjacent profile pages and the Leaderboard all read from it, so impact numbers are defined in one place. It is the core of tour step 11.",
+      "sections": [
+        {
+          "title": "Campus totals",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "`campus()` returns three headline figures: summed `estimated_weight` of original given items, count of verified handovers, and total Remade posts. Using estimated rather than reported weight follows the scoring choice in ADR 0003 (referenced by tour step 9). `RemadePost::count()` excludes soft-deleted posts automatically.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Per-student impact",
+          "lineRange": [
+            24,
+            35
+          ],
+          "explanation": "`forStudent()` reuses the `students()` aggregate filtered to one user, so a profile shows exactly the same materials and points numbers as the leaderboard. Handovers count items where the student was either giver or receiver. `firstOrFail()` means a missing user produces a 404 rather than empty stats.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Student ranking query",
+          "lineRange": [
+            37,
+            50
+          ],
+          "explanation": "Two grouped subqueries are built, one summing material weight per owner and one summing ledger points per user, and then left-joined onto `users`. `COALESCE(..., 0)` ensures students with no items or no points still appear with zeros. Returning a `Builder` instead of results lets callers add their own ordering, eager loading and pagination.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Faculty ranking query",
+          "lineRange": [
+            52,
+            59
+          ],
+          "explanation": "`faculties()` nests the entire `students()` query as a subquery and sums it per faculty. Because the join is a left join, faculties with no active students still show with zero totals. Ordering is again left to the caller.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Item filters",
+          "lineRange": [
+            61,
+            70
+          ],
+          "explanation": "`verifiedItems()` defines a completed handover: status `Given` with both `given_at` and `receiver_id` set. `originalItems()` further excludes items that have a `source_item_id`, so derived/relisted items are not double-counted when summing saved material. These two private helpers are the single definition of what counts toward impact.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "app/Http/Controllers/DashboardController.php": {
+      "overview": "Controller for the signed-in student's personal dashboard and notifications inbox. It gathers the user's listings, incoming and outgoing requests, points, received items and Remade projects into one view. It appears in tour step 11 as the personal counterpart to the community-wide impact pages.",
+      "sections": [
+        {
+          "title": "Filter validation and own items",
+          "lineRange": [
+            1,
+            23
+          ],
+          "explanation": "`index()` validates the optional `incoming` and `outgoing` query parameters against the four request statuses, so arbitrary strings are rejected before use. It then loads the user's visible items with `material.category` eager-loaded to avoid N+1 queries in the next step.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Material family summary",
+          "lineRange": [
+            25,
+            35
+          ],
+          "explanation": "The already-loaded items are grouped in memory by category name, producing count and total kilograms per family, sorted heaviest first. Note it uses `reported_weight` when present and falls back to `estimated_weight`, unlike `CommunityImpact` which always uses estimated weight; so dashboard kg can differ from leaderboard kg.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Requests and view data",
+          "lineRange": [
+            37,
+            57
+          ],
+          "explanation": "Incoming requests are those on items the user owns; outgoing are those the user made. Both are fetched in full, then filtered in memory with `when()` so `countBy('status.value')` can still report totals for every status on the filter buttons. Points are the raw sum of the user's ledger entries, and received items and own Remade projects are loaded for their own panels.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Notifications",
+          "lineRange": [
+            59,
+            80
+          ],
+          "explanation": "`notifications()` paginates the user's database notifications 20 at a time and batch-loads the referenced items with one `whereKey` query keyed by id, avoiding per-row lookups. `readNotifications()` marks every unread notification as read in a single update and redirects back to the list.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "app/Http/Controllers/LeaderboardController.php": {
+      "overview": "Single-action controller for the public leaderboard page. It asks `CommunityImpact` for campus totals plus faculty and student rankings and adds ordering and pagination. It is part of tour step 11.",
+      "sections": [
+        {
+          "title": "Leaderboard index",
+          "lineRange": [
+            1,
+            20
+          ],
+          "explanation": "`CommunityImpact` is injected by Laravel's container. Faculties and students are ranked by Eco Points first, then materials saved, then name and id as tie-breakers, which gives a stable, deterministic order across page loads. Students are paginated 12 per page and eager-load `faculty` for display; faculties are returned unpaginated.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "app/Http/Controllers/HomeController.php": {
+      "overview": "Controller for the landing page. It combines campus-wide impact figures, the newest Remade post and the three newest available items into the `welcome` view. It shows how `CommunityImpact` is reused outside the leaderboard (tour step 11).",
+      "sections": [
+        {
+          "title": "Home page data",
+          "lineRange": [
+            1,
+            20
+          ],
+          "explanation": "`index()` reads `campus()` totals and the latest Remade post with its photos. It also loads three `available()` items with material category and photos eager-loaded. Ordering by `latest()` then `latest('id')` breaks ties when two rows share a creation timestamp, keeping the homepage deterministic.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "app/Http/Controllers/Auth/GitHubController.php": {
+      "overview": "Implements 'Login with GitHub' using Laravel Socialite. Returning users (matched by GitHub id or email) are signed in immediately; new users are sent to a finish-signup form because Offcut requires a faculty and major. It is the main file of tour step 12 and depends on the `github` entry in `config/services.php`.",
+      "sections": [
+        {
+          "title": "Purpose and redirect",
+          "lineRange": [
+            1,
+            26
+          ],
+          "explanation": "The docblock describes the two-path flow and that pending GitHub data waits in the session under `github_signup`. `redirect()` hands the browser off to GitHub's OAuth consent screen via Socialite.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Callback for existing users",
+          "lineRange": [
+            28,
+            51
+          ],
+          "explanation": "Any Socialite failure (user cancels, bad state) is caught and turned into a friendly login error. A user is looked up by `github_id`, falling back to email, which links a password-registered account to GitHub on first use via `forceFill`. Blocked users are refused, and successful logins regenerate the session id to prevent session fixation before redirecting to the intended page.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Callback for new users",
+          "lineRange": [
+            53,
+            60
+          ],
+          "explanation": "When no account matches, the GitHub id, display name (falling back to nickname) and email are stored in the session and the user is redirected to the completion form. No database row is created yet, so abandoned sign-ups leave nothing behind.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Finish-signup form",
+          "lineRange": [
+            62,
+            73
+          ],
+          "explanation": "`create()` refuses to show the form unless `github_signup` exists in the session, preventing direct access. It passes the pending GitHub details and the faculty list to `auth.github-complete`.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Creating the account",
+          "lineRange": [
+            75,
+            97
+          ],
+          "explanation": "`store()` re-checks the session, validates name, faculty, major and a unique email, then creates the user with the GitHub id merged in. The GitHub id comes from the session, not the form, so it cannot be forged by the client. The session key is cleared, the user is logged in with a regenerated session and sent to their profile with a welcome message.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "app/Http/Controllers/Auth/RegisterController.php": {
+      "overview": "Email-and-password registration built on Laravel UI's `RegistersUsers` trait. It customizes the form, validation, user creation and post-signup redirect so new students supply faculty and major. Part of tour step 12 alongside GitHub login.",
+      "sections": [
+        {
+          "title": "Trait and form",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "`RegistersUsers` provides the GET/POST registration flow; this class overrides `showRegistrationForm()` to pass the faculty list to `auth.register`. `$redirectTo` is set to `/profile/edit`, though the custom `registered()` hook below returns its own redirect and effectively takes precedence.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Validation and creation",
+          "lineRange": [
+            24,
+            38
+          ],
+          "explanation": "Validation mirrors the GitHub completion form, plus a confirmed password of at least 8 characters. `create()` uses `Arr::only` to whitelist fields before `User::create`, so extra request fields cannot be mass-assigned. Password hashing is not done here; it presumably relies on a cast on the `User` model (unverified from this file).",
+          "tourOrder": 12
+        },
+        {
+          "title": "Post-registration redirect",
+          "lineRange": [
+            40,
+            45
+          ],
+          "explanation": "`registered()` sends the new student to the profile editor with a flash message prompting them to add a WhatsApp number, which the message says is needed to offer materials.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "app/Http/Controllers/ProfileController.php": {
+      "overview": "Handles the signed-in user's profile editor and the public student profile page. Profile saving delegates the actual work (including avatar handling) to `User::updateProfile`. Part of tour step 12, and it reuses `CommunityImpact` for per-student stats.",
+      "sections": [
+        {
+          "title": "Edit form",
+          "lineRange": [
+            1,
+            20
+          ],
+          "explanation": "`edit()` renders `profiles.edit` with the current user and the faculty list for the dropdown.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Public profile",
+          "lineRange": [
+            22,
+            31
+          ],
+          "explanation": "`show()` uses route model binding for `{user}` and `CommunityImpact::forStudent()` so profile numbers match the leaderboard. The user's visible items are paginated 12 per page under a custom `offers` page parameter, which avoids clashing with other pagination on the same page.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Saving the profile",
+          "lineRange": [
+            33,
+            51
+          ],
+          "explanation": "`update()` validates name, faculty, major, an optional image avatar up to 2 MB, a `remove_avatar` flag, and a WhatsApp number in an international-digits format with a custom error message. It passes validated data, the uploaded file and the remove flag to `User::updateProfile`, keeping file storage logic out of the controller.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "config/services.php": {
+      "overview": "Laravel's standard third-party credentials file. Most entries are framework defaults; the project-specific addition is the `github` block that Socialite reads for 'Login with GitHub' (tour step 12).",
+      "sections": [
+        {
+          "title": "Default service stubs",
+          "lineRange": [
+            1,
+            36
+          ],
+          "explanation": "Postmark, SES, Resend and Slack entries are Laravel defaults that read from environment variables. Nothing in this file shows them being used by the app; whether any are active depends on mail/notification config (unverified here).",
+          "tourOrder": 12
+        },
+        {
+          "title": "GitHub OAuth credentials",
+          "lineRange": [
+            38,
+            45
+          ],
+          "explanation": "`client_id` and `client_secret` come from `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, keeping secrets out of source control. The redirect defaults to the relative path `/auth/github/callback`, which must match the callback URL registered with GitHub and the route handled by `GitHubController::callback`.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "app/Http/Controllers/ItemReportController.php": {
+      "overview": "Lets a student flag an item for admin review. It authorizes, validates and then delegates to `Item::report()`. It is the student-facing entry point of the moderation flow in tour step 13.",
+      "sections": [
+        {
+          "title": "Storing a report",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "`Gate::authorize('view', $item)` ensures a user can only report items they are allowed to see. Validation uses a named error bag `itemReport` so report form errors don't collide with other forms on the item page, and `Rule::enum(ItemReportReason::class)` restricts reasons to the enum's values. The report creation itself lives in `Item::report()`, after which the user is redirected back to the item with a status message.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "app/Models/ItemReport.php": {
+      "overview": "Eloquent model for a user's report against an Item, used by the moderation flow (tour step 13). Besides its relations, it holds the one piece of real moderation logic: `markReviewed`, which marks a report as reviewed and can hide the reported Item while moving its photos out of public storage. If something fails, the photo move is undone.",
+      "sections": [
+        {
+          "title": "Fields, casts and relations",
+          "lineRange": [
+            13,
+            30
+          ],
+          "explanation": "`$fillable` lists the columns that can be mass-assigned, including a copied `item_title`. The copy lets a report keep its subject's name even if the item is gone. `reason` is cast to the `ItemReportReason` enum and `reviewed_at` to a datetime. `item()` and `reporter()` are plain `belongsTo` relations. The reporter uses the custom foreign key `reporter_id`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "markReviewed transaction",
+          "lineRange": [
+            32,
+            72
+          ],
+          "explanation": "Everything runs inside `DB::transaction` with `lockForUpdate`. The Item is locked before the report, and the comment says this matches the order used when an Item is deleted, which avoids deadlocks. Hiding an Item that no longer exists throws a `ValidationException`. `hidden_at` and `reviewed_at` are only set when still null, so running it twice changes nothing. Moving files is not covered by the database rollback, so the `catch` block restores the archived photos by hand before rethrowing the error.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Archiving photos privately",
+          "lineRange": [
+            74,
+            95
+          ],
+          "explanation": "Each photo is copied from the `public` disk to `hidden-items/<path>` on the private `local` disk and then deleted from the public disk. The function records each move in `$archivedPhotos` (passed by reference) as soon as the copy succeeds. That way, a failed delete afterwards can still be rolled back. A photo that is missing from the public disk is skipped instead of causing an error."
+        },
+        {
+          "title": "Restoring photos on failure",
+          "lineRange": [
+            97,
+            116
+          ],
+          "explanation": "This is the undo step. It re-locks the Item through the `visible()` scope and gives up if the item is no longer visible. It only restores paths that still belong to the item's photos (`intersect`). The private copy is deleted only once the public file exists again, so a failed restore never loses the only copy."
+        }
+      ]
+    },
+    "app/Http/Controllers/Admin/ReportController.php": {
+      "overview": "Admin controller for the report queue at `/admin`. It lists Item reports with unreviewed ones first, and handles the admin's choice to just mark a report reviewed or to also hide the item. The actual work is done by `ItemReport::markReviewed`. Routes reach it through the `admin` route group protected by `auth` and the `admin` middleware alias (tour step 13).",
+      "sections": [
+        {
+          "title": "Report queue listing",
+          "lineRange": [
+            11,
+            21
+          ],
+          "explanation": "Reports are loaded together with their `item` and `reporter` so the view does not run one extra query per row (the N+1 problem). A raw `CASE WHEN reviewed_at IS NULL` ordering puts unreviewed reports first, then newest first by id. Results come 15 per page into the `admin.index` view.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Review or hide action",
+          "lineRange": [
+            23,
+            36
+          ],
+          "explanation": "The form sends `action`, which validation limits to `review` or `hide`. The controller turns it into a boolean and calls `markReviewed`, which can throw a `ValidationException`. Laravel turns that exception into a redirect back with errors. On success the admin is redirected back to the queue with a status flash message, which the layout shows.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "app/Http/Controllers/Admin/UserController.php": {
+      "overview": "Admin controller for account management. It lists all users and lets an admin block one. Blocking only sets `is_blocked`. The tour pairs this with the `RejectBlockedAccounts` middleware, which acts on that flag (tour step 13).",
+      "sections": [
+        {
+          "title": "User list",
+          "lineRange": [
+            11,
+            17
+          ],
+          "explanation": "Users are loaded with their `faculty` and sorted by name, with `id` as a tie-breaker so page boundaries stay stable. They come 20 per page into the `admin.users` view.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Blocking an account",
+          "lineRange": [
+            19,
+            28
+          ],
+          "explanation": "`abort_if` stops an admin from blocking their own account and returns a 403. The method then sets `is_blocked = true` and saves. Nothing here unblocks an account, so this controller offers no way to undo a block. Its route only accepts PUT, matching the recent commit that switched update forms to PUT.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "resources/views/layouts/app.blade.php": {
+      "overview": "The shared Blade layout that every page extends. It provides the HTML shell, the theme setup that runs before the page draws, the Vite asset tags, the main navigation, flash and error messages, and the footer. Child views fill in the `title` and `content` sections (tour step 14).",
+      "sections": [
+        {
+          "title": "Head and early theme script",
+          "lineRange": [
+            1,
+            17
+          ],
+          "explanation": "The `lang` attribute comes from the app locale. A small inline script reads `offcut-theme` from `localStorage`, falling back to the device's `prefers-color-scheme`, and sets `data-bs-theme` on `<html>` before anything is drawn. This avoids a flash of the wrong theme. The `try/catch` covers browsers that block storage. `@vite` then injects the compiled CSS and JS.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Header and navigation",
+          "lineRange": [
+            18,
+            76
+          ],
+          "explanation": "The header starts with a skip link for keyboard users, then the wordmark, the theme toggle (`data-theme-toggle`, which `app.js` connects), and a Bootstrap collapsing navbar. The Gallery link only appears when `Route::has('projects.index')` is true. Active links get `aria-current`. Signed-in users see Dashboard, an optional notification bell (`@includeIf`), and an account dropdown. The Admin link inside it is gated by `@can('moderate')`. Signing out is a POST form with `@csrf`. Guests see a Join button instead. Nav labels come from `nav.*` translation keys.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Main content and messages",
+          "lineRange": [
+            78,
+            90
+          ],
+          "explanation": "The `<main>` element is the skip link's target (`tabindex=-1` lets it receive focus). Every page gets the `session('status')` flash message, which controllers set with `->with('status', ...)`, and a list of validation errors. Both carry ARIA roles. Then `@yield('content')` inserts the page itself.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Footer",
+          "lineRange": [
+            92,
+            102
+          ],
+          "explanation": "The footer repeats the wordmark and shows the campus name from `config('offcut.campus')`, defaulting to BINUS University Alam Sutera."
+        }
+      ]
+    },
+    "resources/views/items/index.blade.php": {
+      "overview": "The browse page for available materials (`items.index`). It shows a filter form in the sidebar, with a size finder, quick links by material family, and more filters, next to a paginated grid of item cards. This is the main example in the views tour step (14). It reads the request query string to keep filter values filled in after each search.",
+      "sections": [
+        {
+          "title": "Page header",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "The page extends `layouts.app`, sets a translated title, and links to `items.create` so users can offer an item. All visible text goes through `__()` so it can be translated.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Size Finder and material key",
+          "lineRange": [
+            12,
+            46
+          ],
+          "explanation": "This is a GET form, so every filter ends up in the URL and the page can be bookmarked. Width and height are minimums in cm, and thickness is an exact value in mm. The text says both orientations are checked, which the controller handles. The material-family links use `fullUrlWithQuery` to set `category_id` and reset `page` while keeping the other filters. They expose `data-material` slugs that the CSS uses for each material's colour.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Collapsible extra filters",
+          "lineRange": [
+            48,
+            98
+          ],
+          "explanation": "On small screens a Bootstrap collapse hides the extra filters. On large screens `d-lg-flex` always shows them. The condition and status dropdowns are built from `ItemCondition::cases()` and `ItemStatus::cases()`, so new enum cases appear automatically. The status dropdown compares against a `$status` variable passed in by the controller rather than the raw request value. Sort offers `newest` or `ending_soon`."
+        },
+        {
+          "title": "Results grid and pagination",
+          "lineRange": [
+            100,
+            120
+          ],
+          "explanation": "The heading uses `trans_choice` to get the singular or plural form. When a size was entered, a summary chip shows it with trailing zeros removed. Each card is drawn by `items.card` with a `rotated` flag that is true when the item only fits the requested size when turned sideways. `@forelse` shows a message when nothing matches, and `$items->links()` draws the pagination.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "resources/js/app.js": {
+      "overview": "The only JavaScript file in the app, bundled by Vite. It loads Bootstrap's JavaScript (dropdowns and collapses) and adds the light/dark theme switch. It works with the inline script in the layout, which picks the starting theme (tour step 14).",
+      "sections": [
+        {
+          "title": "Bootstrap import and setup",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "`import 'bootstrap'` makes the `data-bs-toggle` attributes used in the layout and views work. `applyTheme` sets `data-bs-theme` and keeps the toggle's `aria-pressed` in sync. The `?.` means the script still runs on pages without the button. `savedTheme` wraps `localStorage` in try/catch because some private-browsing modes throw an error on storage access. The first call to `applyTheme` keeps whatever theme the inline head script already chose.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Toggle and system changes",
+          "lineRange": [
+            20,
+            28
+          ],
+          "explanation": "Clicking the toggle switches the theme and saves the choice. If saving fails, the theme still changes for the current page. The `media` listener follows changes to the operating system's dark-mode setting, but only when the user has not saved a choice.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "resources/css/app.css": {
+      "overview": "The app's single stylesheet, built on top of Bootstrap and the Archivo variable font. Its design idea is a green cutting mat with a yellow ruler. Most of it adjusts Bootstrap through CSS variables instead of replacing components. The file is organised into commented sections per page or feature, with dark mode near the end (tour step 14).",
+      "sections": [
+        {
+          "title": "Imports and design tokens",
+          "lineRange": [
+            1,
+            55
+          ],
+          "explanation": "It imports the Archivo font and Bootstrap's compiled CSS, then defines the `--oc-*` design tokens (colours, rounded corners, font). Older `--offcut-*` names are kept as aliases so older views still look right. Bootstrap's own variables such as `--bs-body-bg` are pointed at these tokens, so the theme applies across all Bootstrap components.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Base, header, footer",
+          "lineRange": [
+            56,
+            308
+          ],
+          "explanation": "Base rules make room for the sticky header when the page scrolls to a target, and bring back one strong keyboard focus outline, because Bootstrap replaces outlines with faint shadows. The header section draws the logo mark (a sheet with a cut corner) and handles navbar layout at the 1200px breakpoint. The footer section is short."
+        },
+        {
+          "title": "Bootstrap tuning and status pills",
+          "lineRange": [
+            309,
+            533
+          ],
+          "explanation": "Buttons, cards, forms and similar components are adjusted through their `--bs-*` variables. Small buttons keep a 44px height so they stay easy to tap. Status pills give every item and request status one fixed colour that is used everywhere."
+        },
+        {
+          "title": "Page-specific sections",
+          "lineRange": [
+            534,
+            1949
+          ],
+          "explanation": "Sections for the cutting-mat surface, the to-scale dimension glyph, item cards, home, impact numbers, browse and size finder, item detail, requests and handover, dashboard, profile, leaderboard, posting an item, the Remade gallery, the reuse chain, notifications, and admin tables. The admin tables turn into cards on phones. Size drawings follow the stated design idea that measurements are drawn rather than only listed. There is also a `prefers-reduced-motion` rule."
+        },
+        {
+          "title": "Material colours",
+          "lineRange": [
+            1950,
+            2017
+          ],
+          "explanation": "`[data-material]` selectors give each material family its own colours (wood, plastic, paper and others): `--oc-mc` for edges, `--oc-mx` for text and `--oc-mt` for the soft background. The comment says the text colour reaches a 7:1 contrast ratio. Families an admin adds later fall back to mat green. These connect to the `data-material` slugs used in the browse view."
+        },
+        {
+          "title": "Night mat dark mode",
+          "lineRange": [
+            2018,
+            2138
+          ],
+          "explanation": "This section applies when `data-bs-theme='dark'` is on `<html>`, which the layout script and `app.js` set. It redefines the tokens for a dark green background and turns primary actions ruler-yellow. It also re-colours forms, dropdowns, pagination and status pills. Light pills are kept on photos for readability.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Theme switch and shared shells",
+          "lineRange": [
+            2139,
+            2220
+          ],
+          "explanation": "This shows the sun or moon icon depending on the theme. It also contains shared layouts for the sign-in and register cards, the photo carousel, single-card form pages, and the sticky left column on the leaderboard."
+        }
+      ]
+    },
+    "vite.config.js": {
+      "overview": "The Vite build configuration. It uses the official Laravel plugin to bundle the two frontend entry files that the layout's `@vite` directive loads (tour step 14).",
+      "sections": [
+        {
+          "title": "Laravel Vite plugin",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "The plugin's `input` lists exactly `resources/css/app.css` and `resources/js/app.js`, which must match the `@vite([...])` call in `layouts/app.blade.php`. `refresh: true` reloads the browser during development when Blade views or routes change. The production build output (`public/build`) is what `Dockerfile.vercel` copies into the runtime image.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "tests/Feature/ExchangeTest.php": {
+      "overview": "A Pest feature test file covering the whole exchange flow: requesting, rejecting and withdrawing, accepting (reservation), cancelling, reminders, PIN-verified handover with Eco Points, PIN rate limiting, contact-detail privacy, and notifications. It tests through real HTTP routes, and is the main example in the testing step of the tour (15).",
+      "sections": [
+        {
+          "title": "Dashboard smoke test and fixtures",
+          "lineRange": [
+            1,
+            23
+          ],
+          "explanation": "The first test checks that `/dashboard` requires login and only shows the signed-in user's own items. It is placed before `beforeEach`, but Pest still runs the hook before it. `beforeEach` creates an owner with a WhatsApp number, their item (`reported_weight` 9), a requesting student, a competing user, the item URL and a valid message.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Requesting and its rules",
+          "lineRange": [
+            25,
+            41
+          ],
+          "explanation": "This checks that guests are redirected, owners cannot request their own item, the message must be 10 to 500 characters, an extra `quantity` field is rejected, and a second request is forbidden. It also checks that request messages are only visible to the owner. Once a request is pending, the owner can no longer edit or delete the item. That matches the ADR rule that item details stay fixed during requests.",
+          "tourOrder": 15
+        },
+        {
+          "title": "requestItemAs helper",
+          "lineRange": [
+            43,
+            51
+          ],
+          "explanation": "`requestItemAs` posts a request as the given user, then uses a regex on the rendered item page to find the `/requests/{id}` URL from the withdraw form's `action`. Getting URLs from real HTML means the tests use the app the way a browser would, but they break if that markup changes.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Withdraw and reject",
+          "lineRange": [
+            53,
+            66
+          ],
+          "explanation": "Only the requester can withdraw and only the owner can reject. Anyone else gets 403. Rejecting notifies the requester. The owner can edit the item again only once no requests are pending, which matches the ADR rule that item details stay fixed during requests.",
+          "tourOrder": 15
+        },
+        {
+          "title": "reserveItem helper",
+          "lineRange": [
+            68,
+            76
+          ],
+          "explanation": "`reserveItem` requests the item as the student, has the owner accept it, then reads the 4-digit pickup PIN from the student's view of the item page. It returns both the request URL and the PIN.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Accept and privacy",
+          "lineRange": [
+            78,
+            93
+          ],
+          "explanation": "Accepting one requester automatically rejects the others, and the same request cannot be accepted again. The PIN and the owner's WhatsApp link are shown only to the two people in the exchange. Other users only see the item as Reserved and cannot request it.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Cancellation, reminders, handover",
+          "lineRange": [
+            95,
+            158
+          ],
+          "explanation": "Cancelling requires a reason from a fixed list and makes the item available again, or Expired after the `available_until` date. Reminders share one 24-hour cooldown between both people, tested exactly with `travel(1439)->minutes()`. Completing the handover needs the currently active PIN. It gives the owner 15 and the student 3 Eco Points for 9 kg and sends one notification each.",
+          "tourOrder": 15
+        },
+        {
+          "title": "PIN throttling, contact, inbox",
+          "lineRange": [
+            160,
+            202
+          ],
+          "explanation": "After five wrong PIN guesses the next attempt returns 429 Too Many Requests, even with the correct PIN. After 10 minutes the correct PIN works again. The owner cannot remove their WhatsApp number while an item or request is active. The last test covers unread notification counts and marking all as read.",
+          "tourOrder": 15
+        }
+      ]
+    },
+    "phpunit.xml": {
+      "overview": "PHPUnit/Pest configuration. It defines a single Feature test suite and an isolated test environment: in-memory SQLite plus in-memory cache, session and mail (tour step 15).",
+      "sections": [
+        {
+          "title": "Suites and coverage source",
+          "lineRange": [
+            1,
+            16
+          ],
+          "explanation": "Composer's autoloader is loaded first. Only `tests/Feature` is registered as a suite, so there is no Unit suite. `<source>` points code coverage at `app/`.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Test environment variables",
+          "lineRange": [
+            17,
+            31
+          ],
+          "explanation": "A fixed placeholder `APP_KEY`, `BCRYPT_ROUNDS=4` for fast password hashing, and `force=\"true\"` on SQLite `:memory:`, so tests never touch a real database even if `.env` sets one. Cache, session and mail use `array` drivers and queues run synchronously, so notifications are delivered right away inside each test.",
+          "tourOrder": 15
+        }
+      ]
+    },
+    "Dockerfile.vercel": {
+      "overview": "A two-stage container build for deploying Offcut on Vercel's container runtime. Stage one builds the Vite assets with Node, and stage two runs Laravel on PHP 8.4 with FrankenPHP. The comment explains that the `.vercel` file name makes Vercel build this image instead of treating the repo as a plain Vite site (tour step 15).",
+      "sections": [
+        {
+          "title": "Asset build stage",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "Uses `node:22-alpine`. The package manifests are copied before `npm ci` so the install layer can be cached between builds. Only `resources` is then copied and `npm run build` produces `public/build`.",
+          "tourOrder": 15
+        },
+        {
+          "title": "PHP runtime stage",
+          "lineRange": [
+            12,
+            32
+          ],
+          "explanation": "Based on `serversideup/php:8.4-frankenphp`, which the comment says already includes `pdo_pgsql` for Supabase. It sets production settings: debug off, logs to stderr, OPcache on, port 80. Composer installs without dev packages and without an autoloader first, again for layer caching. After the source and built assets are copied, it generates an optimised autoloader and creates the `storage` and `bootstrap/cache` folders Laravel needs. The image's entrypoint is cleared and `deploy/vercel/start.sh` is used as the command.",
+          "tourOrder": 15
+        }
+      ]
+    },
+    "deploy/vercel/start.sh": {
+      "overview": "The container start script that runs every time Vercel boots an Offcut instance. It can optionally run database setup, caches the configuration, and then hands control to FrankenPHP (tour step 15).",
+      "sections": [
+        {
+          "title": "Optional deploy setup",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Only when `OFFCUT_MIGRATE_ON_START=true` does it run the custom `php artisan offcut:deploy-setup` command, which is registered in `routes/console.php`. According to the comment, that command migrates the Supabase database, seeds demo data when `OFFCUT_DEMO_DATA=true`, and uses a database lock so containers that start at the same time take turns. A failure is only logged (`|| echo`), so the web server still starts.",
+          "tourOrder": 15
+        },
+        {
+          "title": "Optimize and serve",
+          "lineRange": [
+            13,
+            16
+          ],
+          "explanation": "`php artisan optimize` caches config, routes and views at startup rather than at build time, because Vercel's environment variables are only available at runtime. If it fails, the app runs without caches. `exec` replaces the shell with FrankenPHP, so the server becomes the container's main process and receives stop signals, using `deploy/vercel/Caddyfile`.",
+          "tourOrder": 15
+        }
+      ]
+    },
+    "app/Http/Controllers/Admin/CategoryController.php": {
+      "overview": "Admin resource controller for listing, creating, renaming and deleting material categories; deletion is refused when materials still use the category.",
+      "sections": []
+    },
+    "database/factories/ItemFactory.php": {
+      "overview": "Model factory producing an available used acrylic item with fixed dimensions and a generated owner for tests and seeding.",
+      "sections": []
+    },
+    "database/seeders/CatalogSeeder.php": {
+      "overview": "Seeder that idempotently creates material categories (wood, plastic, paper, foam, textile) and their materials with approximate densities.",
+      "sections": []
+    },
+    "tests/Feature/CatalogTest.php": {
+      "overview": "Pest feature tests for the catalog: guest browsing, publishing bundles with derived weight, WhatsApp requirement, owner edit/remove, photo rules, expiry, Size Finder orientation and combined filters.",
+      "sections": []
+    },
+    "tests/Feature/DashboardFamiliesTest.php": {
+      "overview": "Pest feature tests checking the dashboard groups a user's listings by material family with total weight and hides the summary when empty.",
+      "sections": []
+    },
+    "tests/Feature/ModerationTest.php": {
+      "overview": "Pest feature tests for moderation: item reports, admin review and hiding, user blocking, admin-only category maintenance and request resolution on hidden items.",
+      "sections": []
+    },
+    "tests/Feature/PublicExperienceTest.php": {
+      "overview": "Pest feature tests for the public homepage showing recent available items and the leaderboard counting material across verified handovers by student and faculty.",
+      "sections": []
+    },
+    "tests/Feature/ReuseTest.php": {
+      "overview": "Pest feature tests for reuse: Remade Post crediting and reversal, author-only edits, receiver leftover giveaways, gallery filters and project source eligibility.",
+      "sections": []
+    },
+    "app/Providers/AppServiceProvider.php": {
+      "overview": "Application service provider that switches pagination to Bootstrap 5 markup and defines the 'moderate' gate for unblocked admins.",
+      "sections": []
+    },
+    "database/factories/UserFactory.php": {
+      "overview": "Model factory producing test users with a fake name and email, a factory-created faculty, 'Architecture' major and a cached hashed 'password'.",
+      "sections": []
+    },
+    "database/seeders/DatabaseSeeder.php": {
+      "overview": "Root seeder that runs the catalog seeder, ensures three faculties exist, and runs DemoSeeder in local/testing or when offcut.demo_data is enabled.",
+      "sections": []
+    },
+    "database/seeders/DemoSeeder.php": {
+      "overview": "Demo data seeder that creates student and admin accounts, sample listings, completed handovers, Remade posts with fixture photos, and a fully populated jeri@offcut.example test account for the class demo.",
+      "sections": []
+    },
+    "tests/Feature/AccountsTest.php": {
+      "overview": "Pest feature tests for accounts: registration with faculty/major, profile editing privacy, password reset, avatar upload validation, and blocking of blocked students.",
+      "sections": []
+    },
+    "tests/Feature/GitHubLoginTest.php": {
+      "overview": "Pest feature tests for Socialite GitHub login using a mocked provider: button visibility, redirect, returning users, email linking, finish-signup for new users, blocked accounts and failures.",
+      "sections": []
+    },
+    "tests/Feature/TestAccountTest.php": {
+      "overview": "Pest test that runs the seeders and checks the jeri demo account sees every Dashboard section and appears on the leaderboard.",
+      "sections": []
+    },
+    "app/Enums/ItemReportReason.php": {
+      "overview": "String-backed enum of the reasons a student can give when reporting an item (spam, unsafe, misleading, other), with translated display labels.",
+      "sections": []
+    },
+    "app/Http/Controllers/Auth/ForgotPasswordController.php": {
+      "overview": "Laravel UI scaffolding controller that sends password reset emails via the SendsPasswordResetEmails trait.",
+      "sections": []
+    },
+    "app/Http/Controllers/Auth/LoginController.php": {
+      "overview": "Email/password login controller using the AuthenticatesUsers trait, adding is_blocked=false to credentials so blocked accounts cannot log in.",
+      "sections": []
+    },
+    "app/Http/Controllers/Auth/ResetPasswordController.php": {
+      "overview": "Laravel UI scaffolding controller that resets passwords via the ResetsPasswords trait and redirects home.",
+      "sections": []
+    },
+    "app/Http/Controllers/Controller.php": {
+      "overview": "Empty abstract base controller that every application controller extends.",
+      "sections": []
+    },
+    "tests/Feature/DashboardFilterTest.php": {
+      "overview": "Pest feature tests checking dashboard incoming/outgoing request status filters, filter links, empty-state text and rejection of unknown filter values.",
+      "sections": []
+    },
+    ".dockerignore": {
+      "overview": "Docker build-context exclusion list that keeps secrets (.env files except .env.example), dependencies, built assets, runtime storage, tests and local SQLite databases out of the Vercel container image.",
+      "sections": []
+    },
+    ".env.example": {
+      "overview": "Template environment file for Offcut defining app, MySQL database, database-backed session/queue/cache, log mailer, AWS/S3 storage and GitHub OAuth (Socialite) settings; empty GitHub credentials hide the Login with GitHub button.",
+      "sections": []
+    },
+    "AGENTS.md": {
+      "overview": "Short instructions for AI agents pointing to the GitHub issue tracker, triage labels and the domain docs layout (root GLOSSARY.md plus ADRs under docs/adr/).",
+      "sections": []
+    },
+    "composer.json": {
+      "overview": "Composer manifest for the Laravel 11 app requiring Socialite, Laravel UI and the Flysystem S3 adapter, with Pest/PHPUnit dev tooling, PSR-4 autoload mappings and a `composer dev` script running server, queue, logs and Vite concurrently.",
+      "sections": []
+    },
+    "package.json": {
+      "overview": "npm manifest for the frontend build: Vite with laravel-vite-plugin, Bootstrap 5 with Popper, and the Archivo variable font, exposing `dev` and `build` scripts.",
+      "sections": []
+    },
+    "docs/adr/0006-preserve-reuse-history-independently-of-remade-posts.md": {
+      "overview": "ADR deciding that leftover items link to their source item independently of Remade posts, keeping the reuse chain and counting original material weight once; details the Give Away Leftovers flow and post edit/delete rules.",
+      "sections": []
+    },
+    "docs/agents/domain.md": {
+      "overview": "Agent guidance for domain docs: read the root GLOSSARY.md and ADRs in docs/adr/ before exploring, use glossary terms, and flag proposals that conflict with an ADR.",
+      "sections": []
+    },
+    "docs/agents/issue-tracker.md": {
+      "overview": "Agent playbook for GitHub Issues on raffeladitya/Webprog via the gh CLI: creating, labelling, linking sub-issues and blockers, closing, and the wayfinder map/ticket workflow; PRs are not a triage surface.",
+      "sections": []
+    },
+    "docs/agents/triage-labels.md": {
+      "overview": "Maps the five engineering-skill triage roles (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix) to identically named GitHub labels.",
+      "sections": []
+    },
+    ".gitattributes": {
+      "overview": "Git attributes that normalize line endings to LF, assign language-aware diff drivers for Blade/PHP/CSS/Markdown, and exclude CI and changelog files from exports.",
+      "sections": []
+    },
+    "app/Models/ItemPhoto.php": {
+      "overview": "Eloquent model for one photo attached to a giveaway item, storing its storage path and display position and belonging to an Item.",
+      "sections": []
+    },
+    "app/Models/RemadePostPhoto.php": {
+      "overview": "Eloquent model for a photo in a 'remade' showcase post, holding path and position without timestamps.",
+      "sections": []
+    },
+    "bootstrap/providers.php": {
+      "overview": "Laravel 11 provider registry listing AppServiceProvider as the only application service provider.",
+      "sections": []
+    },
+    "config/app.php": {
+      "overview": "Core application settings: name, environment, debug flag, URL, timezone, locale and encryption key, mostly from environment variables.",
+      "sections": []
+    },
+    "config/auth.php": {
+      "overview": "Authentication configuration defining the session web guard, the Eloquent users provider and password-reset broker settings.",
+      "sections": []
+    },
+    "config/cache.php": {
+      "overview": "Cache store configuration defaulting to the database store, with file, memcached, redis, dynamodb and octane alternatives.",
+      "sections": []
+    },
+    "config/database.php": {
+      "overview": "Database connections defaulting to SQLite, with MySQL, MariaDB, PostgreSQL (configurable sslmode) and SQL Server options plus Redis settings.",
+      "sections": []
+    },
+    "config/filesystems.php": {
+      "overview": "Storage disk configuration; when OFFCUT_STORAGE=supabase (the Vercel deploy) the local and public disks switch to the S3 driver pointed at Supabase Storage.",
+      "sections": []
+    },
+    "config/logging.php": {
+      "overview": "Monolog logging channels (stack, single, daily, stderr, syslog, etc.) with the stack channel as default.",
+      "sections": []
+    },
+    "config/mail.php": {
+      "overview": "Mailer configuration defaulting to the log mailer, with SMTP, SES, Postmark, Resend and failover options and the global from address.",
+      "sections": []
+    },
+    "config/offcut.php": {
+      "overview": "Project-specific settings: the campus name (BINUS University Alam Sutera) and toggles for seeding demo data with a demo password outside local/testing.",
+      "sections": []
+    },
+    "config/queue.php": {
+      "overview": "Queue configuration defaulting to the database connection, with sync, beanstalkd, SQS and redis options plus job batching and failed-job storage.",
+      "sections": []
+    },
+    "config/session.php": {
+      "overview": "Session configuration defaulting to the database driver, controlling lifetime, encryption, cookie name, domain, secure and same-site flags.",
+      "sections": []
+    },
+    "database/factories/FacultyFactory.php": {
+      "overview": "Model factory that generates Faculty records with unique fake company names for tests and seeding.",
+      "sections": []
+    },
+    "database/migrations/0001_01_01_000001_create_cache_table.php": {
+      "overview": "Creates Laravel's cache and cache_locks tables backing the database cache store.",
+      "sections": []
+    },
+    "database/migrations/0001_01_01_000002_create_jobs_table.php": {
+      "overview": "Creates jobs, job_batches and failed_jobs tables backing the database queue.",
+      "sections": []
+    },
+    "database/migrations/2026_12_14_000200_create_point_entries_table.php": {
+      "overview": "Creates the point_entries ledger awarding points per user with unique constraints per item/reason and remade-post/reason to prevent double awards.",
+      "sections": []
+    },
+    "database/migrations/2026_12_14_000202_add_reservation_to_item_requests.php": {
+      "overview": "Adds pickup_pin and pin_fingerprint columns to item_requests to support PIN-verified pickup reservations.",
+      "sections": []
+    },
+    "database/migrations/2026_12_14_000203_add_cancellation_reason_to_item_requests.php": {
+      "overview": "Adds a nullable cancellation_reason column to item_requests.",
+      "sections": []
+    },
+    "database/migrations/2026_12_14_000204_add_handover_reminder_to_item_requests.php": {
+      "overview": "Migration adding a nullable reminded_at timestamp to item_requests so the app can record when a handover reminder was sent for a reservation.",
+      "sections": []
+    },
+    "database/migrations/2026_12_14_000300_create_remade_posts.php": {
+      "overview": "Migration creating the Remade gallery schema: soft-deletable remade_posts (with an idempotency submission_key), the item_remade_post pivot linking posts to reused items, and ordered remade_post_photos.",
+      "sections": []
+    },
+    "database/migrations/2026_12_14_000400_create_item_reports_table.php": {
+      "overview": "Migration creating item_reports for user moderation reports; it snapshots item_title and nulls item_id on delete so reports survive item removal, with a reviewed_at index for the admin queue.",
+      "sections": []
+    },
+    "database/migrations/2026_12_18_000100_add_github_id_to_users_table.php": {
+      "overview": "Migration adding a unique nullable github_id to users and making password nullable so students can sign in with GitHub via Socialite without a password.",
+      "sections": []
+    },
+    "database/seeders/photos/CREDITS.md": {
+      "overview": "Credits and naming conventions for the demo seed photos: explains how filenames map to materials, items, second photos and Remade posts, and lists each Unsplash photographer.",
+      "sections": []
+    },
+    "deploy/vercel/.gitattributes": {
+      "overview": "Forces LF line endings for the Vercel deploy shell scripts and Caddyfile so they run correctly inside the Linux container when checked out on Windows.",
+      "sections": []
+    },
+    "deploy/vercel/Caddyfile": {
+      "overview": "FrankenPHP/Caddy server config for the Vercel container: listens on $PORT, serves /var/www/html/public with zstd/gzip compression and routes PHP through php_server, with auto HTTPS and the admin API disabled.",
+      "sections": []
+    },
+    "deploy/vercel/env.example": {
+      "overview": "Template of Vercel environment variables: app key/URL, Supabase Postgres session-pooler connection, database-backed sessions and cache, Supabase S3 storage buckets, and flags for migrating and seeding demo data on start-up.",
+      "sections": []
+    },
+    "lang/en/auth.php": {
+      "overview": "Laravel's stock English authentication messages for failed logins, wrong passwords and login throttling.",
+      "sections": []
+    },
+    "lang/en/nav.php": {
+      "overview": "English strings for the site header and navigation menu (browse, Remade Gallery, leaderboard, dashboard, account, admin, dark mode, sign out), read by the main layout via __('nav.key').",
+      "sections": []
+    },
+    "lang/en/pagination.php": {
+      "overview": "Laravel's stock English labels for previous/next pagination links.",
+      "sections": []
+    },
+    "lang/en/passwords.php": {
+      "overview": "Laravel's stock English password-reset status messages (reset, link sent, throttled, invalid token, unknown user).",
+      "sections": []
+    },
+    "lang/en/validation.php": {
+      "overview": "Laravel's English validation message catalogue with a placeholder per validation rule, plus custom-message and attribute-name hooks.",
+      "sections": []
+    },
+    "public/.htaccess": {
+      "overview": "Standard Laravel Apache rewrite rules that pass Authorization and XSRF headers through, strip trailing slashes and send every non-file request to public/index.php.",
+      "sections": []
+    },
+    "public/robots.txt": {
+      "overview": "Permissive robots.txt that allows all crawlers to index the whole site.",
+      "sections": []
+    },
+    "resources/views/admin/categories/form.blade.php": {
+      "overview": "Admin create/edit form for a material Category; posts to admin.categories.store or uses PUT to admin.categories.update depending on whether the category exists.",
+      "sections": []
+    },
+    "resources/views/admin/categories/index.blade.php": {
+      "overview": "Admin category list showing each category's material count with rename links and a delete form that only appears when no materials use the category.",
+      "sections": []
+    },
+    "resources/views/admin/index.blade.php": {
+      "overview": "Admin moderation queue of Item Reports, showing status, reason and reporter, with PUT actions to mark a report reviewed or hide the reported item.",
+      "sections": []
+    },
+    "resources/views/admin/layout.blade.php": {
+      "overview": "Shared admin shell extending the main layout with tab navigation between Item Reports, Accounts and Categories, yielding adminContent for each admin page.",
+      "sections": []
+    },
+    "resources/views/admin/report.blade.php": {
+      "overview": "Partial included on item pages that lets signed-in users file an Item Report with a reason from ItemReportReason and an optional description, using the itemReport error bag.",
+      "sections": []
+    },
+    "resources/views/admin/users.blade.php": {
+      "overview": "Admin accounts table listing paginated users with faculty and blocked status, plus a PUT form to block an account (hidden for already-blocked users and the current admin).",
+      "sections": []
+    },
+    "resources/views/auth/github-button.blade.php": {
+      "overview": "Partial that renders a \"Continue with GitHub\" OAuth link only when services.github.client_id is configured.",
+      "sections": []
+    },
+    "resources/views/auth/github-complete.blade.php": {
+      "overview": "Finish-signup page shown after first GitHub login, collecting faculty, major and email before posting to github.store to create the account.",
+      "sections": []
+    },
+    "resources/views/auth/login.blade.php": {
+      "overview": "Sign-in page with email/password/remember-me form, a forgot-password link, the GitHub button and a link to registration.",
+      "sections": []
+    },
+    "resources/views/auth/passwords/email.blade.php": {
+      "overview": "Forgot-password page with an email form that posts to password.email to send a reset link.",
+      "sections": []
+    },
+    "resources/views/auth/passwords/fields.blade.php": {
+      "overview": "Shared password and password-confirmation inputs (min 8 characters hint) reused by registration and password reset forms.",
+      "sections": []
+    },
+    "resources/views/auth/passwords/reset.blade.php": {
+      "overview": "Reset-password page carrying the reset token and email, posting a new password to password.update.",
+      "sections": []
+    },
+    "resources/views/auth/register.blade.php": {
+      "overview": "Account registration page combining profile fields (name, faculty, major), email and password inputs, plus the GitHub sign-up option.",
+      "sections": []
+    },
+    "resources/views/components/impact-stat.blade.php": {
+      "overview": "Anonymous Blade component rendering one labelled statistic as a dt/dd pair inside an impact stats list.",
+      "sections": []
+    },
+    "resources/views/components/kilograms.blade.php": {
+      "overview": "Anonymous Blade component that formats a weight to up to 3 decimals, trims trailing zeros and appends \"kg\".",
+      "sections": []
+    },
+    "resources/views/components/photo-carousel.blade.php": {
+      "overview": "Anonymous Blade component wrapping item photos in a Bootstrap carousel, adding indicators and prev/next controls only when there is more than one photo; image URLs come from the public storage disk.",
+      "sections": []
+    },
+    "resources/views/errors/404.blade.php": {
+      "overview": "Custom 404 page on the shared layout with links back to browsing materials and home.",
+      "sections": []
+    },
+    "resources/views/exchange/dashboard.blade.php": {
+      "overview": "User dashboard showing Eco Points and count tiles, incoming and outgoing request columns with status filters, the user's offered items, optional reuse panel, and material totals by family.",
+      "sections": []
+    },
+    "resources/views/exchange/item.blade.php": {
+      "overview": "Item-page partial that lists the viewer's active exchange requests (all for the owner, own for requesters), shows the request form when the request policy allows, or a sign-in prompt for guests on available items.",
+      "sections": []
+    },
+    "resources/views/exchange/notification-bell.blade.php": {
+      "overview": "Navbar partial for signed-in users linking to notifications with an unread count badge, querying unreadNotifications directly in the view.",
+      "sections": []
+    },
+    "resources/views/exchange/notifications.blade.php": {
+      "overview": "Notifications inbox page listing paginated database notifications with item links, timestamps, and a mark-all-as-read form.",
+      "sections": []
+    },
+    "resources/views/exchange/request-list.blade.php": {
+      "overview": "Dashboard column partial for incoming or outgoing requests with status filter pills (query-string links with counts) and request cards, handling moderation-hidden items.",
+      "sections": []
+    },
+    "resources/views/exchange/request.blade.php": {
+      "overview": "Request-card partial showing requester, status and cancellation reason, and policy-gated actions: withdraw, accept, reject, pickup details, handover verification, reminder (with cooldown) and cancel with a reason picker.",
+      "sections": []
+    },
+    "resources/views/impact/profile.blade.php": {
+      "overview": "Profile partial showing a user's reuse impact: materials saved in kg, Eco Points, verified handovers and remade projects, using the impact-stat and kilograms components.",
+      "sections": []
+    },
+    "resources/views/items/card.blade.php": {
+      "overview": "Item card partial with first photo, linked title, status/details, a rotated-fit hint for dimension searches, and an available-until date.",
+      "sections": []
+    },
+    "resources/views/items/form.blade.php": {
+      "overview": "Create/edit/leftover item form with material, condition, dimensions, quantity, photos and description, plus inline JavaScript that live-estimates weight from dimensions and material density and previews the size.",
+      "sections": []
+    },
+    "resources/views/items/profile.blade.php": {
+      "overview": "Profile partial listing a user's offered items as paginated cards.",
+      "sections": []
+    },
+    "resources/views/items/show.blade.php": {
+      "overview": "Item detail page with breadcrumb, photo carousel, owner and specs, owner edit/republish/delete controls, and optional exchange, report and reuse partials via @includeIf.",
+      "sections": []
+    },
+    "resources/views/leaderboard/index.blade.php": {
+      "overview": "Leaderboard page ranking faculties and students by Eco Points and kilograms of material saved, with a campus-wide impact panel.",
+      "sections": []
+    },
+    "resources/views/profiles/edit.blade.php": {
+      "overview": "Profile edit form (PUT to profile.update) reusing the shared name/faculty/major fields and adding avatar upload/removal and the WhatsApp number required to offer items.",
+      "sections": []
+    },
+    "resources/views/profiles/fields.blade.php": {
+      "overview": "Shared Blade partial with the name, faculty select and major inputs, reused by registration, GitHub sign-up completion and profile editing.",
+      "sections": []
+    },
+    "resources/views/profiles/show.blade.php": {
+      "overview": "Public student profile page showing avatar, major and faculty, an edit link for the owner, and the impact and item-listing partials.",
+      "sections": []
+    },
+    "resources/views/projects/form.blade.php": {
+      "overview": "Create/edit form for Remade Posts (title, caption, 1-5 photos, linked received items); blocks creation until the user has a verified handover and uses a submission_key to prevent duplicate posts.",
+      "sections": []
+    },
+    "resources/views/projects/index.blade.php": {
+      "overview": "Remade Gallery page with material/faculty/sort filters, a featured latest project, and a grid of project cards built from Offcut materials.",
+      "sections": []
+    },
+    "resources/views/projects/show.blade.php": {
+      "overview": "Remade Post detail page with breadcrumb, Bootstrap photo carousel, reuse stats, author card, list of source Offcut items, and owner-only edit/delete controls.",
+      "sections": []
+    },
+    "resources/views/reuse/dashboard.blade.php": {
+      "overview": "Dashboard partial listing the user's Remade Posts and verified received items, with links to publish a post or give away leftovers.",
+      "sections": []
+    },
+    "resources/views/reuse/item.blade.php": {
+      "overview": "Item-page partial rendering the Reuse Chain: source item, handover recipient and date, remade projects, and leftover items, plus policy-gated leftover/publish actions.",
+      "sections": []
+    },
+    "resources/views/welcome.blade.php": {
+      "overview": "Home page with hero call-to-actions, campus impact stats, recently listed items, and a featured Remade project.",
+      "sections": []
+    },
+    "routes/console.php": {
+      "overview": "Registers Artisan commands: the default inspire quote and offcut:deploy-setup, which migrates and seeds under a Postgres advisory lock so parallel Vercel containers set up the database only once.",
+      "sections": []
+    },
+    "tests/Feature/DemoTest.php": {
+      "overview": "Pest feature test verifying idempotent demo seeding, rotated-dimension item search, the Remade Gallery, a full Reuse Chain, and seeded demo images on the public disk.",
+      "sections": []
+    },
+    "tests/Feature/LayoutTest.php": {
+      "overview": "Pest feature tests for layout behavior: English-only site, guest path to sign-in via Join page, full-width layout, project carousel/breadcrumb, post-registration WhatsApp prompt, and custom 404 page.",
+      "sections": []
+    },
+    "tests/Pest.php": {
+      "overview": "Pest bootstrap that binds Feature tests to the project TestCase with RefreshDatabase and disables Vite asset loading.",
+      "sections": []
+    },
+    "tests/TestCase.php": {
+      "overview": "Empty abstract base TestCase extending Laravel's testing TestCase.",
+      "sections": []
+    }
+  }
+}
