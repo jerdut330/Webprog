@@ -51,3 +51,9 @@ it('welcomes a new student and asks for WhatsApp after sign-up', function () {
 
     $this->assertAuthenticated();
 });
+
+it('shows the site layout on the custom 404 page', function () {
+    $this->get('/no-such-page')->assertNotFound()
+        ->assertSee('Page not found')
+        ->assertSee('class="container-fluid offcut-frame offcut-content"', false);
+});
