@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [RejectBlockedAccounts::class]);
+        // Vercel ends HTTPS at its edge and forwards plain HTTP, so trust its
+        // X-Forwarded-* headers to build https:// links and secure cookies.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash(['pickup_pin']);

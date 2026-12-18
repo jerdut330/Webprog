@@ -30,7 +30,20 @@ return [
 
     'disks' => [
 
-        'local' => [
+        // With OFFCUT_STORAGE=supabase (the Vercel deploy), the "local" and "public" disks
+        // live in Supabase Storage buckets instead of storage/app, because a Vercel
+        // container forgets every file it writes. The app code keeps using the same disk names.
+        'local' => env('OFFCUT_STORAGE') === 'supabase' ? [
+            'driver' => 's3',
+            'key' => env('SUPABASE_S3_KEY'),
+            'secret' => env('SUPABASE_S3_SECRET'),
+            'region' => env('SUPABASE_S3_REGION'),
+            'bucket' => env('SUPABASE_PRIVATE_BUCKET', 'offcut-private'),
+            'endpoint' => env('SUPABASE_S3_ENDPOINT', rtrim((string) env('SUPABASE_URL'), '/').'/storage/v1/s3'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
@@ -38,7 +51,19 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        'public' => env('OFFCUT_STORAGE') === 'supabase' ? [
+            'driver' => 's3',
+            'key' => env('SUPABASE_S3_KEY'),
+            'secret' => env('SUPABASE_S3_SECRET'),
+            'region' => env('SUPABASE_S3_REGION'),
+            'bucket' => env('SUPABASE_PUBLIC_BUCKET', 'offcut-public'),
+            'endpoint' => env('SUPABASE_S3_ENDPOINT', rtrim((string) env('SUPABASE_URL'), '/').'/storage/v1/s3'),
+            'use_path_style_endpoint' => true,
+            // Photos are shown straight from the bucket's public URL.
+            'url' => env('SUPABASE_PUBLIC_URL', rtrim((string) env('SUPABASE_URL'), '/').'/storage/v1/object/public/'.env('SUPABASE_PUBLIC_BUCKET', 'offcut-public')),
+            'throw' => false,
+            'report' => false,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => env('APP_URL').'/storage',

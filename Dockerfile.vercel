@@ -1,0 +1,32 @@
+# Offcut on Vercel (Container Runtime, Beta on all plans). The ".vercel" name makes Vercel
+# build this image instead of treating the repo as a plain Vite site. FrankenPHP serves Laravel on port 80.
+
+# 1. Build the Vite assets (Bootstrap, Archivo, app CSS/JS).
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json vite.config.js ./
+RUN npm ci
+COPY resources ./resources
+RUN npm run build
+
+# 2. The image Vercel runs: PHP 8.4 + FrankenPHP, with pdo_pgsql for Supabase already built in.
+FROM serversideup/php:8.4-frankenphp
+USER root
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    PHP_OPCACHE_ENABLE=1 \
+    PORT=80
+WORKDIR /var/www/html
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+
+COPY . .
+COPY --from=assets /app/public/build ./public/build
+RUN composer dump-autoload --optimize --no-dev --no-interaction \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chmod +x deploy/vercel/start.sh
+
+ENTRYPOINT []
+CMD ["/var/www/html/deploy/vercel/start.sh"]
