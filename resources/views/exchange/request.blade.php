@@ -12,7 +12,7 @@
         </p>
     @endif
 @endif
-<div class="d-flex flex-wrap gap-2">
+<div class="d-flex flex-wrap gap-2 mt-auto">
     @can('withdraw', $exchange)
         <form method="post" action="{{ route('requests.withdraw', $exchange) }}">
             @csrf

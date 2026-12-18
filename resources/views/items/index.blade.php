@@ -9,8 +9,8 @@
         <a href="{{ route('items.create') }}" class="btn btn-primary">{{ __('Offer an item') }}</a>
     </header>
 
-    <div class="row g-4 align-items-start">
-        <form method="get" action="{{ route('items.index') }}" class="col-lg-4 col-xl-3 sticky-lg-top vstack gap-3 oc-filters" aria-label="{{ __('Filter materials') }}">
+    <div class="row g-4">
+        <form method="get" action="{{ route('items.index') }}" class="col-lg-4 col-xl-3 align-self-start sticky-lg-top vstack gap-3 oc-filters" aria-label="{{ __('Filter materials') }}">
             <fieldset class="oc-mat oc-finder">
                 <legend>{{ __('Size Finder') }}</legend>
                 <p>{{ __('Enter any measurements you need. We check both orientations.') }}</p>
@@ -104,7 +104,7 @@
                     <span class="oc-active-size">{{ __('At least :width × :height cm, either way round', ['width' => $width ? rtrim(rtrim(number_format($width, 2), '0'), '.') : __('any'), 'height' => $height ? rtrim(rtrim(number_format($height, 2), '0'), '.') : __('any')]) }}</span>
                 @endif
             </div>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 mb-4">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 row-cols-xxl-4 g-3">
                 @forelse ($items as $item)
                     <div class="col">@include('items.card', ['rotated' => $item->width < $width || $item->height < $height])</div>
                 @empty
@@ -113,7 +113,8 @@
                     </div>
                 @endforelse
             </div>
-            {{ $items->links() }}
         </section>
     </div>
+
+    <div class="border-top pt-3 mt-4">{{ $items->links() }}</div>
 @endsection

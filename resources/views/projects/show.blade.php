@@ -1,14 +1,16 @@
 @extends('layouts.app')
 @section('title', $project->title.' · Offcut')
 @section('content')
-    <a class="d-inline-block mb-4" href="{{ route('projects.index') }}">{{ __('← Remade Gallery') }}</a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="{{ route('home') }}">{{ __('Home') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('projects.index') }}">{{ __('Remade Gallery') }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $project->title }}</li>
+        </ol>
+    </nav>
     <div class="row g-4 g-lg-5 oc-item">
-        <div class="col-lg-6 oc-gallery">
-            @foreach ($project->photos as $photo)
-                <a href="{{ Storage::disk('public')->url($photo->path) }}">
-                    <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $project->title }} · {{ __('photo :number', ['number' => $loop->iteration]) }}">
-                </a>
-            @endforeach
+        <div class="col-lg-6">
+            <x-photo-carousel :photos="$project->photos" :title="$project->title" id="project-photos" />
         </div>
         <div class="col-lg-6">
             @php
@@ -37,6 +39,33 @@
                     <span class="oc-author-more">{{ __('See their profile and listings') }}</span>
                 </span>
             </a>
+
+            @if ($project->items->isNotEmpty())
+                <div class="card mt-4">
+                    <div class="card-header fw-semibold">{{ __('Made from these Offcut items') }}</div>
+                    <div class="list-group list-group-flush">
+                        @foreach ($project->items as $item)
+                            @php($thumb = $item->photos->first())
+                            <a class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" href="{{ route('items.show', $item) }}">
+                                @if ($thumb)
+                                    <img src="{{ Storage::disk('public')->url($thumb->path) }}" class="rounded-3 object-fit-cover flex-shrink-0" width="64" height="64" alt="">
+                                @endif
+                                <span>
+                                    <strong class="d-block">{{ $item->title }}</strong>
+                                    <small class="text-body-secondary">{{ $item->material->name }} · {{ $item->width }} × {{ $item->height }} cm · {{ __('from :name', ['name' => $item->owner->name]) }}</small>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <div class="card bg-body-tertiary border-0 mt-4">
+                <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <p class="mb-0">{{ __('Have leftovers from your own build? Pass them on.') }}</p>
+                    <a class="btn btn-outline-primary" href="{{ route('items.create') }}">{{ __('Offer an item') }}</a>
+                </div>
+            </div>
 
             @can('update', $project)
                 <div class="d-flex flex-wrap gap-2 mt-3">

@@ -21,6 +21,8 @@ class DemoSeeder extends Seeder
 {
     private const ADMIN_EMAIL = 'admin@offcut.example';
 
+    private const TEST_EMAIL = 'jeri@offcut.example';
+
     public function run(): void
     {
         if (! (app()->environment('local', 'testing') || config('offcut.demo_data')) || User::where('email', self::ADMIN_EMAIL)->exists()) {
@@ -31,6 +33,38 @@ class DemoSeeder extends Seeder
             $students = $this->createAccounts();
             $materials = Material::all()->keyBy('name');
             [$maya, $rafi, $sinta] = $students;
+
+            $acrylic = $this->createItem($students[4], $materials['Acrylic'], [
+                'title' => 'Clear acrylic panel offcuts',
+                'description' => 'Three clear panels left from a retail display mockup. The protective film is still on both faces.',
+                'condition' => 'like_new',
+                'width' => 30,
+                'height' => 40,
+                'thickness' => 5,
+                'quantity' => 3,
+                'pickup_spot' => 'Canteen foyer',
+                'project_of_origin' => 'Retail display mockup',
+            ]);
+            $this->handover($acrylic, $students[6], 'I want to heat-bend these into a stool for my furniture studio.');
+            $this->publishProject($students[6], $acrylic, 'Clear acrylic stool',
+                'A full-size stool prototype for the furniture studio. The acrylic panels were heat-bent into the legs and the seat ring.',
+                ['clear-acrylic-stool.jpg']);
+
+            $foam = $this->createItem($students[3], $materials['Foam board'], [
+                'title' => 'Foam board site model offcuts',
+                'description' => 'Four white panels from an urban design model. A few pencil grid lines are left on the back.',
+                'condition' => 'used',
+                'width' => 35,
+                'height' => 50,
+                'thickness' => 5,
+                'quantity' => 4,
+                'pickup_spot' => 'Main lobby',
+                'project_of_origin' => 'Urban design studio',
+            ]);
+            $this->handover($foam, $students[8], 'These are perfect for the base and blocks of my massing model.');
+            $this->publishProject($students[8], $foam, 'Campus massing model',
+                'A 1:500 massing study for new student housing. The base and the buildings are cut from foam board, and the trees are small sponge balls.',
+                ['campus-massing-model.jpg']);
 
             $original = $this->createItem($maya, $materials['Plywood'], [
                 'title' => 'Plywood model bases',
@@ -56,7 +90,9 @@ class DemoSeeder extends Seeder
                 'pickup_spot' => 'Design studio entrance',
             ], $original);
             $this->handover($leftover, $sinta, 'The strips are the right size for supports in my site model.');
-            $this->publishProject($rafi, $original);
+            $this->publishProject($rafi, $original, 'Daylight pavilion',
+                'A study model for a shaded reading space. The plywood base supports a lightweight roof and frames the courtyard.',
+                ['model.jpg', 'model-2.jpg']);
 
             $spots = ['Design studio entrance', 'Library entrance', 'Canteen foyer', 'Main lobby'];
             foreach ($this->sampleItems() as $index => $row) {
@@ -66,7 +102,72 @@ class DemoSeeder extends Seeder
                     'pickup_spot' => $spots[$index % count($spots)],
                 ]);
             }
+
+            $this->createTestAccount($students, $materials);
         });
+    }
+
+    // jeri@offcut.example: one account with every Dashboard section filled, for the class demo.
+    private function createTestAccount(array $students, $materials): void
+    {
+        [$maya, $rafi, $sinta, $aditya, $nadia, $bima, $laras] = $students;
+        $jeri = User::create([
+            'name' => 'Jeri Demo', 'email' => self::TEST_EMAIL, 'password' => Hash::make(config('offcut.demo_password')),
+            'faculty_id' => $maya->faculty_id, 'major' => 'Interior Design', 'whatsapp' => '12025550199',
+        ]);
+
+        // Items Jeri gave away: Eco Points for the giver and a weight bonus.
+        $given = [
+            ['MDF studio shelf offcuts', 'MDF', 'used', 40, 30, 9, 3, $maya, 'The shelves are a good size for my plinth.'],
+            ['Plywood laser-cut frames', 'Plywood', 'like_new', 45, 35, 4, 4, $rafi, 'I need frames for my facade model.'],
+            ['Foam board presentation boards', 'Foam board', 'used', 50, 70, 5, 3, $laras, 'These will back my final pinup.'],
+        ];
+        foreach ($given as [$title, $material, $condition, $width, $height, $thickness, $quantity, $receiver, $message]) {
+            $item = $this->createItem($jeri, $materials[$material], [
+                ...compact('title', 'condition', 'width', 'height', 'thickness', 'quantity'),
+                'description' => 'Left over from my studio project. Clean edges and ready to reuse.',
+                'pickup_spot' => 'Design studio entrance',
+            ]);
+            $this->handover($item, $receiver, $message);
+        }
+
+        // Items Jeri received, and the Remade Post made from one of them.
+        $balsa = $this->createItem($aditya, $materials['Balsa wood'], [
+            'title' => 'Balsa sheet bundle', 'condition' => 'new', 'width' => 10, 'height' => 90, 'thickness' => 3, 'quantity' => 12,
+            'description' => 'A bundle of full-length balsa sheets from a model shop order.', 'pickup_spot' => 'Library entrance',
+        ]);
+        $this->handover($balsa, $jeri, 'I want to build the roof structure of my pavilion model.');
+        $acrylic = $this->createItem($nadia, $materials['Acrylic'], [
+            'title' => 'Clear acrylic sample tiles', 'condition' => 'like_new', 'width' => 15, 'height' => 15, 'thickness' => 3, 'quantity' => 6,
+            'description' => 'Small clear tiles from a lighting sample board.', 'pickup_spot' => 'Canteen foyer',
+        ]);
+        $this->handover($acrylic, $jeri, 'These are perfect for the windows of my model.');
+        $this->publishProject($jeri, $balsa, 'Balsa roof structure study',
+            'A 1:50 study of a timber roof for a reading pavilion. Every rafter is cut from the balsa sheets.',
+            ['balsa-wood.jpg', 'acrylic.jpg']);
+        // Posted a day earlier, so Daylight pavilion stays the latest project on the home page.
+        RemadePost::where('title', 'Balsa roof structure study')->update(['created_at' => now()->subDay()]);
+
+        // Items Jeri still offers, with requests waiting for an answer.
+        $offered = Item::whereIn('title', ['Thick acrylic rectangles', 'White foam board sheets', 'Cotton canvas swatches'])->get();
+        foreach ($offered as $item) {
+            $item->owner()->associate($jeri);
+            $item->save();
+        }
+        $this->request($offered->firstWhere('title', 'White foam board sheets'), $sinta, 'I need clean sheets to mount my final boards.');
+        $this->request($offered->firstWhere('title', 'White foam board sheets'), $bima, 'Could I use these for a cardboard robot casing?');
+        $this->request($offered->firstWhere('title', 'Cotton canvas swatches'), $nadia, 'I would like to test fabric shades for my lamp.');
+
+        // Requests Jeri sent to other students.
+        $this->request(Item::where('title', 'Balsa model ribs')->first(), $jeri, 'I need ribs for a second roof study.');
+        $this->request(Item::where('title', 'Corrugated cardboard sheets')->first(), $jeri, 'For the site contours of my next model.');
+    }
+
+    private function request(Item $item, User $requester, string $message): void
+    {
+        $request = $item->requests()->make(['requester_id' => $requester->id, 'message' => $message]);
+        $request->status = RequestStatus::Pending;
+        $request->save();
     }
 
     private function createAccounts(): array
@@ -151,9 +252,22 @@ class DemoSeeder extends Seeder
         $item->estimated_weight = $item->calculateEstimatedWeight();
         $item->save();
 
+        // Use the item's own photo when there is one, otherwise the material photo.
+        $photo = Str::slug($item->title).'.jpg';
+        if (! file_exists(database_path('seeders/photos/'.$photo))) {
+            $photo = Str::slug($material->name).'.jpg';
+        }
+
         $path = 'demo/items/'.Str::slug($item->title).'.jpg';
-        $this->copyPhoto(Str::slug($material->name).'.jpg', $path);
+        $this->copyPhoto($photo, $path);
         $item->photos()->create(['path' => $path, 'position' => 0]);
+
+        // Some items also have a second photo, for example plywood-model-bases-2.jpg.
+        $secondPhoto = Str::slug($item->title).'-2.jpg';
+        if (file_exists(database_path('seeders/photos/'.$secondPhoto))) {
+            $this->copyPhoto($secondPhoto, 'demo/items/'.$secondPhoto);
+            $item->photos()->create(['path' => 'demo/items/'.$secondPhoto, 'position' => 1]);
+        }
 
         return $item;
     }
@@ -170,19 +284,20 @@ class DemoSeeder extends Seeder
         app(CompleteHandover::class)->handle($item->owner, $reservation, $reservation->pickup_pin);
     }
 
-    private function publishProject(User $author, Item $source): void
+    private function publishProject(User $author, Item $source, string $title, string $caption, array $photos): void
     {
-        $project = new RemadePost([
-            'title' => 'Daylight pavilion',
-            'caption' => 'A study model for a shaded reading space. The plywood base supports a lightweight roof and frames the courtyard.',
-        ]);
+        $project = new RemadePost(['title' => $title, 'caption' => $caption]);
         $project->author()->associate($author);
         $project->save();
         $project->items()->attach($source);
 
-        $path = 'demo/projects/daylight-pavilion.jpg';
-        $this->copyPhoto('model.jpg', $path);
-        $project->photos()->create(['path' => $path, 'position' => 0]);
+        // The first photo is daylight-pavilion.jpg, the second daylight-pavilion-2.jpg, and so on.
+        foreach ($photos as $position => $photo) {
+            $path = 'demo/projects/'.Str::slug($title).($position > 0 ? '-'.($position + 1) : '').'.jpg';
+            $this->copyPhoto($photo, $path);
+            $project->photos()->create(['path' => $path, 'position' => $position]);
+        }
+
         $author->pointEntries()->create([
             'reason' => 'remade_published', 'points' => 15, 'remade_post_id' => $project->id,
         ]);

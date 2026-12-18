@@ -15,7 +15,5 @@ return [
     'edit_profile' => 'Edit profile',
     'admin' => 'Admin',
     'sign_out' => 'Sign out',
-    'sign_in' => 'Sign in',
     'join' => 'Join Offcut',
-    'language' => 'Language',
 ];

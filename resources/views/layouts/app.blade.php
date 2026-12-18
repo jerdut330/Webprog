@@ -19,7 +19,7 @@
     <a class="visually-hidden-focusable offcut-skip-link" href="#main-content">{{ __('nav.skip') }}</a>
     <header class="offcut-header">
         <nav class="navbar navbar-expand-xl" aria-label="{{ __('nav.main') }}">
-            <div class="container offcut-frame">
+            <div class="container-fluid offcut-frame">
                 <a class="navbar-brand offcut-wordmark" href="{{ route('home') }}" aria-label="{{ __('Offcut home') }}">
                     <span class="offcut-mark" aria-hidden="true"></span>
                     Offcut
@@ -45,13 +45,6 @@
                             @if (request()->routeIs('leaderboard.index')) aria-current="page" @endif>{{ __('nav.leaderboard') }}</a>
                     </div>
                     <div class="offcut-auth-nav">
-                        <div class="btn-group btn-group-sm oc-language" role="group" aria-label="{{ __('nav.language') }}">
-                            @foreach (config('offcut.locales') as $code => $language)
-                                <a href="{{ route('language.switch', $code) }}" lang="{{ $code }}" title="{{ $language }}"
-                                   @class(['btn', 'btn-primary' => app()->getLocale() === $code, 'btn-outline-primary' => app()->getLocale() !== $code])
-                                   @if (app()->getLocale() === $code) aria-current="true" @endif>{{ Str::upper($code) }}</a>
-                            @endforeach
-                        </div>
                         @auth
                             <a class="nav-link" href="{{ route('dashboard') }}"
                                @if (request()->routeIs('dashboard')) aria-current="page" @endif>{{ __('nav.dashboard') }}</a>
@@ -74,7 +67,6 @@
                                 </ul>
                             </div>
                         @else
-                            <a class="nav-link" href="{{ route('login') }}">{{ __('nav.sign_in') }}</a>
                             <a class="btn btn-primary" href="{{ route('register') }}">{{ __('nav.join') }}</a>
                         @endauth
                     </div>
@@ -83,7 +75,7 @@
         </nav>
     </header>
 
-    <main id="main-content" class="container offcut-frame offcut-content" tabindex="-1">
+    <main id="main-content" class="container-fluid offcut-frame offcut-content" tabindex="-1">
         @if (session('status'))
             <p class="alert alert-success" role="status">{{ session('status') }}</p>
         @endif
@@ -98,7 +90,7 @@
     </main>
 
     <footer class="offcut-footer">
-        <div class="container offcut-frame">
+        <div class="container-fluid offcut-frame">
             <a class="offcut-wordmark" href="{{ route('home') }}" aria-label="{{ __('Offcut home') }}">
                 <span class="offcut-mark" aria-hidden="true"></span>
                 Offcut

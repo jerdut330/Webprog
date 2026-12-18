@@ -10,8 +10,14 @@ use Illuminate\Http\Request;
 class DashboardController extends Controller
 {
     // GET /dashboard: my items, my requests, requests on my items, points and projects.
+    // ?incoming=pending and ?outgoing=accepted show only requests with that status.
     public function __invoke(Request $request)
     {
+        $validateData = $request->validate([
+            'incoming' => 'nullable|in:pending,accepted,completed,rejected',
+            'outgoing' => 'nullable|in:pending,accepted,completed,rejected',
+        ]);
+
         $user = $request->user();
 
         $items = Item::visible()->with('material.category')->whereBelongsTo($user, 'owner')->latest()->get();
@@ -28,11 +34,22 @@ class DashboardController extends Controller
             ->sortByDesc('kg')
             ->values();
 
+        $incoming = ItemRequest::forDashboard()->whereHas('item', fn ($items) => $items->whereBelongsTo($user, 'owner'))->get();
+        $outgoing = ItemRequest::forDashboard()->whereBelongsTo($user, 'requester')->get();
+        $incomingFilter = $validateData['incoming'] ?? null;
+        $outgoingFilter = $validateData['outgoing'] ?? null;
+
         return view('exchange.dashboard', [
             'items' => $items,
             'families' => $families,
-            'outgoing' => ItemRequest::forDashboard()->whereBelongsTo($user, 'requester')->get(),
-            'incoming' => ItemRequest::forDashboard()->whereHas('item', fn ($items) => $items->whereBelongsTo($user, 'owner'))->get(),
+            // Collection methods (Session 9): when a filter is chosen, keep only that status,
+            // and countBy gives the number shown on each filter button.
+            'incoming' => $incoming->when($incomingFilter, fn ($requests) => $requests->where('status.value', $incomingFilter)),
+            'outgoing' => $outgoing->when($outgoingFilter, fn ($requests) => $requests->where('status.value', $outgoingFilter)),
+            'incomingCounts' => $incoming->countBy('status.value'),
+            'outgoingCounts' => $outgoing->countBy('status.value'),
+            'incomingFilter' => $incomingFilter,
+            'outgoingFilter' => $outgoingFilter,
             'points' => $user->pointEntries()->sum('points'),
             'receivedItems' => Item::visible()->receivedBy($user)->latest('given_at')->get(),
             'remadeProjects' => RemadePost::whereBelongsTo($user, 'author')->latest()->get(),

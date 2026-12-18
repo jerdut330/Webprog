@@ -2,18 +2,20 @@
 @section('title', $item->title.' · Offcut')
 @section('content')
     @php($itemStatus = $item->effectiveStatus())
-    <a href="{{ route('items.index') }}" class="d-inline-block mb-4">{{ __('← Browse materials') }}</a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="{{ route('home') }}">{{ __('Home') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('items.index') }}">{{ __('Browse') }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $item->title }}</li>
+        </ol>
+    </nav>
     <div class="row g-4 g-lg-5 oc-item">
         <div class="col-lg-6">
-            <div class="oc-gallery">
-                @forelse ($item->photos as $photo)
-                    <a href="{{ Storage::disk('public')->url($photo->path) }}">
-                        <img alt="{{ $item->title }} · {{ __('photo :number', ['number' => $loop->iteration]) }}" src="{{ Storage::disk('public')->url($photo->path) }}">
-                    </a>
-                @empty
-                    <div class="oc-card-placeholder bg-body-tertiary rounded-4" style="grid-column: 1 / -1; aspect-ratio: 4 / 3">{{ $item->material->name }}</div>
-                @endforelse
-            </div>
+            @if ($item->photos->isNotEmpty())
+                <x-photo-carousel :photos="$item->photos" :title="$item->title" id="item-photos" />
+            @else
+                <div class="oc-card-placeholder bg-body-tertiary rounded-4" style="aspect-ratio: 4 / 3">{{ $item->material->name }}</div>
+            @endif
 
             <figure class="oc-mat oc-drawing" data-material="{{ Str::slug($item->material->category->name) }}" aria-label="{{ __('Usable rectangle drawn to scale: :width by :height cm', ['width' => $item->width, 'height' => $item->height]) }}">
                 <div class="oc-drawing-frame">
@@ -65,6 +67,29 @@
                 </div>
             @endcan
             @includeIf('exchange.item')
+
+            <a class="oc-author-card mt-4" href="{{ route('profiles.show', $item->owner) }}">
+                @if ($item->owner->avatar)
+                    <img src="{{ Storage::disk('public')->url($item->owner->avatar) }}" class="profile-avatar object-fit-cover" alt="">
+                @else
+                    <span class="profile-avatar" aria-hidden="true">{{ Str::upper(Str::substr($item->owner->name, 0, 1)) }}</span>
+                @endif
+                <span>
+                    <strong>{{ $item->owner->name }}</strong>
+                    <small>{{ $item->owner->major ? $item->owner->major.', ' : '' }}{{ $item->owner->faculty->name }}</small>
+                    <span class="oc-author-more">{{ __('See their profile and listings') }}</span>
+                </span>
+            </a>
+
+            <div class="card mt-4">
+                <div class="card-header fw-semibold">{{ __('How pickup works') }}</div>
+                <ol class="list-group list-group-flush list-group-numbered">
+                    <li class="list-group-item">{{ __('Request the item and say what you will make with it.') }}</li>
+                    <li class="list-group-item">{{ __('If the owner accepts, you get a Pickup PIN.') }}</li>
+                    <li class="list-group-item">{{ __('Meet at the pickup spot and give the owner your PIN. Both of you earn Eco Points.') }}</li>
+                </ol>
+            </div>
+
             @includeIf('admin.report')
         </div>
     </div>

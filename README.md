@@ -57,9 +57,9 @@ Run the Pest HTTP tests with `php artisan test`. The tests use SQLite in memory,
 
 The application uses Laravel 11 for the course demo. Security support for Laravel 11 ended on 12 March 2026, and `composer audit --locked` reports advisories for the locked framework. Keep the demo on loopback with sample data. [Laravel 11 support policy](https://laravel.com/php/docs/11.x/releases#support-policy)
 
-## Languages and Login with GitHub
+## Language and Login with GitHub
 
-**English and Indonesian.** The **EN / ID** switch in the header stores the choice in the session (`/language/{locale}`), and the `SetLocale` middleware applies it on every page. Header text uses `__('nav.key')` from `lang/en/nav.php` and `lang/id/nav.php`. Page text uses English strings as keys, with the Indonesian in `lang/id.json`. Indonesian validation messages come from `laravel-lang/common` in `lang/id/`. Set the default language with `APP_LOCALE` in `.env`. Category and material names are data typed by the Admin, so they stay as entered.
+**English only.** Offcut is shown in English. All text still goes through Laravel localization: header text uses `__('nav.key')` from `lang/en/nav.php`, page text uses `__('…')` with English strings as keys, and validation messages come from `lang/en/validation.php`. `APP_LOCALE=en` in `.env` sets the language. Category and material names are data typed by the Admin, so they stay as entered.
 
 **Login with GitHub.** The button appears on the sign-in and register pages once GitHub is configured:
 
@@ -71,14 +71,14 @@ A returning student is signed in directly, and an account with the same email is
 | Course session | Where it is in Offcut |
 | --- | --- |
 | 8 · Forms, validation, CRUD | Item, Remade Post and profile forms (`PublishItemRequest`, `$request->validate()`), Item CRUD |
-| 9 · Collections | Dashboard **My materials by family** (`groupBy`, `map`, `sum`, `sortByDesc` in `DashboardController`), Remade Gallery `pluck`/`unique` |
-| 10 · Localization | EN / ID switch, `lang/`, Indonesian validation messages |
-| 11 · Session and middleware | Language kept in the session by `SetLocale`, flash `status` messages, `RejectBlockedAccounts`, GitHub sign-up data in the session |
+| 9 · Collections | Dashboard **My materials by family** (`groupBy`, `map`, `sum`, `sortByDesc` in `DashboardController`), Dashboard request filters (`when`, `where`, `countBy`), Remade Gallery `pluck`/`unique` |
+| 10 · Localization | `__()` in every view, `lang/en/nav.php`, `lang/en/validation.php`, `APP_LOCALE=en` |
+| 11 · Session and middleware | Flash `status` messages, `RejectBlockedAccounts`, GitHub sign-up data in the session |
 | 12 · Authentication | Laravel UI login, register and password reset, `auth` middleware, Login with GitHub (Socialite) |
 
 ## Presentation walkthrough
 
-The seed includes 10 Students, one Admin, 30 photographed Items, and a completed two-handover Reuse Chain. Every demo account uses the password `OffcutDemo2026!`. The `offcut.example` addresses and the sample WhatsApp numbers are for the demo.
+The seed includes 10 Students, one Admin, a ready-made test account, 37 photographed Items, a completed two-handover Reuse Chain and four Remade posts. Every demo account uses the password `OffcutDemo2026!`. The `offcut.example` addresses and the sample WhatsApp numbers are for the demo.
 
 | Role in the walkthrough | Account |
 | --- | --- |
@@ -86,13 +86,14 @@ The seed includes 10 Students, one Admin, 30 photographed Items, and a completed
 | Rafi, the first Receiver | `rafi@offcut.example` |
 | Sinta, the second Requester and later Receiver | `sinta@offcut.example` |
 | Moderation | `admin@offcut.example` |
+| Ready-made test account: every Dashboard section filled, top of the Leaderboard | `jeri@offcut.example` |
 
 1. **Find a fit.** Open the [Size Finder with the demo search](http://127.0.0.1:8000/items?q=canopy&width=30&height=20&thickness=3), or enter `canopy`, minimum width `30` cm, minimum height `20` cm and exact thickness `3` mm. Open **Clear acrylic canopy sheets**. The 20 × 35 cm sheets show **Fits when rotated**.
 2. **Compare Requests.** Sign in as Rafi and request the acrylic with the message “I’ll build a translucent roof for my studio model.” Sign out or use a separate browser profile and sign in as Sinta. Request it with “I’ll make glazing panels for my exhibition model.” As Maya, open **Dashboard → Incoming Requests** and accept Rafi’s Request. Show Sinta’s rejected Request and Rafi’s acceptance in their accounts.
-3. **Confirm pickup.** In Rafi’s **My Requests**, open the reservation to show the Pickup PIN and private WhatsApp link. Leave the sample WhatsApp link unopened. Give the PIN to Maya, enter it in her **Incoming Requests**, and select **Confirm handover**. Show **Given** on the Item and open the homepage or Leaderboard to check the new totals. The fresh seed starts with 2 Handovers and 1.20 kg Materials Saved. This pickup brings the totals to 3 Handovers and about 2.44 kg.
+3. **Confirm pickup.** In Rafi’s **My Requests**, open the reservation to show the Pickup PIN and private WhatsApp link. Leave the sample WhatsApp link unopened. Give the PIN to Maya, enter it in her **Incoming Requests**, and select **Confirm handover**. Show **Given** on the Item and open the homepage or Leaderboard to check the new totals. The fresh seed starts with 9 Handovers and about 9.14 kg Materials Saved. This pickup brings the totals to 10 Handovers and about 10.38 kg.
 4. **Publish a project.** As Rafi, open **My Remade Posts → Publish a Remade Post**. Use the title **Studio canopy model**, a caption such as “Acrylic sheets from Maya form the roof of my studio model,” and select **Clear acrylic canopy sheets** as the source. Upload a model photo. `database/seeders/photos/model.jpg` is available for practice.
-5. **Pass on leftovers.** In Rafi’s **Received Items**, select **Give Away Leftovers** for the acrylic. Name the new Item **Canopy acrylic offcuts**, set 10 × 20 cm at 3 mm, quantity 2, condition **Scraps**, and a Pickup Spot such as **Library entrance**. Upload a photo such as `database/seeders/photos/acrylic.jpg`. As Sinta, request the offcuts. As Rafi, accept and verify the Pickup PIN shared by Sinta. The totals become 4 Handovers and about 2.44 kg saved. Open **Studio canopy model** in the Remade Gallery and follow its Reuse Chain to both Items.
-6. **Show the prepared example.** The Remade Gallery includes **Daylight pavilion** if time is short. Its Reuse Chain links **Plywood model bases** and **Plywood base offcuts**, with both Handovers already verified. For the moderation demo, report an Available Item as a Student, then sign in as the Admin to review and hide it. Confirm that the Item disappears from guest search.
+5. **Pass on leftovers.** In Rafi’s **Received Items**, select **Give Away Leftovers** for the acrylic. Name the new Item **Canopy acrylic offcuts**, set 10 × 20 cm at 3 mm, quantity 2, condition **Scraps**, and a Pickup Spot such as **Library entrance**. Upload a photo such as `database/seeders/photos/acrylic.jpg`. As Sinta, request the offcuts. As Rafi, accept and verify the Pickup PIN shared by Sinta. The totals become 11 Handovers and about 10.38 kg saved. Open **Studio canopy model** in the Remade Gallery and follow its Reuse Chain to both Items.
+6. **Show the prepared example.** The Remade Gallery includes **Daylight pavilion**, **Clear acrylic stool** and **Campus massing model** if time is short. Its Reuse Chain links **Plywood model bases** and **Plywood base offcuts**, with both Handovers already verified. For the moderation demo, report an Available Item as a Student, then sign in as the Admin to review and hide it. Confirm that the Item disappears from guest search.
 
 Rehearsing the walkthrough changes its starting state. To rehearse from scratch, create a new empty database dedicated to the rehearsal, point `DB_DATABASE` at it, and rerun `php artisan migrate --seed`.
 

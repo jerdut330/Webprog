@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Faculty;
 use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 
@@ -34,5 +35,11 @@ class RegisterController extends Controller
     protected function create(array $data): User
     {
         return User::create(Arr::only($data, ['name', 'faculty_id', 'major', 'email', 'password']));
+    }
+
+    // After sign-up, send the new student to their profile with a welcome message.
+    protected function registered(Request $request, $user)
+    {
+        return redirect()->route('profile.edit')->with('status', __('Welcome to Offcut! Add your WhatsApp number so you can offer materials.'));
     }
 }

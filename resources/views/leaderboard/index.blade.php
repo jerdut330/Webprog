@@ -10,7 +10,7 @@
     </header>
 
     <div class="row g-4 align-items-start">
-        <div class="col-lg-6">
+        <div class="col-lg-6 align-self-start sticky-lg-top vstack gap-4 oc-leaderboard-side">
             <section class="card overflow-hidden ranking-panel" aria-labelledby="faculty-rankings">
                 <h2 id="faculty-rankings" class="offcut-section-title">{{ __('Faculty rankings') }}</h2>
                 <div class="table-responsive">
@@ -37,6 +37,25 @@
                         </tbody>
                     </table>
                 </div>
+            </section>
+
+            <section class="card card-body impact-panel impact-panel-campus oc-mat" aria-labelledby="campus-totals">
+                <h2 id="campus-totals" class="offcut-section-title mb-3">{{ __('Campus impact') }}</h2>
+                <dl class="row row-cols-3 g-3 mb-0 impact-stats">
+                    <x-impact-stat label="{{ __('Materials Saved') }}"><x-kilograms :weight="$campus['materials_saved']" /></x-impact-stat>
+                    <x-impact-stat label="{{ __('Verified Handovers') }}">{{ number_format($campus['handovers']) }}</x-impact-stat>
+                    <x-impact-stat label="{{ __('Remade projects') }}">{{ number_format($campus['projects']) }}</x-impact-stat>
+                </dl>
+            </section>
+
+            <section class="card" aria-labelledby="how-points">
+                <h2 id="how-points" class="card-header h5 mb-0">{{ __('How Eco Points work') }}</h2>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between gap-3">{{ __('Give an item away (verified handover)') }} <span class="badge text-bg-success align-self-center">+10</span></li>
+                    <li class="list-group-item d-flex justify-content-between gap-3">{{ __('Receive an item') }} <span class="badge text-bg-success align-self-center">+3</span></li>
+                    <li class="list-group-item d-flex justify-content-between gap-3">{{ __('Weight bonus for the giver, per kg saved') }} <span class="badge text-bg-success align-self-center">+5</span></li>
+                    <li class="list-group-item d-flex justify-content-between gap-3">{{ __('Publish a Remade Post') }} <span class="badge text-bg-success align-self-center">+15</span></li>
+                </ul>
             </section>
         </div>
         <div class="col-lg-6">

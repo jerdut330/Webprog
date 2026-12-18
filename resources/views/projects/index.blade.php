@@ -88,7 +88,7 @@
         @if ($featured)
             <h2 class="oc-gallery-more">{{ __('More projects') }}</h2>
         @endif
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 mb-4">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3 mb-4">
             @foreach ($rest as $project)
                 @php
                     $cover = $project->photos->first();

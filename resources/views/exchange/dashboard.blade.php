@@ -2,33 +2,42 @@
 @section('title', __('Dashboard').' · Offcut')
 @section('content')
     <h1 class="mb-4">{{ __('Dashboard') }}</h1>
-    <div class="row g-4 align-items-start oc-dashboard">
-        <div class="col-lg-8">
-            @foreach ([__('Incoming Requests') => $incoming, __('My Requests') => $outgoing] as $heading => $requests)
-                <section class="mb-5">
-                    <h2 class="mb-3">{{ $heading }}</h2>
-                    @forelse ($requests as $exchange)
-                        <article class="card card-body oc-panel oc-request">
-                            @if ($exchange->item->hidden_at)
-                                <h3 class="h5 text-break">{{ $exchange->item->title }}</h3>
-                                <p class="mb-2">{{ __('Hidden by moderation') }}</p>
-                            @else
-                                <h3 class="h5 mb-2"><a class="text-reset" href="{{ route('items.show', $exchange->item) }}">{{ $exchange->item->title }}</a></h3>
-                            @endif
-                            @include('exchange.request', ['item' => $exchange->item])
-                        </article>
-                    @empty
-                        <p class="offcut-empty">{{ __('No requests yet.') }}</p>
-                    @endforelse
-                </section>
-            @endforeach
-            @includeIf('reuse.dashboard')
-        </div>
 
-        <aside class="col-lg-4 sticky-lg-top oc-dashboard-aside">
-            <div class="oc-mat oc-points">
+    {{-- Summary tiles --}}
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+        <div class="col">
+            <div class="oc-mat oc-points h-100 mb-0">
                 <strong>{{ $points }} <span>{{ __('Eco Points') }}</span></strong>
             </div>
+        </div>
+        <div class="col">
+            <div class="card card-body h-100 oc-dashboard-stat">
+                <strong>{{ $incomingCounts['pending'] ?? 0 }}</strong>
+                <span>{{ __('Requests waiting for you') }}</span>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-body h-100 oc-dashboard-stat">
+                <strong>{{ $items->count() }}</strong>
+                <span>{{ __('Items offered') }}</span>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-body h-100 oc-dashboard-stat">
+                <strong>{{ $receivedItems->count() }}</strong>
+                <span>{{ __('Items received') }}</span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Requests: a status filter (links with ?incoming= or ?outgoing=) and cards of the same height --}}
+    <div class="row g-4 mb-4 oc-dashboard">
+        @include('exchange.request-list', ['key' => 'incoming', 'heading' => __('Incoming Requests'), 'requests' => $incoming, 'counts' => $incomingCounts, 'filter' => $incomingFilter])
+        @include('exchange.request-list', ['key' => 'outgoing', 'heading' => __('My Requests'), 'requests' => $outgoing, 'counts' => $outgoingCounts, 'filter' => $outgoingFilter])
+    </div>
+
+    <div class="row g-4 oc-dashboard">
+        <div class="col-lg-4">
             <section>
                 <div class="d-flex align-items-center justify-content-between gap-3 mb-3 oc-dashboard-section-head">
                     <h2 class="mb-0">{{ __('My Items') }}</h2>
@@ -46,8 +55,13 @@
                     @endforelse
                 </div>
             </section>
+        </div>
+        <div class="col-lg-4">
+            @includeIf('reuse.dashboard')
+        </div>
+        <div class="col-lg-4">
             @if ($families->isNotEmpty())
-                <section class="mt-4" aria-labelledby="my-families">
+                <section aria-labelledby="my-families">
                     <h2 id="my-families" class="mb-3">{{ __('My materials by family') }}</h2>
                     <ul class="list-group oc-families">
                         @foreach ($families as $row)
@@ -65,6 +79,6 @@
                     </p>
                 </section>
             @endif
-        </aside>
+        </div>
     </div>
 @endsection

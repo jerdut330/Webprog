@@ -84,14 +84,12 @@ html {
 }
 
 .offcut-frame {
-    width: min(100%, 80rem);
-    max-width: none;
     padding-inline: clamp(1rem, 3.5vw, 2.75rem);
 }
 
 .offcut-content {
     flex: 1;
-    padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 7vw, 6rem);
+    padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(2rem, 3vw, 2.5rem);
 }
 
 .offcut-content h1 {
@@ -244,16 +242,6 @@ html {
 .offcut-bell svg {
     width: 1rem;
     height: 1rem;
-}
-
-/* EN / ID language switch (choice kept in the session by the SetLocale middleware) */
-.oc-language .btn {
-    display: inline-grid;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    place-items: center;
-    font-weight: 700;
-    letter-spacing: .04em;
 }
 
 /* "or" divider above Continue with GitHub */
@@ -943,10 +931,6 @@ details > summary {
 /* ---------- Browse + size finder ---------- */
 
 /* Sidebar is Bootstrap .sticky-lg-top; this only clears the sticky header. */
-.oc-filters {
-    top: 5rem;
-}
-
 .oc-finder {
     padding: 1.25rem;
     border: 0;
@@ -1010,6 +994,10 @@ details > summary {
     font-weight: 700;
 }
 
+.oc-filters {
+    top: 5rem;
+}
+
 .oc-filter-panel.collapse:not(.show) {
     display: none;
 }
@@ -1051,27 +1039,6 @@ details > summary {
 }
 
 /* ---------- Item detail ---------- */
-
-.oc-gallery {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: .5rem;
-}
-
-.oc-gallery a:first-child {
-    grid-column: 1 / -1;
-}
-
-.oc-gallery img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--oc-radius);
-    object-fit: cover;
-}
-
-.oc-gallery a:first-child img {
-    border-radius: var(--oc-radius-lg);
-}
 
 .oc-item-kicker {
     display: flex;
@@ -1285,9 +1252,31 @@ details > summary {
 
 /* ---------- Dashboard ---------- */
 
-/* Aside is Bootstrap .sticky-lg-top; this only clears the sticky header. */
-.oc-dashboard-aside {
-    top: 5rem;
+/* Summary tiles at the top: a big number with a label under it. */
+/* Dashboard request filter (Bootstrap nav-pills) in Offcut green, and request cards of one height. */
+.oc-request-filter {
+    --bs-nav-pills-link-active-bg: var(--oc-mat);
+    --bs-nav-link-padding-x: .8rem;
+    --bs-nav-link-padding-y: .35rem;
+}
+
+.oc-dashboard .oc-request {
+    min-height: 15rem;
+}
+
+.oc-dashboard-stat strong {
+    display: block;
+    font-size: 2.75rem;
+    font-stretch: 75%;
+    font-weight: 780;
+    line-height: 1;
+}
+
+.oc-dashboard-stat span {
+    display: block;
+    margin-top: .35rem;
+    color: var(--oc-muted);
+    font-weight: 600;
 }
 
 .oc-dashboard section > h2,
@@ -2168,4 +2157,64 @@ details > summary {
 
 @media (min-width: 1200px) {
     .oc-theme-toggle { order: 3; margin-left: .75rem; }
+}
+
+/* ---------- Sign in / Register: one card on the cutting mat ---------- */
+
+.oc-auth .offcut-wordmark {
+    color: #f1f6f1;
+    font-size: 1.75rem;
+    text-decoration: none;
+}
+
+.oc-auth .card {
+    color: var(--bs-body-color);
+}
+
+.oc-auth .card a {
+    color: var(--bs-link-color);
+}
+
+.offcut-content .oc-auth h1 {
+    margin-bottom: .75rem;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.oc-auth .offcut-mark {
+    box-shadow: inset 0 0 0 .3rem var(--oc-mat), 0 0 0 2px #f1f6f1;
+}
+
+/* ---------- Photo carousel on item and Remade post pages ---------- */
+
+.oc-photos .carousel-item img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.oc-photos .carousel-control-prev,
+.oc-photos .carousel-control-next {
+    width: 4.5rem;
+    opacity: 1;
+}
+
+.oc-photos .carousel-control-prev-icon,
+.oc-photos .carousel-control-next-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background-color: rgb(30 77 59 / 85%);
+    background-size: 1.1rem;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
+}
+
+/* ---------- Form pages (profile, item, Remade post, category) in one card ---------- */
+
+.offcut-content .oc-form-card h1 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+/* Leaderboard: the left column stays in view next to the long student list. */
+.oc-leaderboard-side {
+    top: 5rem;
 }
