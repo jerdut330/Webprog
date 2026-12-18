@@ -10,4 +10,9 @@ enum RequestStatus: string
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
     case Completed = 'completed';
+
+    public function label(): string
+    {
+        return __($this->name);
+    }
 }

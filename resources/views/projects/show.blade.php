@@ -1,12 +1,12 @@
 @extends('layouts.app')
 @section('title', $project->title.' · Offcut')
 @section('content')
-    <a class="d-inline-block mb-4" href="{{ route('projects.index') }}">← Remade Gallery</a>
+    <a class="d-inline-block mb-4" href="{{ route('projects.index') }}">{{ __('← Remade Gallery') }}</a>
     <div class="row g-4 g-lg-5 oc-item">
         <div class="col-lg-6 oc-gallery">
             @foreach ($project->photos as $photo)
                 <a href="{{ Storage::disk('public')->url($photo->path) }}">
-                    <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $project->title }} · photo {{ $loop->iteration }}">
+                    <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="{{ $project->title }} · {{ __('photo :number', ['number' => $loop->iteration]) }}">
                 </a>
             @endforeach
         </div>
@@ -19,10 +19,10 @@
             <p style="white-space: pre-line" class="oc-remade-caption">{{ $project->caption }}</p>
 
             <dl class="oc-facts">
-                <div><dt>Made from</dt><dd>{{ $project->items->count() }} {{ Str::plural('Offcut item', $project->items->count()) }}</dd></div>
-                <div><dt>Material reused</dt><dd><x-kilograms :weight="$reusedKg" /></dd></div>
-                <div><dt>Materials</dt><dd>{{ $usedMaterials->isNotEmpty() ? $usedMaterials->join(', ') : 'Not listed' }}</dd></div>
-                <div><dt>Published</dt><dd>{{ $project->created_at->format('j M Y') }}</dd></div>
+                <div><dt>{{ __('Made from') }}</dt><dd>{{ trans_choice(':count Offcut item|:count Offcut items', $project->items->count()) }}</dd></div>
+                <div><dt>{{ __('Material reused') }}</dt><dd><x-kilograms :weight="$reusedKg" /></dd></div>
+                <div><dt>{{ __('Materials') }}</dt><dd>{{ $usedMaterials->isNotEmpty() ? $usedMaterials->join(', ') : __('Not listed') }}</dd></div>
+                <div><dt>{{ __('Published') }}</dt><dd>{{ $project->created_at->translatedFormat('j M Y') }}</dd></div>
             </dl>
 
             <a class="oc-author-card" href="{{ route('profiles.show', $project->author) }}">
@@ -34,17 +34,17 @@
                 <span>
                     <strong>{{ $project->author->name }}</strong>
                     <small>{{ $project->author->major ? $project->author->major.', ' : '' }}{{ $project->author->faculty->name }}</small>
-                    <span class="oc-author-more">See their profile and listings</span>
+                    <span class="oc-author-more">{{ __('See their profile and listings') }}</span>
                 </span>
             </a>
 
             @can('update', $project)
                 <div class="d-flex flex-wrap gap-2 mt-3">
-                    <a class="btn btn-primary" href="{{ route('projects.edit', $project) }}">Edit project</a>
-                    <form method="post" action="{{ route('projects.destroy', $project) }}" onsubmit="return confirm('Delete this project and its photos?')">
+                    <a class="btn btn-primary" href="{{ route('projects.edit', $project) }}">{{ __('Edit project') }}</a>
+                    <form method="post" action="{{ route('projects.destroy', $project) }}" onsubmit="return confirm({{ Js::from(__('Delete this project and its photos?')) }})">
                         @csrf
                         @method('DELETE')
-                        <button class="btn btn-outline-danger">Delete project</button>
+                        <button class="btn btn-outline-danger">{{ __('Delete project') }}</button>
                     </form>
                 </div>
             @endcan
@@ -53,11 +53,11 @@
 
     @if ($project->items->isNotEmpty())
         <section class="oc-chain-section" aria-labelledby="reuse-chain">
-            <h2 id="reuse-chain">Reuse Chain</h2>
-            <p class="text-body-secondary">Where the materials came from, what was made, and what was passed on afterwards.</p>
+            <h2 id="reuse-chain">{{ __('Reuse Chain') }}</h2>
+            <p class="text-body-secondary">{{ __('Where the materials came from, what was made, and what was passed on afterwards.') }}</p>
             <div class="oc-mat oc-chain">
                 <div class="oc-chain-step">
-                    <h3>Received items</h3>
+                    <h3>{{ __('Received items') }}</h3>
                     @foreach ($project->items as $item)
                         @php($thumb = $item->photos->first())
                         <a class="oc-chain-card" href="{{ route('items.show', $item) }}">
@@ -66,28 +66,28 @@
                             @endif
                             <span>
                                 <strong>{{ $item->title }}</strong>
-                                <small>{{ $item->material->name }}, from {{ $item->owner->name }}</small>
+                                <small>{{ $item->material->name }}, {{ __('from :name', ['name' => $item->owner->name]) }}</small>
                             </span>
                         </a>
                     @endforeach
                 </div>
                 <span class="oc-chain-arrow" aria-hidden="true"></span>
                 <div class="oc-chain-step">
-                    <h3>Made into</h3>
+                    <h3>{{ __('Made into') }}</h3>
                     <div class="oc-chain-card oc-chain-card-current" aria-current="page">
                         @if ($cover = $project->photos->first())
                             <img src="{{ Storage::disk('public')->url($cover->path) }}" alt="">
                         @endif
                         <span>
                             <strong>{{ $project->title }}</strong>
-                            <small>This project</small>
+                            <small>{{ __('This project') }}</small>
                         </span>
                     </div>
                 </div>
                 @php($leftovers = $project->items->flatMap->leftovers)
                 <span class="oc-chain-arrow" aria-hidden="true"></span>
                 <div class="oc-chain-step">
-                    <h3>Leftover items</h3>
+                    <h3>{{ __('Leftover items') }}</h3>
                     @forelse ($leftovers as $leftover)
                         @php($thumb = $leftover->photos->first())
                         <a class="oc-chain-card" href="{{ route('items.show', $leftover) }}">
@@ -96,11 +96,11 @@
                             @endif
                             <span>
                                 <strong>{{ $leftover->title }}</strong>
-                                <small><span class="badge rounded-pill oc-status oc-status-{{ strtolower($leftover->effectiveStatus()->name) }}">{{ $leftover->effectiveStatus()->name }}</span></small>
+                                <small><span class="badge rounded-pill oc-status oc-status-{{ strtolower($leftover->effectiveStatus()->name) }}">{{ $leftover->effectiveStatus()->label() }}</span></small>
                             </span>
                         </a>
                     @empty
-                        <p class="oc-chain-empty">No leftovers passed on yet.</p>
+                        <p class="oc-chain-empty">{{ __('No leftovers passed on yet.') }}</p>
                     @endforelse
                 </div>
             </div>

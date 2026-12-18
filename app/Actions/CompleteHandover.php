@@ -33,7 +33,7 @@ class CompleteHandover
                 $exchange->pin_locked_until = $exchange->pin_failed_attempts >= 5 ? $now->addMinutes(10) : null;
                 $exchange->save();
 
-                return ValidationException::withMessages(['pickup_pin' => 'The Pickup PIN is incorrect.']);
+                return ValidationException::withMessages(['pickup_pin' => __('The Pickup PIN is incorrect.')]);
             }
 
             $exchange->status = RequestStatus::Completed;

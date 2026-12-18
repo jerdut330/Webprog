@@ -1,26 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Leaderboard · Offcut')
+@section('title', __('Leaderboard').' · Offcut')
 
 @section('content')
     <header class="offcut-page-header">
         <p class="offcut-eyebrow">{{ config('offcut.campus', 'BINUS University Alam Sutera') }}</p>
-        <h1>Leaderboard</h1>
-        <p>See who’s giving materials a second life on campus. Ranked by total Eco Points.</p>
+        <h1>{{ __('Leaderboard') }}</h1>
+        <p>{{ __('See who’s giving materials a second life on campus. Ranked by total Eco Points.') }}</p>
     </header>
 
     <div class="row g-4 align-items-start">
         <div class="col-lg-6">
             <section class="card overflow-hidden ranking-panel" aria-labelledby="faculty-rankings">
-                <h2 id="faculty-rankings" class="offcut-section-title">Faculty rankings</h2>
+                <h2 id="faculty-rankings" class="offcut-section-title">{{ __('Faculty rankings') }}</h2>
                 <div class="table-responsive">
                     <table class="table ranking-table align-middle" aria-labelledby="faculty-rankings">
                         <thead>
                             <tr>
-                                <th scope="col">Rank</th>
-                                <th scope="col">Faculty</th>
-                                <th scope="col" class="text-end">Eco Points</th>
-                                <th scope="col" class="text-end">Materials Saved</th>
+                                <th scope="col">{{ __('Rank') }}</th>
+                                <th scope="col">{{ __('Faculty') }}</th>
+                                <th scope="col" class="text-end">{{ __('Eco Points') }}</th>
+                                <th scope="col" class="text-end">{{ __('Materials Saved') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -32,7 +32,7 @@
                                     <td class="text-end text-nowrap"><x-kilograms :weight="$faculty->materials_saved" /></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-body-secondary">No faculties have joined yet.</td></tr>
+                                <tr><td colspan="4" class="text-body-secondary">{{ __('No faculties have joined yet.') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -41,15 +41,15 @@
         </div>
         <div class="col-lg-6">
             <section class="card overflow-hidden ranking-panel" aria-labelledby="student-rankings">
-                <h2 id="student-rankings" class="offcut-section-title">Student rankings</h2>
+                <h2 id="student-rankings" class="offcut-section-title">{{ __('Student rankings') }}</h2>
                 <div class="table-responsive">
                     <table class="table ranking-table align-middle" aria-labelledby="student-rankings">
                         <thead>
                             <tr>
-                                <th scope="col">Rank</th>
-                                <th scope="col">Student</th>
-                                <th scope="col" class="text-end">Eco Points</th>
-                                <th scope="col" class="text-end">Materials Saved</th>
+                                <th scope="col">{{ __('Rank') }}</th>
+                                <th scope="col">{{ __('Student') }}</th>
+                                <th scope="col" class="text-end">{{ __('Eco Points') }}</th>
+                                <th scope="col" class="text-end">{{ __('Materials Saved') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -64,7 +64,7 @@
                                     <td class="text-end text-nowrap"><x-kilograms :weight="$student->materials_saved" /></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-body-secondary">No students have joined yet.</td></tr>
+                                <tr><td colspan="4" class="text-body-secondary">{{ __('No students have joined yet.') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>

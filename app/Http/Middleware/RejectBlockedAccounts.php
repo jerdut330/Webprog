@@ -16,7 +16,7 @@ class RejectBlockedAccounts
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            abort(403, 'Your account has been blocked.');
+            abort(403, __('Your account has been blocked.'));
         }
 
         return $next($request);

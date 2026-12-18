@@ -11,11 +11,11 @@ enum ItemReportReason: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Spam => 'Spam',
             self::Unsafe => 'Unsafe material',
             self::Misleading => 'Misleading listing',
             self::Other => 'Other',
-        };
+        });
     }
 }

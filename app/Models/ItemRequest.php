@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\ItemStatus;
 use App\Enums\RequestStatus;
+use App\Notifications\ExchangeNotice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class ItemRequest extends Model
 {
@@ -49,16 +53,122 @@ class ItemRequest extends Model
         $query->whereIn('status', [RequestStatus::Pending, RequestStatus::Accepted]);
     }
 
+    // Requests shown on the dashboard: still active, or about an item that is not hidden.
+    public function scopeForDashboard(Builder $query): void
+    {
+        $query->with(['item.owner', 'requester'])->latest('id')
+            ->where(fn ($requests) => $requests->active()->orWhereHas('item', fn ($items) => $items->visible()));
+    }
+
     public function withLockedExchange(callable $apply): mixed
     {
-        return DB::transaction(function () use ($apply) {
-            // Take the item lock before the request lock across every exchange action.
-            $item = Item::lockForUpdate()->findOrFail($this->item_id);
-            $exchange = $item->requests()->lockForUpdate()->findOrFail($this->id);
-            $exchange->setRelation('item', $item);
+        return DB::transaction(fn () => $apply($this->lockForChange()));
+    }
 
-            return $apply($exchange);
+    /**
+     * Load this request again with a row lock on it and on its item.
+     * Call it inside DB::transaction(). If two people click at the same
+     * time, the second one waits here and then sees the new status.
+     */
+    public function lockForChange(?string $ability = null): self
+    {
+        // Always lock the item first, then the request, so two actions never wait on each other.
+        $item = Item::lockForUpdate()->findOrFail($this->item_id);
+        $exchange = $item->requests()->lockForUpdate()->findOrFail($this->id);
+        $exchange->setRelation('item', $item);
+
+        if ($ability) {
+            // Check the policy again on the fresh, locked data.
+            Gate::authorize($ability, $exchange);
+        }
+
+        return $exchange;
+    }
+
+    /** Owner accepts: reserve the item, give a pickup PIN, reject everyone else. */
+    public function accept(): void
+    {
+        DB::transaction(function () {
+            $exchange = $this->lockForChange('accept');
+            $exchange->status = RequestStatus::Accepted;
+            $exchange->issuePin();
+            $exchange->save();
+
+            $item = $exchange->item;
+            $item->status = ItemStatus::Reserved;
+            $item->save();
+            $exchange->requester->notify(new ExchangeNotice($item, 'Request accepted'));
+
+            $others = $item->requests()->where('status', RequestStatus::Pending)->with('requester')->get();
+            foreach ($others as $other) {
+                $other->setRelation('item', $item)->markRejected();
+            }
         });
+    }
+
+    /** Owner rejects one pending request. */
+    public function reject(): void
+    {
+        DB::transaction(function () {
+            $this->lockForChange('reject')->markRejected();
+        });
+    }
+
+    /** Requester takes back their own pending request. */
+    public function withdraw(): void
+    {
+        DB::transaction(function () {
+            $exchange = $this->lockForChange('withdraw');
+            $exchange->status = RequestStatus::Withdrawn;
+            $exchange->save();
+        });
+    }
+
+    /** Owner or requester cancels an accepted reservation; the item goes back on the board. */
+    public function cancel(string $reason): void
+    {
+        DB::transaction(function () use ($reason) {
+            $exchange = $this->lockForChange('cancel');
+            $exchange->status = RequestStatus::Cancelled;
+            $exchange->cancellation_reason = $reason;
+            $exchange->pickup_pin = null;
+            $exchange->save();
+
+            $item = $exchange->item;
+            $item->status = ItemStatus::Available;
+            $item->status = $item->effectiveStatus();
+            $item->save();
+
+            $item->owner->notify(new ExchangeNotice($item, 'Reservation cancelled'));
+            $exchange->requester->notify(new ExchangeNotice($item, 'Reservation cancelled'));
+        });
+    }
+
+    /** Send a handover reminder to the other person (at most once every 24 hours). */
+    public function sendReminder(User $sender): void
+    {
+        DB::transaction(function () use ($sender) {
+            $exchange = $this->lockForChange('remind');
+            if ($exchange->reminderOnCooldown()) {
+                throw ValidationException::withMessages([
+                    'reminder' => __('A reminder was already sent. You can send another 24 hours after the last one.'),
+                ]);
+            }
+
+            $exchange->reminded_at = now();
+            $exchange->save();
+
+            $item = $exchange->item;
+            $recipient = $sender->id === $item->owner_id ? $exchange->requester : $item->owner;
+            $recipient->notify(new ExchangeNotice($item, 'Handover reminder'));
+        });
+    }
+
+    private function markRejected(): void
+    {
+        $this->status = RequestStatus::Rejected;
+        $this->save();
+        $this->requester->notify(new ExchangeNotice($this->item, 'Request rejected'));
     }
 
     public function issuePin(): void

@@ -14,7 +14,7 @@
             <p>{{ $user->major }} · {{ $user->faculty->name }}</p>
         </div>
         @if (auth()->user()?->is($user))
-            <a class="btn btn-outline-primary profile-edit" href="{{ route('profile.edit') }}">Edit profile</a>
+            <a class="btn btn-outline-primary profile-edit" href="{{ route('profile.edit') }}">{{ __('Edit profile') }}</a>
         @endif
     </header>
 

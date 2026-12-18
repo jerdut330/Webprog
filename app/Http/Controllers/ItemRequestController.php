@@ -3,150 +3,108 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CompleteHandover;
-use App\Enums\ItemStatus;
-use App\Enums\RequestStatus;
 use App\Models\Item;
 use App\Models\ItemRequest;
-use App\Notifications\ExchangeNotice;
-use Closure;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class ItemRequestController extends Controller
 {
-    public function store(Request $request, Item $item): RedirectResponse
+    // POST /items/{item}/requests: a student asks for an item.
+    public function store(Request $request, Item $item)
     {
-        return DB::transaction(function () use ($request, $item) {
-            $item = Item::visible()->lockForUpdate()->findOrFail($item->id);
-            Gate::authorize('request', $item);
+        Gate::authorize('request', $item);
 
-            $data = $request->validate([
-                'message' => ['required', 'string', 'min:10', 'max:500'],
-                'quantity' => ['prohibited'],
-            ], ['quantity.prohibited' => 'You must request the whole item.']);
+        $validateData = $request->validate([
+            'message' => 'required|string|min:10|max:500',
+            'quantity' => 'prohibited',
+        ], [
+            'quantity.prohibited' => 'You must request the whole item.',
+        ]);
 
-            $item->requests()->create([
-                'requester_id' => $request->user()->id,
-                'message' => $data['message'],
-            ]);
-            $item->owner->notify(new ExchangeNotice($item, 'New request'));
+        $item->sendRequest($request->user(), $validateData['message']);
 
-            return to_route('items.show', $item)->with('status', 'Request sent.');
-        });
+        return redirect()->route('items.show', $item)->with('status', __('Request sent.'));
     }
 
-    public function accept(ItemRequest $itemRequest): RedirectResponse
+    // POST /requests/{itemRequest}/accept: the owner says yes.
+    public function accept(ItemRequest $itemRequest)
     {
-        return $this->change($itemRequest, 'accept', function (ItemRequest $exchange) {
-            $exchange->status = RequestStatus::Accepted;
-            $exchange->issuePin();
-            $exchange->save();
+        Gate::authorize('accept', $itemRequest);
 
-            $item = $exchange->item;
-            $item->status = ItemStatus::Reserved;
-            $item->save();
-            $exchange->requester->notify(new ExchangeNotice($item, 'Request accepted'));
+        $itemRequest->accept();
 
-            foreach ($item->requests()->where('status', RequestStatus::Pending)->with('requester')->get() as $other) {
-                $this->decline($other->setRelation('item', $item));
-            }
-
-            return 'Item reserved. Confirm the handover at pickup.';
-        });
+        return $this->backToItem($itemRequest, __('Item reserved. Confirm the handover at pickup.'));
     }
 
-    public function reject(ItemRequest $itemRequest): RedirectResponse
+    // POST /requests/{itemRequest}/reject: the owner says no.
+    public function reject(ItemRequest $itemRequest)
     {
-        return $this->change($itemRequest, 'reject', function (ItemRequest $exchange) {
-            $this->decline($exchange);
+        Gate::authorize('reject', $itemRequest);
 
-            return 'Request rejected.';
-        });
+        $itemRequest->reject();
+
+        return $this->backToItem($itemRequest, __('Request rejected.'));
     }
 
-    private function decline(ItemRequest $exchange): void
+    // POST /requests/{itemRequest}/withdraw: the requester takes the request back.
+    public function withdraw(ItemRequest $itemRequest)
     {
-        $exchange->status = RequestStatus::Rejected;
-        $exchange->save();
-        $exchange->requester->notify(new ExchangeNotice($exchange->item, 'Request rejected'));
+        Gate::authorize('withdraw', $itemRequest);
+
+        $itemRequest->withdraw();
+
+        return $this->backToItem($itemRequest, __('Request withdrawn.'));
     }
 
-    public function withdraw(ItemRequest $itemRequest): RedirectResponse
+    // POST /requests/{itemRequest}/cancel: cancel an accepted reservation.
+    public function cancel(Request $request, ItemRequest $itemRequest)
     {
-        return $this->change($itemRequest, 'withdraw', function (ItemRequest $exchange) {
-            $exchange->status = RequestStatus::Withdrawn;
-            $exchange->save();
+        Gate::authorize('cancel', $itemRequest);
 
-            return 'Request withdrawn.';
-        });
+        $validateData = $request->validate([
+            'reason' => ['required', 'string', Rule::in(array_keys(ItemRequest::CANCELLATION_REASONS))],
+        ]);
+
+        $itemRequest->cancel($validateData['reason']);
+
+        return $this->backToItem($itemRequest, __('Reservation cancelled.'));
     }
 
-    public function cancel(Request $request, ItemRequest $itemRequest): RedirectResponse
+    // POST /requests/{itemRequest}/remind: nudge the other person about pickup.
+    public function remind(Request $request, ItemRequest $itemRequest)
     {
-        return $this->change($itemRequest, 'cancel', function (ItemRequest $exchange) use ($request) {
-            $data = $request->validate([
-                'reason' => ['required', 'string', Rule::in(array_keys(ItemRequest::CANCELLATION_REASONS))],
-            ]);
-            $exchange->status = RequestStatus::Cancelled;
-            $exchange->cancellation_reason = $data['reason'];
-            $exchange->pickup_pin = null;
-            $exchange->save();
+        Gate::authorize('remind', $itemRequest);
 
-            $item = $exchange->item;
-            $item->status = ItemStatus::Available;
-            $item->status = $item->effectiveStatus();
-            $item->save();
+        $itemRequest->sendReminder($request->user());
 
-            $item->owner->notify(new ExchangeNotice($item, 'Reservation cancelled'));
-            $exchange->requester->notify(new ExchangeNotice($item, 'Reservation cancelled'));
-
-            return 'Reservation cancelled.';
-        });
+        return $this->backToItem($itemRequest, __('Handover reminder sent.'));
     }
 
-    public function remind(Request $request, ItemRequest $itemRequest): RedirectResponse
-    {
-        return $this->change($itemRequest, 'remind', function (ItemRequest $exchange) use ($request) {
-            if ($exchange->reminderOnCooldown()) {
-                throw ValidationException::withMessages([
-                    'reminder' => 'A reminder was already sent. You can send another 24 hours after the last one.',
-                ]);
-            }
-
-            $exchange->reminded_at = now();
-            $exchange->save();
-
-            $item = $exchange->item;
-            $recipient = $request->user()->id === $item->owner_id ? $exchange->requester : $item->owner;
-            $recipient->notify(new ExchangeNotice($item, 'Handover reminder'));
-
-            return 'Handover reminder sent.';
-        });
-    }
-
-    public function verify(Request $request, ItemRequest $itemRequest, CompleteHandover $handover): RedirectResponse
+    // POST /requests/{itemRequest}/verify: the owner types the pickup PIN to mark the item as given.
+    public function verify(Request $request, ItemRequest $itemRequest, CompleteHandover $handover)
     {
         Gate::authorize('verify', $itemRequest);
-        $data = $request->validate(['pickup_pin' => ['required', 'string', 'regex:/\A[0-9]{4}\z/']]);
 
-        $handover->handle($request->user(), $itemRequest, $data['pickup_pin']);
+        $validateData = $request->validate([
+            'pickup_pin' => ['required', 'string', 'regex:/\A[0-9]{4}\z/'],
+        ]);
 
-        return to_route('items.show', $itemRequest->item_id)->with('status', 'Handover completed.');
+        $handover->handle($request->user(), $itemRequest, $validateData['pickup_pin']);
+
+        return redirect()->route('items.show', $itemRequest->item_id)->with('status', __('Handover completed.'));
     }
 
-    private function change(ItemRequest $request, string $ability, Closure $apply): RedirectResponse
+    // Go back to the item page, or to the dashboard if an admin has hidden the item.
+    private function backToItem(ItemRequest $itemRequest, string $message)
     {
-        return $request->withLockedExchange(function (ItemRequest $exchange) use ($ability, $apply) {
-            Gate::authorize($ability, $exchange);
+        $item = $itemRequest->item()->first();
 
-            $status = $apply($exchange);
+        if ($item->hidden_at) {
+            return redirect()->route('dashboard')->with('status', $message);
+        }
 
-            return ($exchange->item->hidden_at ? to_route('dashboard') : to_route('items.show', $exchange->item))
-                ->with('status', $status);
-        });
+        return redirect()->route('items.show', $item)->with('status', $message);
     }
 }

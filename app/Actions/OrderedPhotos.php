@@ -34,7 +34,7 @@ class OrderedPhotos
         foreach ($files as $position => $file) {
             $path = $file->store($this->directory, 'public');
             if (! $path) {
-                throw ValidationException::withMessages(['photos' => 'Unable to save the photos. Please try again.']);
+                throw ValidationException::withMessages(['photos' => __('Unable to save the photos. Please try again.')]);
             }
 
             $this->createdPaths[] = $path;

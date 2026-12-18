@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use App\Models\RemadePost;
 use App\Queries\CommunityImpact;
-use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(CommunityImpact $impact): View
+    // GET /: the home page with campus impact, newest items and the latest Remade post.
+    public function __invoke(CommunityImpact $impact)
     {
         return view('welcome', [
             'impact' => $impact->campus(),

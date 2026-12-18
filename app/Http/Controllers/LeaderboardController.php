@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Queries\CommunityImpact;
-use Illuminate\View\View;
 
 class LeaderboardController extends Controller
 {
-    public function __invoke(CommunityImpact $impact): View
+    // GET /leaderboard: faculty and student rankings by Eco Points.
+    public function __invoke(CommunityImpact $impact)
     {
         return view('leaderboard.index', [
             'faculties' => $impact->faculties()->orderByDesc('eco_points')->orderByDesc('materials_saved')

@@ -2,83 +2,52 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\OrderedPhotos;
 use App\Enums\ItemCondition;
 use App\Enums\ItemStatus;
 use App\Http\Requests\PublishItemRequest;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Material;
-use App\Models\User;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class ItemController extends Controller
 {
-    public function index(Request $request): View
+    // GET /items: the browse page with search, filters and the Size Finder.
+    public function index(Request $request)
     {
         $request->validate([
-            'q' => ['nullable', 'string', 'max:150'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'material_id' => ['nullable', 'integer', 'exists:materials,id'],
+            'q' => 'nullable|string|max:150',
+            'category_id' => 'nullable|integer|exists:categories,id',
+            'material_id' => 'nullable|integer|exists:materials,id',
             'condition' => ['nullable', Rule::enum(ItemCondition::class)],
             'status' => ['nullable', Rule::enum(ItemStatus::class)],
-            'sort' => ['nullable', 'in:newest,ending_soon'],
-            'width' => ['nullable', 'decimal:0,2', 'between:0.01,10000'],
-            'height' => ['nullable', 'decimal:0,2', 'between:0.01,10000'],
-            'thickness' => ['nullable', 'decimal:0,2', 'between:0.01,1000'],
+            'sort' => 'nullable|in:newest,ending_soon',
+            'width' => 'nullable|decimal:0,2|between:0.01,10000',
+            'height' => 'nullable|decimal:0,2|between:0.01,10000',
+            'thickness' => 'nullable|decimal:0,2|between:0.01,1000',
         ]);
-        $width = $request->float('width');
-        $height = $request->float('height');
-        $status = $request->enum('status', ItemStatus::class) ?? ItemStatus::Available;
-        $items = Item::with(['photos', 'material.category']);
-        match ($status) {
-            ItemStatus::Available => $items->available(),
-            ItemStatus::Expired => $items->expired(),
-            default => $items->visible()->where('status', $status),
-        };
 
-        if ($request->filled('q')) {
-            $term = '%'.$request->input('q').'%';
-            $items->where(fn ($q) => $q->whereLike('title', $term)->orWhereLike('description', $term));
-        }
-        if ($request->filled('category_id')) {
-            $items->whereRelation('material', 'category_id', $request->integer('category_id'));
-        }
-        if ($request->filled('material_id')) {
-            $items->where('material_id', $request->integer('material_id'));
-        }
-        if ($request->filled('condition')) {
-            $items->where('condition', $request->input('condition'));
-        }
-        if ($request->input('sort') === 'ending_soon') {
-            $items->orderByRaw('available_until IS NULL')->orderBy('available_until');
-        }
-        if ($width || $height) {
-            $items->where(fn ($query) => $query
-                ->where(fn ($q) => $q->where('width', '>=', $width)->where('height', '>=', $height))
-                ->orWhere(fn ($q) => $q->where('height', '>=', $width)->where('width', '>=', $height)));
-        }
-        if ($request->filled('thickness')) {
-            $items->where('thickness', $request->float('thickness'));
-        }
+        $status = $request->enum('status', ItemStatus::class) ?? ItemStatus::Available;
+
+        $items = Item::with(['photos', 'material.category'])
+            ->filter($request, $status)
+            ->latest()->latest('id')
+            ->paginate(12)->withQueryString();
 
         return view('items.index', [
+            'items' => $items,
+            'status' => $status,
+            'width' => $request->float('width'),
+            'height' => $request->float('height'),
             'categories' => Category::orderBy('name')->get(),
             'materials' => Material::orderBy('name')->get(),
-            'width' => $width,
-            'height' => $height,
-            'items' => $items->latest()->latest('id')->paginate(12)->withQueryString(),
-            'status' => $status,
         ]);
     }
 
-    public function show(Item $item): View
+    // GET /items/{item}: one item with its leftovers and Remade posts.
+    public function show(Item $item)
     {
         Gate::authorize('view', $item);
 
@@ -89,24 +58,27 @@ class ItemController extends Controller
             'remadePosts' => fn ($projects) => $projects->latest(),
         ]);
 
-        return view('items.show', compact('item'));
+        return view('items.show', ['item' => $item]);
     }
 
-    public function create(): View
+    // GET /items/create: empty form.
+    public function create()
     {
         Gate::authorize('create', Item::class);
 
         return $this->form(new Item);
     }
 
-    public function edit(Item $item): View
+    // GET /items/{item}/edit: form filled with the item.
+    public function edit(Item $item)
     {
         Gate::authorize('update', $item);
 
         return $this->form($item);
     }
 
-    public function createLeftover(Item $source): View
+    // GET /items/{source}/leftovers/create: form for a leftover piece of an item you received.
+    public function createLeftover(Item $source)
     {
         Gate::authorize('view', $source);
         Gate::authorize('giveAwayLeftovers', $source);
@@ -117,82 +89,53 @@ class ItemController extends Controller
         return $this->form($item, $source);
     }
 
-    private function form(Item $item, ?Item $source = null): View
+    // POST /items (or /items/{source}/leftovers): validation happens in PublishItemRequest.
+    public function store(PublishItemRequest $request, ?Item $source = null)
     {
+        $item = Item::publish(
+            $request->user(),
+            $request->safe()->except('photos'),
+            $request->file('photos', []),
+            $source,
+        );
+
+        return redirect()->route('items.show', $item)->with('status', __('Your item is now available.'));
+    }
+
+    // PUT /items/{item}
+    public function update(PublishItemRequest $request, Item $item)
+    {
+        $item->updateListing(
+            $request->user(),
+            $request->safe()->except('photos'),
+            $request->file('photos', []),
+        );
+
+        return redirect()->route('items.show', $item)->with('status', __('Your item is now available.'));
+    }
+
+    // DELETE /items/{item}
+    public function destroy(Item $item)
+    {
+        Gate::authorize('delete', $item);
+
+        $item->remove();
+
+        return redirect()->route('items.index')->with('status', __('Your item has been removed.'));
+    }
+
+    private function form(Item $item, ?Item $source = null)
+    {
+        $materials = Material::with('category')->orderBy('name');
+        if ($item->source_item_id) {
+            // A leftover keeps the material of the item it came from.
+            $materials->whereKey($item->material_id);
+        }
+
         return view('items.form', [
             'item' => $item,
             'source' => $source,
-            'materials' => Material::with('category')->orderBy('name')
-                ->when($item->source_item_id, fn ($materials) => $materials->whereKey($item->material_id))
-                ->get(),
+            'materials' => $materials->get(),
         ]);
-    }
-
-    public function store(PublishItemRequest $request, ?Item $source = null): RedirectResponse
-    {
-        return OrderedPhotos::transaction('items', function (OrderedPhotos $photos) use ($request, $source) {
-            $owner = $this->lockPublishingOwner($request);
-            $item = new Item;
-            $item->owner()->associate($owner);
-
-            if ($source?->exists) {
-                $source = Item::lockForUpdate()->findOrFail($source->id);
-                Gate::authorize('view', $source);
-                Gate::authorize('giveAwayLeftovers', $source);
-                $item->source()->associate($source);
-            }
-
-            return $this->save($request, $item, $photos);
-        });
-    }
-
-    public function update(PublishItemRequest $request, Item $item): RedirectResponse
-    {
-        return OrderedPhotos::transaction('items', function (OrderedPhotos $photos) use ($request, $item) {
-            $this->lockPublishingOwner($request);
-            $locked = Item::lockForUpdate()->findOrFail($item->id);
-            Gate::authorize('update', $locked);
-
-            return $this->save($request, $locked, $photos);
-        });
-    }
-
-    private function lockPublishingOwner(PublishItemRequest $request): User
-    {
-        // Serialize publishing and republishing with removal of the owner's pickup contact.
-        $owner = User::lockForUpdate()->findOrFail($request->user()->id);
-        if (! $owner->whatsapp) {
-            throw ValidationException::withMessages([
-                'whatsapp' => 'Add a WhatsApp number to your profile before publishing.',
-            ]);
-        }
-
-        return $owner;
-    }
-
-    private function save(PublishItemRequest $request, Item $item, OrderedPhotos $photos): RedirectResponse
-    {
-        $item->fill($request->safe()->except('photos'));
-        $item->estimated_weight = $item->calculateEstimatedWeight();
-        $item->status = ItemStatus::Available;
-        $item->save();
-
-        if ($request->hasFile('photos')) {
-            $photos->replace($item->photos(), $request->file('photos'));
-        }
-
-        return redirect()->route('items.show', $item)->with('status', 'Your item is now available.');
-    }
-
-    public function destroy(Item $item): RedirectResponse
-    {
-        DB::transaction(function () use ($item) {
-            $locked = Item::lockForUpdate()->findOrFail($item->id);
-            Gate::authorize('delete', $locked);
-            OrderedPhotos::remove($locked->photos());
-            $locked->delete();
-        });
-
-        return redirect()->route('items.index')->with('status', 'Your item has been removed.');
     }
 }

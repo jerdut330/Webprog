@@ -2,30 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\OrderedPhotos;
 use App\Models\Faculty;
 use App\Models\Item;
 use App\Models\Material;
 use App\Models\RemadePost;
-use App\Models\User;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class RemadePostController extends Controller
 {
-    private const PUBLISH_POINTS = 15;
-
-    public function index(Request $request): View
+    // GET /projects: the Remade gallery with filters.
+    public function index(Request $request)
     {
         $filters = $request->validate([
-            'material_id' => ['nullable', 'integer', 'exists:materials,id'],
-            'faculty_id' => ['nullable', 'integer', 'exists:faculties,id'],
-            'sort' => ['nullable', 'in:newest,oldest'],
+            'material_id' => 'nullable|integer|exists:materials,id',
+            'faculty_id' => 'nullable|integer|exists:faculties,id',
+            'sort' => 'nullable|in:newest,oldest',
         ]);
 
         $projects = RemadePost::with([
@@ -52,7 +45,8 @@ class RemadePostController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
+    // GET /projects/create: pick from items you received.
+    public function create(Request $request)
     {
         return view('projects.form', [
             'project' => new RemadePost,
@@ -61,55 +55,27 @@ class RemadePostController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    // POST /projects: publish a Remade post.
+    public function store(Request $request)
     {
-        $data = $request->validate([
+        $validateData = $request->validate([
             ...$this->projectRules('required'),
-            'submission_key' => ['required', 'uuid'],
-            'item_ids' => ['required', 'array', 'list', 'min:1'],
-            'item_ids.*' => ['required', 'integer', 'distinct'],
+            'submission_key' => 'required|uuid',
+            'item_ids' => 'required|array|list|min:1',
+            'item_ids.*' => 'required|integer|distinct',
         ]);
 
-        $author = $request->user();
-        $project = OrderedPhotos::transaction('projects', function (OrderedPhotos $photos) use ($author, $data) {
-            User::lockForUpdate()->findOrFail($author->id);
-
-            $previous = RemadePost::withTrashed()->whereBelongsTo($author, 'author')
-                ->where('submission_key', $data['submission_key'])->first();
-            if ($previous) {
-                return $previous;
-            }
-
-            $items = Item::visible()->receivedBy($author)->whereKey($data['item_ids'])->lockForUpdate()->get();
-            if ($items->count() !== count($data['item_ids'])) {
-                throw ValidationException::withMessages([
-                    'item_ids' => 'Choose only items you received through a verified handover.',
-                ]);
-            }
-
-            $project = new RemadePost($data);
-            $project->author()->associate($author);
-            $project->save();
-            $project->items()->attach($items->modelKeys());
-            $photos->replace($project->photos(), $data['photos']);
-
-            $author->pointEntries()->create([
-                'reason' => 'remade_published',
-                'points' => self::PUBLISH_POINTS,
-                'remade_post_id' => $project->id,
-            ]);
-
-            return $project;
-        });
+        $project = RemadePost::publish($request->user(), $validateData);
 
         if ($project->trashed()) {
-            return redirect()->route('dashboard')->with('status', 'This project has already been deleted.');
+            return redirect()->route('dashboard')->with('status', __('This project has already been deleted.'));
         }
 
-        return redirect()->route('projects.show', $project)->with('status', 'Your Remade Post is published.');
+        return redirect()->route('projects.show', $project)->with('status', __('Your Remade Post is published.'));
     }
 
-    public function show(RemadePost $project): View
+    // GET /projects/{project}
+    public function show(RemadePost $project)
     {
         $project->load([
             'author.faculty',
@@ -120,10 +86,11 @@ class RemadePostController extends Controller
             ]),
         ]);
 
-        return view('projects.show', compact('project'));
+        return view('projects.show', ['project' => $project]);
     }
 
-    public function edit(RemadePost $project): View
+    // GET /projects/{project}/edit
+    public function edit(RemadePost $project)
     {
         Gate::authorize('update', $project);
 
@@ -132,52 +99,39 @@ class RemadePostController extends Controller
             'photos',
         ]);
 
-        return view('projects.form', compact('project'));
+        return view('projects.form', ['project' => $project]);
     }
 
-    public function update(Request $request, RemadePost $project): RedirectResponse
+    // PUT /projects/{project}
+    public function update(Request $request, RemadePost $project)
     {
         Gate::authorize('update', $project);
-        $data = $request->validate($this->projectRules('sometimes'));
 
-        OrderedPhotos::transaction('projects', function (OrderedPhotos $photos) use ($project, $data) {
-            $locked = RemadePost::lockForUpdate()->findOrFail($project->id);
-            $locked->update($data);
+        $validateData = $request->validate($this->projectRules('sometimes'));
 
-            if (isset($data['photos'])) {
-                $photos->replace($locked->photos(), $data['photos']);
-            }
-        });
+        $project->updatePost($validateData);
 
-        return redirect()->route('projects.show', $project)->with('status', 'Your project is updated.');
+        return redirect()->route('projects.show', $project)->with('status', __('Your project is updated.'));
     }
 
-    public function destroy(RemadePost $project): RedirectResponse
+    // DELETE /projects/{project}
+    public function destroy(RemadePost $project)
     {
         Gate::authorize('delete', $project);
 
-        DB::transaction(function () use ($project) {
-            $locked = RemadePost::lockForUpdate()->findOrFail($project->id);
-            $locked->author->pointEntries()->create([
-                'reason' => 'remade_deleted',
-                'points' => -self::PUBLISH_POINTS,
-                'remade_post_id' => $locked->id,
-            ]);
-            OrderedPhotos::remove($locked->photos());
-            $locked->items()->detach();
-            $locked->delete();
-        });
+        $project->remove();
 
-        return redirect()->route('dashboard')->with('status', 'Your project was deleted.');
+        return redirect()->route('dashboard')->with('status', __('Your project was deleted.'));
     }
 
+    // Rules shared by store and update. $photos is "required" or "sometimes".
     private function projectRules(string $photos): array
     {
         return [
-            'title' => ['required', 'string', 'max:150'],
-            'caption' => ['required', 'string', 'between:10,1000'],
-            'photos' => [$photos, 'array', 'list', 'min:1', 'max:5'],
-            'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=1,min_height=1'],
+            'title' => 'required|string|max:150',
+            'caption' => 'required|string|between:10,1000',
+            'photos' => $photos.'|array|list|min:1|max:5',
+            'photos.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=1,min_height=1',
         ];
     }
 }

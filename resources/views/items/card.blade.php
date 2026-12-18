@@ -6,7 +6,7 @@
         @else
             <div class="oc-card-placeholder">{{ $item->material->name }}</div>
         @endif
-        <span class="badge rounded-pill oc-status oc-status-{{ strtolower($itemStatus->name) }}">{{ $itemStatus->name }}</span>
+        <span class="badge rounded-pill oc-status oc-status-{{ strtolower($itemStatus->name) }}">{{ $itemStatus->label() }}</span>
     </div>
     <div class="card-body oc-card-body">
         <h3 class="card-title oc-card-title"><a class="stretched-link" href="{{ route('items.show', $item) }}">{{ $item->title }}</a></h3>
@@ -14,17 +14,17 @@
             <span class="oc-glyph" aria-hidden="true"><span style="--w: {{ (float) $item->width }}; --h: {{ (float) $item->height }}"></span></span>
             <span>
                 <span class="oc-spec-size">{{ $item->width }} × {{ $item->height }} cm</span>
-                <span class="oc-spec-extra">{{ $item->thickness }} mm thick · {{ $item->quantity }} {{ Str::plural('piece', $item->quantity) }}</span>
+                <span class="oc-spec-extra">{{ __(':thickness mm thick', ['thickness' => $item->thickness]) }} · {{ trans_choice(':count piece|:count pieces', $item->quantity) }}</span>
             </span>
         </p>
         @if ($rotated ?? false)
-            <span class="oc-fit">Fits when rotated</span>
+            <span class="oc-fit">{{ __('Fits when rotated') }}</span>
         @endif
         <div class="oc-card-meta">
             <span class="oc-material"><span class="oc-swatch" aria-hidden="true"></span>{{ $item->material->name }}</span>
             <span>{{ $item->condition->label() }}</span>
             @if ($item->available_until)
-                <span class="ms-auto">Until {{ $item->available_until->format('j M') }}</span>
+                <span class="ms-auto">{{ __('Until :date', ['date' => $item->available_until->translatedFormat('j M')]) }}</span>
             @endif
         </div>
     </div>

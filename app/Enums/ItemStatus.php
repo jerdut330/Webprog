@@ -8,4 +8,9 @@ enum ItemStatus: string
     case Reserved = 'reserved';
     case Given = 'given';
     case Expired = 'expired';
+
+    public function label(): string
+    {
+        return __($this->name);
+    }
 }

@@ -246,6 +246,33 @@ html {
     height: 1rem;
 }
 
+/* EN / ID language switch (choice kept in the session by the SetLocale middleware) */
+.oc-language .btn {
+    display: inline-grid;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+/* "or" divider above Continue with GitHub */
+.oc-or {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--oc-muted);
+    font-size: .9rem;
+}
+
+.oc-or::before,
+.oc-or::after {
+    flex: 1;
+    height: 1px;
+    background: var(--oc-line);
+    content: "";
+}
+
 @media (max-width: 1199.98px) {
     .offcut-main-nav {
         padding-top: .65rem;

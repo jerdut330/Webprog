@@ -28,7 +28,7 @@ class PublishItemRequest extends FormRequest
     {
         return [function ($validator) {
             if (! $this->user()->whatsapp) {
-                $validator->errors()->add('whatsapp', 'Add a WhatsApp number to your profile before publishing.');
+                $validator->errors()->add('whatsapp', __('Add a WhatsApp number to your profile before publishing.'));
             }
         }];
     }

@@ -4,60 +4,59 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
 {
-    public function index(): View
+    // GET /admin/categories
+    public function index()
     {
         $categories = Category::query()->withCount('materials')->orderBy('name')->paginate(20);
 
-        return view('admin.categories.index', compact('categories'));
+        return view('admin.categories.index', ['categories' => $categories]);
     }
 
-    public function create(): View
+    // GET /admin/categories/create
+    public function create()
     {
         return view('admin.categories.form', ['category' => new Category]);
     }
 
-    public function store(Request $request): RedirectResponse
+    // POST /admin/categories
+    public function store(Request $request)
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:255', Rule::unique(Category::class)]]);
-        Category::create($data);
+        $validateData = $request->validate([
+            'name' => 'required|string|max:255|unique:categories,name',
+        ]);
 
-        return to_route('admin.categories.index')->with('status', 'Category added.');
+        Category::create($validateData);
+
+        return redirect()->route('admin.categories.index')->with('status', __('Category added.'));
     }
 
-    public function edit(Category $category): View
+    // GET /admin/categories/{category}/edit
+    public function edit(Category $category)
     {
-        return view('admin.categories.form', compact('category'));
+        return view('admin.categories.form', ['category' => $category]);
     }
 
-    public function update(Request $request, Category $category): RedirectResponse
+    // PUT /admin/categories/{category}
+    public function update(Request $request, Category $category)
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:255', Rule::unique(Category::class)->ignore($category)]]);
-        $category->update($data);
+        $validateData = $request->validate([
+            'name' => 'required|string|max:255|unique:categories,name,'.$category->id,
+        ]);
 
-        return to_route('admin.categories.index')->with('status', 'Category updated.');
+        $category->update($validateData);
+
+        return redirect()->route('admin.categories.index')->with('status', __('Category updated.'));
     }
 
-    public function destroy(Category $category): RedirectResponse
+    // DELETE /admin/categories/{category}
+    public function destroy(Category $category)
     {
-        DB::transaction(function () use ($category) {
-            $currentCategory = Category::query()->lockForUpdate()->findOrFail($category->id);
+        $category->deleteIfUnused();
 
-            if ($currentCategory->materials()->exists()) {
-                throw ValidationException::withMessages(['category' => 'Categories with Materials cannot be removed.']);
-            }
-
-            $currentCategory->delete();
-        });
-
-        return to_route('admin.categories.index')->with('status', 'Category removed.');
+        return redirect()->route('admin.categories.index')->with('status', __('Category removed.'));
     }
 }

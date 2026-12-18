@@ -57,6 +57,25 @@ Run the Pest HTTP tests with `php artisan test`. The tests use SQLite in memory,
 
 The application uses Laravel 11 for the course demo. Security support for Laravel 11 ended on 12 March 2026, and `composer audit --locked` reports advisories for the locked framework. Keep the demo on loopback with sample data. [Laravel 11 support policy](https://laravel.com/php/docs/11.x/releases#support-policy)
 
+## Languages and Login with GitHub
+
+**English and Indonesian.** The **EN / ID** switch in the header stores the choice in the session (`/language/{locale}`), and the `SetLocale` middleware applies it on every page. Header text uses `__('nav.key')` from `lang/en/nav.php` and `lang/id/nav.php`. Page text uses English strings as keys, with the Indonesian in `lang/id.json`. Indonesian validation messages come from `laravel-lang/common` in `lang/id/`. Set the default language with `APP_LOCALE` in `.env`. Category and material names are data typed by the Admin, so they stay as entered.
+
+**Login with GitHub.** The button appears on the sign-in and register pages once GitHub is configured:
+
+1. On GitHub open **Settings → Developer settings → OAuth Apps → New OAuth App**. Use `http://127.0.0.1:8000` as the homepage URL and `http://127.0.0.1:8000/auth/github/callback` as the callback URL.
+2. Copy the Client ID and a new client secret into `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`, then run `php artisan config:clear`.
+
+A returning student is signed in directly, and an account with the same email is linked to GitHub. A new student finishes signing up with faculty and major first, because the leaderboard needs them. Their GitHub details wait in the session until then.
+
+| Course session | Where it is in Offcut |
+| --- | --- |
+| 8 · Forms, validation, CRUD | Item, Remade Post and profile forms (`PublishItemRequest`, `$request->validate()`), Item CRUD |
+| 9 · Collections | Dashboard **My materials by family** (`groupBy`, `map`, `sum`, `sortByDesc` in `DashboardController`), Remade Gallery `pluck`/`unique` |
+| 10 · Localization | EN / ID switch, `lang/`, Indonesian validation messages |
+| 11 · Session and middleware | Language kept in the session by `SetLocale`, flash `status` messages, `RejectBlockedAccounts`, GitHub sign-up data in the session |
+| 12 · Authentication | Laravel UI login, register and password reset, `auth` middleware, Login with GitHub (Socialite) |
+
 ## Presentation walkthrough
 
 The seed includes 10 Students, one Admin, 30 photographed Items, and a completed two-handover Reuse Chain. Every demo account uses the password `OffcutDemo2026!`. The `offcut.example` addresses and the sample WhatsApp numbers are for the demo.
