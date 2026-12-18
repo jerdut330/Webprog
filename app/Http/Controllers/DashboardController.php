@@ -11,7 +11,7 @@ class DashboardController extends Controller
 {
     // GET /dashboard: my items, my requests, requests on my items, points and projects.
     // ?incoming=pending and ?outgoing=accepted show only requests with that status.
-    public function __invoke(Request $request)
+    public function index(Request $request)
     {
         $validateData = $request->validate([
             'incoming' => 'nullable|in:pending,accepted,completed,rejected',

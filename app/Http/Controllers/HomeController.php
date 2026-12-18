@@ -9,7 +9,7 @@ use App\Queries\CommunityImpact;
 class HomeController extends Controller
 {
     // GET /: the home page with campus impact, newest items and the latest Remade post.
-    public function __invoke(CommunityImpact $impact)
+    public function index(CommunityImpact $impact)
     {
         return view('welcome', [
             'impact' => $impact->campus(),

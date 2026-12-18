@@ -7,7 +7,7 @@ use App\Queries\CommunityImpact;
 class LeaderboardController extends Controller
 {
     // GET /leaderboard: campus totals, faculty and student rankings by Eco Points.
-    public function __invoke(CommunityImpact $impact)
+    public function index(CommunityImpact $impact)
     {
         return view('leaderboard.index', [
             'campus' => $impact->campus(),

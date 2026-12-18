@@ -41,7 +41,7 @@ Route::resource('items', ItemController::class)
 
 // Exchange
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/notifications', [DashboardController::class, 'notifications'])->name('notifications.index');
     Route::post('/notifications/read', [DashboardController::class, 'readNotifications'])->name('notifications.read');
     Route::post('/items/{item}/requests', [ItemRequestController::class, 'store'])->name('requests.store');
@@ -66,8 +66,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 });
 
 // Public pages
-Route::get('/', HomeController::class)->name('home');
-Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard.index');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 
 // Reuse
 Route::middleware('auth')->group(function () {
