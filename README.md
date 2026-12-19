@@ -2,6 +2,45 @@
 
 Offcut is a campus giveaway board for students at BINUS University Alam Sutera. Find a material that fits your project, arrange a pickup, and see how it is reused.
 
+**Live app:** [offcut-binus.vercel.app](https://offcut-binus.vercel.app)
+
+## The problem
+
+Design, architecture and engineering students build physical models every semester. Each project leaves offcuts behind: acrylic sheets, plywood, foam board, balsa, fabric. They are too good to throw away but too small or too specific to keep. At the same time, other students buy the same materials new for their own models, often just a 30 × 20 cm piece.
+
+Leftovers already change hands in group chats, but a chat can't search by size, forgets who promised what, and never shows whether the material was actually reused. Usable material ends up in the bin while someone two studios away pays for it.
+
+## Who it is for and how Offcut solves it
+
+Offcut is for BINUS Alam Sutera students who make physical models: they give away what they have left and find what they need.
+
+- **Find a piece that fits.** The Size Finder searches by minimum width, height and exact thickness, and also matches pieces that fit when rotated.
+- **Fair pickup between students.** A student requests an item with a short note; the owner picks one request; the receiver gets a 4-digit **Pickup PIN** that the owner types in at the handover. Only a verified handover counts.
+- **Show the impact.** Every verified handover adds Eco Points and kilograms saved to the student, their faculty and the campus totals on the Leaderboard.
+- **Follow the reuse chain.** Receivers publish **Remade Posts** about what they built, and can give their own leftovers away again, so a sheet of acrylic can be traced from studio to studio.
+
+## Features
+
+| Area | What a user can do |
+| --- | --- |
+| Accounts | Register, sign in, sign out, reset a password, sign in with GitHub, edit a profile with faculty, major, avatar and WhatsApp number |
+| Items (main CRUD) | Offer an item with up to 5 photos, edit it, delete it; browse with search, category, material, condition and status filters and the Size Finder |
+| Exchange | Request an item, withdraw a request, accept or reject requests on your items, cancel a reservation, send a pickup reminder, confirm the handover with the Pickup PIN (5 wrong tries lock it for 10 minutes) |
+| Dashboard and notifications | Incoming requests, my requests, my items, received items, Eco Points and materials by family; in-app notifications for every exchange step |
+| Reuse | Publish, edit and delete Remade Posts linked to items you received; give away leftovers of a received item; Remade Gallery with filters |
+| Leaderboard | Student and faculty rankings by Eco Points and kilograms saved, plus campus totals |
+| Moderation (Admin) | Review reported items and hide them, block and unblock accounts, add, rename and remove material categories |
+
+## Test accounts
+
+| Role | Email |
+| --- | --- |
+| Admin | `admin@offcut.example` |
+| Student (ready-made, every Dashboard section filled) | `jeri@offcut.example` |
+| Students for the walkthrough | `maya@offcut.example`, `rafi@offcut.example`, `sinta@offcut.example` |
+
+Locally every demo account uses the password `OffcutDemo2026!`. The live app uses its own demo password, set in Vercel as `OFFCUT_DEMO_PASSWORD`, which the team shares with the lecturer separately.
+
 ## Run locally on Windows with XAMPP
 
 You need XAMPP with PHP 8.2–8.4 and MySQL or MariaDB, Composer 2, and Node.js 22 with npm. Run the commands below in PowerShell from the repository root. If PHP is missing from your PATH, add your XAMPP PHP directory for this session.
@@ -97,8 +136,13 @@ The seed includes 10 Students, one Admin, a ready-made test account, 37 photogra
 
 Rehearsing the walkthrough changes its starting state. To rehearse from scratch, create a new empty database dedicated to the rehearsal, point `DB_DATABASE` at it, and rerun `php artisan migrate --seed`.
 
-## Hosting the demo for free (alwaysdata)
+Rehearse on a local database, not on the live app: the live demo data is seeded only once, so a rehearsal there changes the totals for good.
 
-The free alwaysdata plan runs PHP and MariaDB with SSH and keeps uploaded photos on disk, so no storage bucket is needed. Over SSH: clone the repo, run `composer install --no-dev --optimize-autoloader`, copy `.env.example` to `.env` and fill in the production values, then run `php artisan key:generate`, `php artisan migrate --seed --force`, `php artisan storage:link` and `npm ci && npm run build`. Point the site's root directory at the project's `public` folder.
+## Hosting (Vercel + Supabase)
 
-To load the demo accounts and Items outside local, set `OFFCUT_DEMO_DATA=true` and your own `OFFCUT_DEMO_PASSWORD` in `.env` before seeding. The seeder skips itself if the demo Admin already exists.
+The live app runs on Vercel as a container (`Dockerfile.vercel`: PHP 8.4 with FrankenPHP), with Supabase Postgres as the database and Supabase Storage for photos. Vercel deploys the `deploy` branch.
+
+1. In Supabase, create a project, enable Storage's S3 connection and create an access key, and create the `offcut-public` and `offcut-private` buckets.
+2. In the Vercel project, add the environment variables listed in `deploy/vercel/env.example` (database session pooler, `SESSION_DRIVER=database`, the Supabase Storage keys).
+3. For the first deploy set `OFFCUT_MIGRATE_ON_START=true`, `OFFCUT_DEMO_DATA=true` and your own `OFFCUT_DEMO_PASSWORD`. On start-up `deploy/vercel/start.sh` runs `php artisan offcut:deploy-setup`, which migrates and seeds once, using a Postgres lock so parallel containers take turns. The seeder skips itself if the demo Admin already exists.
+4. For Login with GitHub, register a separate OAuth App whose callback is `https://<your-app>.vercel.app/auth/github/callback`, then set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `GITHUB_REDIRECT_URI` in Vercel.
