@@ -7,6 +7,8 @@ WORKDIR /app
 COPY package.json package-lock.json vite.config.js ./
 RUN npm ci
 COPY resources ./resources
+# The home hero image in resources/css/app.css points at this seed photo; Vite must see it to bundle it.
+COPY database/seeders/photos/acrylic.jpg ./database/seeders/photos/acrylic.jpg
 RUN npm run build
 
 # 2. The image Vercel runs: PHP 8.4 + FrankenPHP, with pdo_pgsql for Supabase already built in.
