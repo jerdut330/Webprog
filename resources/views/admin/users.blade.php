@@ -23,15 +23,23 @@
                             <span class="badge rounded-pill oc-status {{ $user->is_blocked ? 'oc-status-cancelled' : 'oc-status-available' }}">{{ $user->is_blocked ? __('Blocked') : __('Active') }}</span>
                         </td>
                         <td class="text-lg-end">
-                            @if (!$user->is_blocked && auth()->id() !== $user->id)
+                            @if (auth()->id() === $user->id)
+                                <span class="text-body-secondary small">{{ __('Current account') }}</span>
+                            @elseif ($user->is_blocked)
+                                <form method="post" action="{{ route('admin.users.update', $user) }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="is_blocked" value="0">
+                                    <button class="btn btn-outline-secondary" aria-label="{{ __('Unblock :name', ['name' => $user->name]) }}">{{ __('Unblock account') }}</button>
+                                </form>
+                            @else
                                 <form method="post" action="{{ route('admin.users.update', $user) }}"
                                       onsubmit="return confirm({{ Js::from(__('Block this account from participating?')) }})">
                                     @csrf
                                     @method('PUT')
+                                    <input type="hidden" name="is_blocked" value="1">
                                     <button class="btn btn-outline-secondary oc-btn-danger-quiet" aria-label="{{ __('Block :name', ['name' => $user->name]) }}">{{ __('Block account') }}</button>
                                 </form>
-                            @elseif (auth()->id() === $user->id)
-                                <span class="text-body-secondary small">{{ __('Current account') }}</span>
                             @endif
                         </td>
                     </tr>

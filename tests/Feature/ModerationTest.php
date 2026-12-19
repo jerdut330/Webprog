@@ -88,17 +88,31 @@ it('lets an Admin block a user and stops the blocked account from signing in or 
     $reportUrl = '/items/'.$item->id.'/reports';
 
     $this->actingAs($student)->get('/admin/users')->assertForbidden();
-    $this->put($blockUrl)->assertForbidden();
+    $this->put($blockUrl, ['is_blocked' => 1])->assertForbidden();
     $this->post($reportUrl, ['reason' => 'spam'])->assertSessionHasNoErrors();
 
     $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee($student->name);
-    $this->put('/admin/users/'.$admin->id)->assertForbidden();
-    $this->put($blockUrl)->assertSessionHasNoErrors()->assertRedirect('/admin/users');
-    $this->get('/admin/users')->assertOk()->assertSee('Blocked');
+    $this->put('/admin/users/'.$admin->id, ['is_blocked' => 1])->assertForbidden();
+    $this->put($blockUrl)->assertSessionHasErrors('is_blocked');
+    $this->put($blockUrl, ['is_blocked' => 1])->assertSessionHasNoErrors()->assertRedirect('/admin/users');
+    $this->get('/admin/users')->assertOk()->assertSee('Blocked')->assertSee('Unblock account');
 
     $this->actingAs($student->fresh())->post($reportUrl, ['reason' => 'spam'])->assertForbidden();
     $this->post('/login', ['email' => $student->email, 'password' => 'password'])
         ->assertSessionHasErrors('email');
+});
+
+it('lets an Admin unblock a blocked user so they can sign in again', function () {
+    $student = User::factory()->create(['is_blocked' => true]);
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)->put('/admin/users/'.$student->id, ['is_blocked' => 0])
+        ->assertSessionHasNoErrors()->assertRedirect('/admin/users')->assertSessionHas('status', 'Account unblocked.');
+    expect($student->fresh()->is_blocked)->toBeFalse();
+
+    auth()->logout();
+    $this->post('/login', ['email' => $student->email, 'password' => 'password'])->assertSessionHasNoErrors();
+    $this->assertAuthenticatedAs($student);
 });
 
 it('lets only Admins maintain Categories while protecting Categories in use', function () {
