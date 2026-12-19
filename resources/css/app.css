@@ -373,8 +373,7 @@ html {
     --bs-btn-active-border-color: #b9c4b8;
 }
 
-.btn-outline-danger,
-.btn-danger {
+.btn-outline-danger {
     --bs-btn-color: #a12a2a;
     --bs-btn-bg: #fff;
     --bs-btn-border-color: var(--oc-line);
@@ -384,6 +383,29 @@ html {
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: #8f1c13;
     --bs-btn-active-border-color: #8f1c13;
+}
+
+/* Solid red for actions that report or cancel. White on #b42318 is 6.1:1, so it reads in both themes. */
+.btn-danger {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #b42318;
+    --bs-btn-border-color: #b42318;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #8f1c13;
+    --bs-btn-hover-border-color: #8f1c13;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #731610;
+    --bs-btn-active-border-color: #731610;
+    --bs-btn-focus-shadow-rgb: 180, 35, 24;
+}
+
+/* A <summary> styled as a button: hide the disclosure triangle (Safari draws its own). */
+summary.btn {
+    list-style: none;
+}
+
+summary.btn::-webkit-details-marker {
+    display: none;
 }
 
 .btn-success {
@@ -2082,14 +2104,14 @@ details > summary {
     --bs-btn-disabled-border-color: var(--oc-ruler);
 }
 
-[data-bs-theme='dark'] :is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger, .btn-danger) {
+[data-bs-theme='dark'] :is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
     --bs-btn-bg: transparent;
     --bs-btn-border-color: #3d6352;
     --bs-btn-hover-border-color: #5a8571;
 }
 
 [data-bs-theme='dark'] .btn-outline-primary { --bs-btn-color: var(--oc-ink); }
-[data-bs-theme='dark'] :is(.btn-outline-danger, .btn-danger) { --bs-btn-color: #ff9b8f; }
+[data-bs-theme='dark'] .btn-outline-danger { --bs-btn-color: #ff9b8f; }
 
 [data-bs-theme='dark'] :is(.form-control, .form-select) {
     border-color: #3d6352;

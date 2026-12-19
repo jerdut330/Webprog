@@ -1,6 +1,6 @@
 @auth
     <details class="border-top mt-4 pt-3" @if ($errors->itemReport->any()) open @endif>
-        <summary class="fw-semibold">{{ __('Report item') }}</summary>
+        <summary class="btn btn-danger">{{ __('Report item') }}</summary>
         <form method="post" action="{{ route('items.reports.store', $item) }}" class="mt-3">
             @csrf
             <div class="mb-3">
@@ -26,7 +26,7 @@
                     <p class="invalid-feedback mb-0">{{ $message }}</p>
                 @enderror
             </div>
-            <button class="btn btn-outline-secondary">{{ __('Submit Item Report') }}</button>
+            <button class="btn btn-danger">{{ __('Submit Item Report') }}</button>
         </form>
     </details>
 @endauth
