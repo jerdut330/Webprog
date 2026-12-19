@@ -805,7 +805,7 @@ details > summary {
 .home-hero-photo {
     aspect-ratio: 5 / 4;
     border-radius: var(--oc-radius-lg);
-    background: #ad5a22 url('../../database/seeders/photos/acrylic.jpg') center / cover no-repeat;
+    background: var(--oc-mat) url('../images/hero-offcuts.jpg') center / cover no-repeat;
 }
 
 .home-hero-figure figcaption {
