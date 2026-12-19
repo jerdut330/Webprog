@@ -66,7 +66,7 @@
                     </form>
                 </div>
             @endcan
-            @includeIf('exchange.item')
+            @include('exchange.item')
 
             <a class="oc-author-card mt-4" href="{{ route('profiles.show', $item->owner) }}">
                 @if ($item->owner->avatar)
@@ -90,8 +90,8 @@
                 </ol>
             </div>
 
-            @includeIf('admin.report')
+            @include('admin.report')
         </div>
     </div>
-    @includeIf('reuse.item')
+    @include('reuse.item')
 @endsection

@@ -48,7 +48,7 @@
                         @auth
                             <a class="nav-link" href="{{ route('dashboard') }}"
                                @if (request()->routeIs('dashboard')) aria-current="page" @endif>{{ __('nav.dashboard') }}</a>
-                            @includeIf('exchange.notification-bell')
+                            @include('exchange.notification-bell')
                             <div class="dropdown">
                                 <button class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" type="button" aria-expanded="false">{{ __('nav.account') }}</button>
                                 <ul class="dropdown-menu dropdown-menu-xl-end">

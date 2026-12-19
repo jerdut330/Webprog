@@ -19,5 +19,5 @@
     </header>
 
     @include('impact.profile')
-    @includeIf('items.profile')
+    @include('items.profile')
 @endsection

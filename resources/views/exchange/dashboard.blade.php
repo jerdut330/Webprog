@@ -57,7 +57,7 @@
             </section>
         </div>
         <div class="col-lg-4">
-            @includeIf('reuse.dashboard')
+            @include('reuse.dashboard')
         </div>
         <div class="col-lg-4">
             @if ($families->isNotEmpty())
