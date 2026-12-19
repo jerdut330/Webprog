@@ -111,7 +111,7 @@ class ItemController extends Controller
             $request->file('photos', []),
         );
 
-        return redirect()->route('items.show', $item)->with('status', __('Your item is now available.'));
+        return redirect()->route('items.show', $item)->with('status', __('Your item has been updated.'));
     }
 
     // DELETE /items/{item}
