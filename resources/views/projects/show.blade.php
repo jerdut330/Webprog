@@ -13,17 +13,13 @@
             <x-photo-carousel :photos="$project->photos" :title="$project->title" id="project-photos" />
         </div>
         <div class="col-lg-6">
-            @php
-                $usedMaterials = $project->items->pluck('material.name')->unique();
-                $reusedKg = $project->items->sum(fn ($used) => $used->reported_weight ?? $used->estimated_weight);
-            @endphp
             <h1>{{ $project->title }}</h1>
             <p style="white-space: pre-line" class="oc-remade-caption">{{ $project->caption }}</p>
 
             <dl class="oc-facts">
                 <div><dt>{{ __('Made from') }}</dt><dd>{{ trans_choice(':count Offcut item|:count Offcut items', $project->items->count()) }}</dd></div>
                 <div><dt>{{ __('Material reused') }}</dt><dd><x-kilograms :weight="$reusedKg" /></dd></div>
-                <div><dt>{{ __('Materials') }}</dt><dd>{{ $usedMaterials->isNotEmpty() ? $usedMaterials->join(', ') : __('Not listed') }}</dd></div>
+                <div><dt>{{ __('Materials') }}</dt><dd>{{ $project->materialNames()->isNotEmpty() ? $project->materialNames()->join(', ') : __('Not listed') }}</dd></div>
                 <div><dt>{{ __('Published') }}</dt><dd>{{ $project->created_at->translatedFormat('j M Y') }}</dd></div>
             </dl>
 
@@ -45,9 +41,8 @@
                     <div class="card-header fw-semibold">{{ __('Made from these Offcut items') }}</div>
                     <div class="list-group list-group-flush">
                         @foreach ($project->items as $item)
-                            @php($thumb = $item->photos->first())
                             <a class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" href="{{ route('items.show', $item) }}">
-                                @if ($thumb)
+                                @if ($thumb = $item->photos->first())
                                     <img src="{{ Storage::disk('public')->url($thumb->path) }}" class="rounded-3 object-fit-cover flex-shrink-0" width="64" height="64" alt="">
                                 @endif
                                 <span>
@@ -88,9 +83,8 @@
                 <div class="oc-chain-step">
                     <h3>{{ __('Received items') }}</h3>
                     @foreach ($project->items as $item)
-                        @php($thumb = $item->photos->first())
                         <a class="oc-chain-card" href="{{ route('items.show', $item) }}">
-                            @if ($thumb)
+                            @if ($thumb = $item->photos->first())
                                 <img src="{{ Storage::disk('public')->url($thumb->path) }}" alt="">
                             @endif
                             <span>
@@ -113,14 +107,12 @@
                         </span>
                     </div>
                 </div>
-                @php($leftovers = $project->items->flatMap->leftovers)
                 <span class="oc-chain-arrow" aria-hidden="true"></span>
                 <div class="oc-chain-step">
                     <h3>{{ __('Leftover items') }}</h3>
                     @forelse ($leftovers as $leftover)
-                        @php($thumb = $leftover->photos->first())
                         <a class="oc-chain-card" href="{{ route('items.show', $leftover) }}">
-                            @if ($thumb)
+                            @if ($thumb = $leftover->photos->first())
                                 <img src="{{ Storage::disk('public')->url($thumb->path) }}" alt="">
                             @endif
                             <span>

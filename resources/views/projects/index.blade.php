@@ -42,16 +42,9 @@
         </div>
     </form>
 
-    @php
-        $featured = (! $filters && $projects->onFirstPage()) ? $projects->first() : null;
-    @endphp
-
     @if ($featured)
-        @php
-            $cover = $featured->photos->first();
-        @endphp
         <article class="oc-remade-feature">
-            @if ($cover)
+            @if ($cover = $featured->photos->first())
                 <a class="oc-remade-feature-photo" href="{{ route('projects.show', $featured) }}" tabindex="-1" aria-hidden="true">
                     <img src="{{ Storage::disk('public')->url($cover->path) }}" alt="">
                 </a>
@@ -80,24 +73,16 @@
         </article>
     @endif
 
-    @php
-        $rest = $featured ? $projects->getCollection()->slice(1) : $projects->getCollection();
-    @endphp
-
     @if ($rest->isNotEmpty())
         @if ($featured)
             <h2 class="oc-gallery-more">{{ __('More projects') }}</h2>
         @endif
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3 mb-4">
             @foreach ($rest as $project)
-                @php
-                    $cover = $project->photos->first();
-                    $materialsUsed = $project->items->pluck('material.name')->unique();
-                @endphp
                 <div class="col">
                     <article class="card h-100 oc-card">
                         <div class="oc-card-photo">
-                            @if ($cover)
+                            @if ($cover = $project->photos->first())
                                 <img src="{{ Storage::disk('public')->url($cover->path) }}" loading="lazy" alt="{{ $project->title }}">
                             @else
                                 <div class="oc-card-placeholder">{{ $project->title }}</div>
@@ -109,8 +94,8 @@
                                 {{ $project->author->name }}, {{ $project->author->faculty->name }}
                             </p>
                             <div class="oc-card-meta">
-                                @if ($materialsUsed->isNotEmpty())
-                                    <span class="oc-material">{{ $materialsUsed->join(', ') }}</span>
+                                @if ($project->materialNames()->isNotEmpty())
+                                    <span class="oc-material">{{ $project->materialNames()->join(', ') }}</span>
                                 @endif
                                 <time class="ms-auto" datetime="{{ $project->created_at->toDateString() }}">{{ $project->created_at->translatedFormat('j M Y') }}</time>
                             </div>

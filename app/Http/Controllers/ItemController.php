@@ -58,7 +58,15 @@ class ItemController extends Controller
             'remadePosts' => fn ($projects) => $projects->latest(),
         ]);
 
-        return view('items.show', ['item' => $item]);
+        // Open requests on this item: the owner sees all of them, a requester only their own.
+        $viewer = auth()->user();
+        $activeRequests = $viewer
+            ? $item->requests()->active()->with('requester')
+                ->when($viewer->id !== $item->owner_id, fn ($requests) => $requests->whereBelongsTo($viewer, 'requester'))
+                ->get()
+            : collect();
+
+        return view('items.show', ['item' => $item, 'activeRequests' => $activeRequests]);
     }
 
     // GET /items/create: empty form.

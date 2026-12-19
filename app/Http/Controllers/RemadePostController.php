@@ -35,10 +35,16 @@ class RemadePostController extends Controller
         }
 
         $direction = ($filters['sort'] ?? 'newest') === 'oldest' ? 'asc' : 'desc';
+        $projects = $projects->orderBy('created_at', $direction)->orderBy('id', $direction)
+            ->paginate(12)->withQueryString();
+
+        // Unfiltered first page: the newest project is shown large, the rest as cards.
+        $featured = (! $filters && $projects->onFirstPage()) ? $projects->first() : null;
 
         return view('projects.index', [
-            'projects' => $projects->orderBy('created_at', $direction)->orderBy('id', $direction)
-                ->paginate(12)->withQueryString(),
+            'projects' => $projects,
+            'featured' => $featured,
+            'rest' => $featured ? $projects->getCollection()->slice(1) : $projects->getCollection(),
             'materials' => Material::orderBy('name')->get(),
             'faculties' => Faculty::orderBy('name')->get(),
             'filters' => $filters,
@@ -86,7 +92,11 @@ class RemadePostController extends Controller
             ]),
         ]);
 
-        return view('projects.show', ['project' => $project]);
+        return view('projects.show', [
+            'project' => $project,
+            'reusedKg' => $project->items->sum(fn (Item $used) => $used->reported_weight ?? $used->estimated_weight),
+            'leftovers' => $project->items->flatMap->leftovers,
+        ]);
     }
 
     // GET /projects/{project}/edit

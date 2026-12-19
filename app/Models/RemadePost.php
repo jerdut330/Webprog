@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -33,6 +34,12 @@ class RemadePost extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(RemadePostPhoto::class)->orderBy('position')->orderBy('id');
+    }
+
+    // The materials this project was made from, each named once (uses the loaded items).
+    public function materialNames(): Collection
+    {
+        return $this->items->pluck('material.name')->unique();
     }
 
     /**
