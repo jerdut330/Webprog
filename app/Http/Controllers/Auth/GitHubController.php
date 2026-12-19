@@ -22,6 +22,11 @@ class GitHubController extends Controller
     // GET /auth/github/redirect: send the student to GitHub.
     public function redirect()
     {
+        // No OAuth app configured (the button is hidden too): don't send students to a broken GitHub page.
+        if (! config('services.github.client_id')) {
+            return redirect()->route('login')->withErrors(['github' => __('Login with GitHub is not available right now.')]);
+        }
+
         return Socialite::driver('github')->redirect();
     }
 

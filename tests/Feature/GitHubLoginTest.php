@@ -20,6 +20,7 @@ it('shows the GitHub button only when GitHub is configured', function () {
 
     config(['services.github.client_id' => null]);
     $this->get('/login')->assertDontSee('Continue with GitHub');
+    $this->get('/auth/github/redirect')->assertRedirect('/login')->assertSessionHasErrors('github');
 });
 
 it('sends the student to GitHub to sign in', function () {
