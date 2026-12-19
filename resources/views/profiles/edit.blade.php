@@ -12,8 +12,11 @@
                         @include('profiles.fields')
                         <div class="mb-3">
                             <label class="form-label" for="avatar">{{ __('Avatar') }}</label>
-                            <input type="file" class="form-control" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
+                            <input type="file" class="form-control @error('avatar') is-invalid @enderror" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help">
                             <div class="form-text" id="avatar-help">{{ __('JPG, PNG or WebP up to 2 MB. Visible on your public profile.') }}</div>
+                            @error('avatar')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                             @if ($user->avatar)
                                 <div class="form-check mt-2">
                                     <input type="checkbox" class="form-check-input" id="remove-avatar" name="remove_avatar" value="1">
@@ -23,8 +26,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="whatsapp">{{ __('WhatsApp number (needed to offer items)') }}</label>
-                            <input class="form-control" type="tel" id="whatsapp" name="whatsapp" autocomplete="tel" value="{{ old('whatsapp', $user->whatsapp) }}" placeholder="+628123456789" aria-describedby="privacy">
+                            <input class="form-control @error('whatsapp') is-invalid @enderror" type="tel" id="whatsapp" name="whatsapp" autocomplete="tel" value="{{ old('whatsapp', $user->whatsapp) }}" placeholder="+628123456789" aria-describedby="privacy">
                             <div class="form-text" id="privacy">{{ __('Include your country code. You’ll need a number to offer materials. Only the student you select can see it during an active reservation.') }}</div>
+                            @error('whatsapp')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <button class="btn btn-primary">{{ __('Save changes') }}</button>
                         <a href="{{ route('profiles.show', $user) }}" class="btn btn-link">{{ __('Public profile') }}</a>

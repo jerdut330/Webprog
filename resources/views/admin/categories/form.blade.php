@@ -15,6 +15,9 @@
                             <label for="category-name" class="form-label">{{ __('Name') }}</label>
                             <input class="form-control @error('name') is-invalid @enderror" id="category-name" name="name"
                                    value="{{ old('name', $category->name) }}" maxlength="255" required>
+                            @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <button class="btn btn-primary">{{ $category->exists ? __('Save changes') : __('Add Category') }}</button>
                         <a class="btn btn-outline-secondary" href="{{ route('admin.categories.index') }}">{{ __('Cancel') }}</a>

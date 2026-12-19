@@ -23,10 +23,13 @@
                     @endif
                     <div class="row g-3">
                         <label class="col-12">{{ __('Title') }}
-                            <input name="title" required maxlength="150" class="form-control" value="{{ old('title', $item->title) }}">
+                            <input name="title" required maxlength="150" class="form-control @error('title') is-invalid @enderror" value="{{ old('title', $item->title) }}">
+                            @error('title')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <label class="col-sm-6">{{ __('Material') }}
-                            <select name="material_id" class="form-select" required>
+                            <select name="material_id" class="form-select @error('material_id') is-invalid @enderror" required>
                                 @unless ($item->source_item_id)
                                     <option value="">{{ __('Choose material') }}</option>
                                 @endunless
@@ -35,24 +38,36 @@
                                         @selected(($item->source_item_id ? $item->material_id : old('material_id', $item->material_id)) == $material->id)>{{ $material->name }}</option>
                                 @endforeach
                             </select>
+                            @error('material_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <label class="col-sm-6">{{ __('Category') }}
                             <output class="form-control bg-body-tertiary" name="category">{{ $item->source_item_id ? $materials->first()?->category->name : '' }}</output>
                         </label>
                         <label class="col-sm-6">{{ __('Condition') }}
-                            <select name="condition" class="form-select" required>
+                            <select name="condition" class="form-select @error('condition') is-invalid @enderror" required>
                                 <option value="">{{ __('Choose condition') }}</option>
                                 @foreach (App\Enums\ItemCondition::cases() as $condition)
                                     <option value="{{ $condition->value }}" @selected(old('condition', $item->condition?->value) === $condition->value)>{{ $condition->label() }}</option>
                                 @endforeach
                             </select>
+                            @error('condition')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <label class="col-sm-6">{{ __('Quantity') }}
-                            <input name="quantity" required type="number" min="1" max="10000" class="form-control" value="{{ old('quantity', $item->quantity ?? 1) }}">
+                            <input name="quantity" required type="number" min="1" max="10000" class="form-control @error('quantity') is-invalid @enderror" value="{{ old('quantity', $item->quantity ?? 1) }}">
+                            @error('quantity')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <label class="col-12">{{ __('Photos') }}
-                            <input type="file" name="photos[]" @required($source) multiple accept="image/jpeg,image/png,image/webp" class="form-control">
+                            <input type="file" name="photos[]" @required($source) multiple accept="image/jpeg,image/png,image/webp" @class(['form-control', 'is-invalid' => $errors->has('photos') || $errors->has('photos.*')])>
                             <span class="form-text">{{ $source ? __('Add at least one photo of the leftovers.') : __('Required for scraps.') }} {{ __('Choose up to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
+                            @if ($errors->has('photos') || $errors->has('photos.*'))
+                                <div class="invalid-feedback">{{ $errors->first('photos') ?: $errors->first('photos.*') }}</div>
+                            @endif
                         </label>
                         @if ($item->exists && $item->photos->isNotEmpty())
                             <div class="col-12">
@@ -63,10 +78,16 @@
                             </div>
                         @endif
                         <label class="col-12">{{ __('Description') }}
-                            <textarea name="description" rows="3" required maxlength="3000" class="form-control">{{ old('description', $item->description) }}</textarea>
+                            <textarea name="description" rows="3" required maxlength="3000" class="form-control @error('description') is-invalid @enderror">{{ old('description', $item->description) }}</textarea>
+                            @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <label class="col-12">{{ __('Project of origin (optional)') }}
-                            <input name="project_of_origin" class="form-control" value="{{ old('project_of_origin', $item->project_of_origin) }}">
+                            <input name="project_of_origin" class="form-control @error('project_of_origin') is-invalid @enderror" value="{{ old('project_of_origin', $item->project_of_origin) }}">
+                            @error('project_of_origin')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <div class="col-12 oc-form-section">
                             <h2>{{ __('Usable rectangle') }}</h2>
@@ -76,8 +97,11 @@
                             <div class="row g-3">
                                 @foreach (['width' => __('Width (cm)'), 'height' => __('Height (cm)'), 'thickness' => __('Thickness (mm)')] as $key => $label)
                                     <label class="{{ $key === 'thickness' ? 'col-12' : 'col-6' }}">{{ $label }}
-                                        <input name="{{ $key }}" type="number" class="form-control" required min="0.01" step="0.01"
+                                        <input name="{{ $key }}" type="number" class="form-control @error($key) is-invalid @enderror" required min="0.01" step="0.01"
                                                max="{{ $key === 'thickness' ? 1000 : 10000 }}" value="{{ old($key, $item->$key) }}">
+                                        @error($key)
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </label>
                                 @endforeach
                             </div>
@@ -95,13 +119,22 @@
                             <output class="form-control bg-body-tertiary" name="estimate"></output>
                         </label>
                         <label class="col-sm-6">{{ __('Measured total in kg (optional)') }}
-                            <input name="reported_weight" type="number" step="0.001" min="0.001" class="form-control" value="{{ old('reported_weight', $item->reported_weight) }}">
+                            <input name="reported_weight" type="number" step="0.001" min="0.001" class="form-control @error('reported_weight') is-invalid @enderror" value="{{ old('reported_weight', $item->reported_weight) }}">
+                            @error('reported_weight')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <label class="col-sm-6">{{ __('Pickup spot on campus') }}
-                            <input name="pickup_spot" class="form-control" required value="{{ old('pickup_spot', $item->pickup_spot) }}">
+                            <input name="pickup_spot" class="form-control @error('pickup_spot') is-invalid @enderror" required value="{{ old('pickup_spot', $item->pickup_spot) }}">
+                            @error('pickup_spot')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <label class="col-sm-6">{{ __('Available until (optional)') }}
-                            <input name="available_until" type="date" min="{{ today()->toDateString() }}" class="form-control" value="{{ old('available_until', $item->available_until?->toDateString()) }}">
+                            <input name="available_until" type="date" min="{{ today()->toDateString() }}" class="form-control @error('available_until') is-invalid @enderror" value="{{ old('available_until', $item->available_until?->toDateString()) }}">
+                            @error('available_until')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </label>
                         <div class="col-12 oc-form-section"><button class="btn btn-primary btn-lg">{{ $item->exists ? __('Save changes') : __('Publish item') }}</button></div>
                     </div>

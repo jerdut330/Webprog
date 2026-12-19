@@ -18,15 +18,24 @@
                                 <input type="hidden" name="submission_key" value="{{ old('submission_key', $submissionKey) }}">
                             @endif
                             <label class="mb-3">{{ __('Title') }}
-                                <input class="form-control" name="title" required maxlength="150" value="{{ old('title', $project->title) }}">
+                                <input class="form-control @error('title') is-invalid @enderror" name="title" required maxlength="150" value="{{ old('title', $project->title) }}">
+                                @error('title')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </label>
                             <label class="mb-3">{{ __('Caption') }}
-                                <textarea class="form-control" name="caption" rows="5" required minlength="10" maxlength="1000">{{ old('caption', $project->caption) }}</textarea>
+                                <textarea class="form-control @error('caption') is-invalid @enderror" name="caption" rows="5" required minlength="10" maxlength="1000">{{ old('caption', $project->caption) }}</textarea>
+                                @error('caption')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </label>
                             <label class="mb-3">{{ __('Project photos') }}
-                                <input class="form-control" type="file" name="photos[]" @required(! $project->exists)
+                                <input @class(['form-control', 'is-invalid' => $errors->has('photos') || $errors->has('photos.*')]) type="file" name="photos[]" @required(! $project->exists)
                                        multiple accept="image/jpeg,image/png,image/webp">
                                 <span class="form-text">{{ __('Choose one to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
+                                @if ($errors->has('photos') || $errors->has('photos.*'))
+                                    <div class="invalid-feedback">{{ $errors->first('photos') ?: $errors->first('photos.*') }}</div>
+                                @endif
                             </label>
                             @if ($project->exists)
                                 <div class="mb-3 d-flex flex-wrap gap-2">
@@ -55,6 +64,9 @@
                                             <span class="form-check-label">{{ $item->title }}</span>
                                         </label>
                                     @endforeach
+                                    @if ($errors->has('item_ids') || $errors->has('item_ids.*'))
+                                        <div class="text-danger small">{{ $errors->first('item_ids') ?: $errors->first('item_ids.*') }}</div>
+                                    @endif
                                 </fieldset>
                             @endif
                             <div><button class="btn btn-primary">{{ $project->exists ? __('Save changes') : __('Publish project') }}</button></div>

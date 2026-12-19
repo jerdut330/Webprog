@@ -14,11 +14,17 @@
                         @csrf
                         <div class="mb-3">
                             <label class="form-label" for="email">{{ __('Email') }}</label>
-                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" value="{{ old('email') }}" required>
+                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" autocomplete="email" value="{{ old('email') }}" required>
+                            @error('email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="password">{{ __('Password') }}</label>
-                            <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+                            <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" autocomplete="current-password" required>
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <div class="form-check mb-3">
                             <input type="checkbox" class="form-check-input" id="remember" name="remember" @checked(old('remember'))>

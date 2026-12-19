@@ -16,7 +16,10 @@
                         @include('profiles.fields', ['user' => (object) ['name' => $signup['name'], 'faculty_id' => null, 'major' => null]])
                         <div class="mb-3">
                             <label class="form-label" for="email">{{ __('Email') }}</label>
-                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" value="{{ old('email', $signup['email']) }}" required>
+                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" autocomplete="email" value="{{ old('email', $signup['email']) }}" required>
+                            @error('email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <button class="btn btn-primary w-100">{{ __('Create account') }}</button>
                     </form>
