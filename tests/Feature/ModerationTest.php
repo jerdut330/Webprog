@@ -99,7 +99,9 @@ it('lets an Admin block a user and stops the blocked account from signing in or 
 
     $this->actingAs($student->fresh())->post($reportUrl, ['reason' => 'spam'])->assertForbidden();
     $this->post('/login', ['email' => $student->email, 'password' => 'password'])
-        ->assertSessionHasErrors('email');
+        ->assertSessionHasErrors(['email' => 'Your account has been blocked.']);
+    $this->post('/login', ['email' => $student->email, 'password' => 'wrong-password'])
+        ->assertSessionHasErrors(['email' => 'These credentials do not match our records.']);
 });
 
 it('lets an Admin unblock a blocked user so they can sign in again', function () {
