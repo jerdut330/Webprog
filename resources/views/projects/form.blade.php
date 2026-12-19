@@ -32,7 +32,7 @@
                             <label class="mb-3">{{ __('Project photos') }}
                                 <input @class(['form-control', 'is-invalid' => $errors->has('photos') || $errors->has('photos.*')]) type="file" name="photos[]" @required(! $project->exists)
                                        multiple accept="image/jpeg,image/png,image/webp">
-                                <span class="form-text">{{ __('Choose one to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
+                                <span class="form-text">{{ __('Choose one or two JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
                                 @if ($errors->has('photos') || $errors->has('photos.*'))
                                     <div class="invalid-feedback">{{ $errors->first('photos') ?: $errors->first('photos.*') }}</div>
                                 @endif

@@ -43,7 +43,7 @@ class PublishItemRequest extends FormRequest
             'photos' => [
                 Rule::requiredIf(fn () => $source || ($this->input('condition') === ItemCondition::Scraps->value
                     && ! $item?->photos()->exists())),
-                'array', 'list', 'max:5',
+                'array', 'list', 'max:2',
             ],
             'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=1,min_height=1'],
             'title' => ['required', 'string', 'max:150'],

@@ -200,3 +200,19 @@ it('shows each student their unread notifications and lets them mark their inbox
     $this->get('/notifications')->assertSeeText('New request')
         ->assertDontSeeText('Mark all as read')->assertDontSee('Notifications, 1 unread');
 });
+
+it('shows active requests on the item page only to the owner and each requester', function () {
+    requestItemAs($this->student, 'Student message for a studio model');
+    requestItemAs($this->other, 'Other message for a pavilion model');
+    $third = User::factory()->create();
+
+    $this->actingAs($this->owner)->get($this->url)
+        ->assertSeeText('Student message for a studio model')->assertSeeText('Other message for a pavilion model');
+    $this->actingAs($this->student)->get($this->url)
+        ->assertSeeText('Student message for a studio model')->assertDontSeeText('Other message for a pavilion model');
+    $this->actingAs($third)->get($this->url)
+        ->assertDontSeeText('Student message for a studio model')->assertDontSeeText('Other message for a pavilion model');
+    auth()->logout();
+    $this->get($this->url)->assertOk()
+        ->assertDontSeeText('Student message for a studio model')->assertSeeText('Sign in to request');
+});

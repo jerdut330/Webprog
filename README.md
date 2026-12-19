@@ -1,45 +1,49 @@
 # Offcut
 
-Offcut is a campus giveaway board for students at BINUS University Alam Sutera. Find a material that fits your project, arrange a pickup, and see how it is reused.
+Offcut is a campus giveaway board for design and architecture students at BINUS University Alam Sutera. Students post leftover project materials, find pieces that fit their next project by size, hand them over on campus with a pickup PIN, and show what they made from them.
 
-**Live app:** [offcut-binus.vercel.app](https://offcut-binus.vercel.app)
+**Live demo:** https://offcut-binus.vercel.app
 
 ## The problem
 
-Design, architecture and engineering students build physical models every semester. Each project leaves offcuts behind: acrylic sheets, plywood, foam board, balsa, fabric. They are too good to throw away but too small or too specific to keep. At the same time, other students buy the same materials new for their own models, often just a 30 × 20 cm piece.
+Every studio project leaves offcuts: plywood, acrylic, foam board, cardboard and fabric pieces that are too good to throw away. At the same time the next class buys the same sheets again, because there is no easy way to find out who has spare material, what size it is, or how to pick it up. Group chats get lost and nobody knows the measurements.
 
-Leftovers already change hands in group chats, but a chat can't search by size, forgets who promised what, and never shows whether the material was actually reused. Usable material ends up in the bin while someone two studios away pays for it.
+Offcut solves this for one campus, so every handover is a short walk:
 
-## Who it is for and how Offcut solves it
-
-Offcut is for BINUS Alam Sutera students who make physical models: they give away what they have left and find what they need.
-
-- **Find a piece that fits.** The Size Finder searches by minimum width, height and exact thickness, and also matches pieces that fit when rotated.
-- **Fair pickup between students.** A student requests an item with a short note; the owner picks one request; the receiver gets a 4-digit **Pickup PIN** that the owner types in at the handover. Only a verified handover counts.
-- **Show the impact.** Every verified handover adds Eco Points and kilograms saved to the student, their faculty and the campus totals on the Leaderboard.
-- **Follow the reuse chain.** Receivers publish **Remade Posts** about what they built, and can give their own leftovers away again, so a sheet of acrylic can be traced from studio to studio.
+- **Givers** are students with leftover material. They post it with photos, size and a pickup spot, choose one request, and confirm the handover with a PIN.
+- **Receivers** are students who need material. They search by size, send a request saying what they will make, and pick it up on campus.
+- **Admins** are faculty moderators. They review reported items, hide bad listings, block and unblock accounts and manage categories.
 
 ## Features
 
-| Area | What a user can do |
-| --- | --- |
-| Accounts | Register, sign in, sign out, reset a password, sign in with GitHub, edit a profile with faculty, major, avatar and WhatsApp number |
-| Items (main CRUD) | Offer an item with up to 5 photos, edit it, delete it; browse with search, category, material, condition and status filters and the Size Finder |
-| Exchange | Request an item, withdraw a request, accept or reject requests on your items, cancel a reservation, send a pickup reminder, confirm the handover with the Pickup PIN (5 wrong tries lock it for 10 minutes) |
-| Dashboard and notifications | Incoming requests, my requests, my items, received items, Eco Points and materials by family; in-app notifications for every exchange step |
-| Reuse | Publish, edit and delete Remade Posts linked to items you received; give away leftovers of a received item; Remade Gallery with filters |
-| Leaderboard | Student and faculty rankings by Eco Points and kilograms saved, plus campus totals |
-| Moderation (Admin) | Review reported items and hide them, block and unblock accounts, add, rename and remove material categories |
+- **Accounts:** register, log in, log out and reset the password (Laravel UI), optional Login with GitHub (Socialite), profile with faculty and major.
+- **Offer an item (CRUD):** create, edit and delete your own items with up to two photos, material, size, quantity, condition and pickup spot. Other students' items are read-only.
+- **Size Finder:** search by keyword, category, material and condition, and by minimum width and height (checked in both orientations) and exact thickness.
+- **Request and pickup PIN:** request an item with a message, the owner accepts one request (the others are rejected), the receiver shows a 4-digit PIN at pickup and the owner confirms the handover.
+- **Eco Points and Leaderboard:** points for giving, receiving and posting a Remade project, plus kg of material saved per student and faculty.
+- **Remade Gallery:** receivers publish what they built (CRUD) and can pass on leftovers again, forming a reuse chain.
+- **Dashboard and notifications:** your items, incoming and sent requests with filters, and database notifications.
+- **Admin:** reports, block and unblock accounts, categories, protected by the `auth` and `admin` middleware.
 
 ## Test accounts
 
+Every demo account uses the password `OffcutDemo2026!`. They work on the live demo and on a local copy after `php artisan migrate --seed`.
+
 | Role | Email |
 | --- | --- |
+| Normal user (ready-made, every Dashboard section filled) | `jeri@offcut.example` |
 | Admin | `admin@offcut.example` |
-| Student (ready-made, every Dashboard section filled) | `jeri@offcut.example` |
-| Students for the walkthrough | `maya@offcut.example`, `rafi@offcut.example`, `sinta@offcut.example` |
+| Other students for the walkthrough | `maya@offcut.example`, `rafi@offcut.example`, `sinta@offcut.example` |
 
-Locally every demo account uses the password `OffcutDemo2026!`. The live app uses its own demo password, set in Vercel as `OFFCUT_DEMO_PASSWORD`, which the team shares with the lecturer separately.
+## Where it runs
+
+| | Local (development) | Live demo (production) |
+| --- | --- | --- |
+| Database | MySQL in XAMPP | Supabase PostgreSQL (Mumbai) |
+| Photos | `storage/app/public` with `php artisan storage:link` | Supabase Storage buckets |
+| Web server | `php artisan serve` | Vercel container (`Dockerfile.vercel`, `deploy/vercel/`) |
+
+The Vercel settings are listed in `deploy/vercel/env.example`. Passwords and keys are kept in the Vercel dashboard, never in the repository.
 
 ## Run locally on Windows with XAMPP
 
@@ -88,13 +92,11 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Open [Offcut](http://127.0.0.1:8000). Artisan serves the app directly, so you only need to start MySQL in XAMPP. If you change frontend files during development, run `npm.cmd run dev` in a second terminal for live updates.
 
-For five 2 MB photo uploads in one form, set `upload_max_filesize` to at least `2M` and `post_max_size` to at least `16M` in the `php.ini` used by your server. Restart Artisan or Apache after editing that file.
+For two 2 MB photo uploads in one form, set `upload_max_filesize` to at least `2M` and `post_max_size` to at least `8M` in the `php.ini` used by your server. Restart Artisan or Apache after editing that file.
 
 If the browser shows missing photos, confirm that `public/storage` links to `storage/app/public` and that `storage/app/public/demo` contains the seed photos. If you try **Forgot Your Password?**, open the reset link from `storage/logs/laravel.log`. The demo mailer writes messages to that local file.
 
 Run the Pest HTTP tests with `php artisan test`. The tests use SQLite in memory, so enable `pdo_sqlite` in the PHP configuration reported by `php --ini` if the driver is missing. The local app uses `pdo_mysql`. Restart the server after editing the PHP configuration used by the command line.
-
-The application uses Laravel 11 for the course demo. Security support for Laravel 11 ended on 12 March 2026, and `composer audit --locked` reports advisories for the locked framework. Keep the demo on loopback with sample data. [Laravel 11 support policy](https://laravel.com/php/docs/11.x/releases#support-policy)
 
 ## Language and Login with GitHub
 
@@ -140,9 +142,9 @@ Rehearse on a local database, not on the live app: the live demo data is seeded 
 
 ## Hosting (Vercel + Supabase)
 
-The live app runs on Vercel as a container (`Dockerfile.vercel`: PHP 8.4 with FrankenPHP), with Supabase Postgres as the database and Supabase Storage for photos. Vercel deploys the `deploy` branch.
+Vercel deploys the `deploy` branch. The demo seeder only runs in `local` and `testing` unless `OFFCUT_DEMO_DATA=true` is set.
 
 1. In Supabase, create a project, enable Storage's S3 connection and create an access key, and create the `offcut-public` and `offcut-private` buckets.
 2. In the Vercel project, add the environment variables listed in `deploy/vercel/env.example` (database session pooler, `SESSION_DRIVER=database`, the Supabase Storage keys).
-3. For the first deploy set `OFFCUT_MIGRATE_ON_START=true`, `OFFCUT_DEMO_DATA=true` and your own `OFFCUT_DEMO_PASSWORD`. On start-up `deploy/vercel/start.sh` runs `php artisan offcut:deploy-setup`, which migrates and seeds once, using a Postgres lock so parallel containers take turns. The seeder skips itself if the demo Admin already exists.
-4. For Login with GitHub, register a separate OAuth App whose callback is `https://<your-app>.vercel.app/auth/github/callback`, then set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `GITHUB_REDIRECT_URI` in Vercel.
+3. For the first deploy set `OFFCUT_MIGRATE_ON_START=true`, `OFFCUT_DEMO_DATA=true` and `OFFCUT_DEMO_PASSWORD`. On start-up `deploy/vercel/start.sh` runs `php artisan offcut:deploy-setup`, which migrates and seeds once, using a Postgres lock so parallel containers take turns. The seeder skips itself if the demo Admin already exists.
+4. For Login with GitHub, register a separate OAuth App whose callback is `https://<your-app>.vercel.app/auth/github/callback`, then set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `GITHUB_REDIRECT_URI` in Vercel. Without them the GitHub button stays hidden.

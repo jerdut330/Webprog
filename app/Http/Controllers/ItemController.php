@@ -47,7 +47,7 @@ class ItemController extends Controller
     }
 
     // GET /items/{item}: one item with its leftovers and Remade posts.
-    public function show(Item $item)
+    public function show(Request $request, Item $item)
     {
         Gate::authorize('view', $item);
 
@@ -58,15 +58,10 @@ class ItemController extends Controller
             'remadePosts' => fn ($projects) => $projects->latest(),
         ]);
 
-        // Open requests on this item: the owner sees all of them, a requester only their own.
-        $viewer = auth()->user();
-        $activeRequests = $viewer
-            ? $item->requests()->active()->with('requester')
-                ->when($viewer->id !== $item->owner_id, fn ($requests) => $requests->whereBelongsTo($viewer, 'requester'))
-                ->get()
-            : collect();
-
-        return view('items.show', ['item' => $item, 'activeRequests' => $activeRequests]);
+        return view('items.show', [
+            'item' => $item,
+            'activeRequests' => $item->activeRequestsFor($request->user()),
+        ]);
     }
 
     // GET /items/create: empty form.

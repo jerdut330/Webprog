@@ -70,7 +70,7 @@ function scrapPhoto(string $name = 'scrap.png'): UploadedFile
     ));
 }
 
-it('requires photos for scraps, accepts up to five valid images, and retains them on a text edit', function () {
+it('requires photos for scraps, accepts up to two valid images, and retains them on a text edit', function () {
     Storage::fake('public');
     $this->seed(CatalogSeeder::class);
     $this->actingAs(User::factory()->create(['whatsapp' => '6281312345678']));
@@ -79,7 +79,7 @@ it('requires photos for scraps, accepts up to five valid images, and retains the
     $this->post('/items', $scraps + ['photos' => [UploadedFile::fake()->createWithContent('invalid.png', 'text')]])
         ->assertSessionHasErrors('photos.0');
     $this->post('/items', $scraps + ['photos' => [scrapPhoto()->size(2049)]])->assertSessionHasErrors('photos.0');
-    $photos = array_map(fn ($i) => scrapPhoto($i.'.png'), range(1, 6));
+    $photos = array_map(fn ($i) => scrapPhoto($i.'.png'), range(1, 3));
     $this->post('/items', $scraps + ['photos' => $photos])->assertSessionHasErrors('photos');
     array_pop($photos);
     $url = $this->post('/items', $scraps + ['photos' => $photos])->assertRedirect()->headers->get('Location');

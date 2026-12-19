@@ -64,7 +64,7 @@
                         </label>
                         <label class="col-12">{{ __('Photos') }}
                             <input type="file" name="photos[]" @required($source) multiple accept="image/jpeg,image/png,image/webp" @class(['form-control', 'is-invalid' => $errors->has('photos') || $errors->has('photos.*')])>
-                            <span class="form-text">{{ $source ? __('Add at least one photo of the leftovers.') : __('Required for scraps.') }} {{ __('Choose up to five JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
+                            <span class="form-text">{{ $source ? __('Add at least one photo of the leftovers.') : __('Required for scraps.') }} {{ __('Choose up to two JPG, PNG or WebP images, each up to 2 MB. The first is your cover.') }}</span>
                             @if ($errors->has('photos') || $errors->has('photos.*'))
                                 <div class="invalid-feedback">{{ $errors->first('photos') ?: $errors->first('photos.*') }}</div>
                             @endif
